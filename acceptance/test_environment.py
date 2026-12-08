@@ -4,8 +4,7 @@ Human-owned and protected. Expected values come from independent sources: closed
 solutions checked against a high-precision ODE integration (scipy DOP853, rtol=1e-12)
 when these tests were written.
 
-Pending until the human activates them: remove `pytestmark` below (protected change).
-Implementers run them for real with:  pytest --runxfail acceptance/
+Activated 2026-12-08 (PR #3, approved by the owner).
 """
 
 import math
@@ -19,8 +18,6 @@ from axiom.envs import (
     Experiment,
     InvalidExperiment,
 )
-
-pytestmark = pytest.mark.xfail(strict=True, reason="pending: Milestone 1 not implemented yet")
 
 BIG_BUDGET = 1_000_000.0
 
