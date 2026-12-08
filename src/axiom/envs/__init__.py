@@ -1,7 +1,7 @@
 """Controllable experimental environments (docs/spec.md, Milestone 1).
 
-This module currently holds the agreed public interface only; behaviour is
-implemented by the Milestone 1 ticket.
+Provides the DampedOscillator environment with seeded noise, validation and a
+measurement budget, plus the immutable Experiment and Observation types.
 """
 
 import math
@@ -52,12 +52,13 @@ class DampedOscillator:
 
         x(t) = exp(-alpha t) * (x0 * C(t) + (v0 + alpha x0) * S(t)),
 
-    where (C, S) = (cos wt, sin(wt)/w) for D > 0 (w = sqrt(D)), (cosh st, sinh(st)/s)
-    for D < 0 (s = sqrt(-D)), and (1, t) for D == 0. S is evaluated as t * sinc-like
-    ratios (sin z / z, sinh z / z with z = w t or s t), which are continuous through
-    the critical case, so near-critical damping loses no accuracy to cancellation.
-    Because k > 0, s < alpha and exp(-alpha t) * cosh(st) never overflows for sane
-    parameters. Errors are at the level of float rounding (about 1e-15 relative),
+    where (C, S) = (cos wt, sin(wt)/w) for D > 0 (w = sqrt(D)) and (1, t) for D == 0.
+    For D < 0 (s = sqrt(-D)) the cosh/sinh form overflows while exp(-alpha t)
+    underflows, so the equivalent form exp(r1 t) * (x0 + (v0 - r1 x0) g) is used, with
+    r1 = -alpha + s and g = (1 - exp(-2 s t)) / (2 s) evaluated via expm1. All
+    exponentials are <= 1 and g is continuous through the critical case, so neither
+    overflow nor near-critical cancellation loses accuracy. Errors are at the level of
+    float rounding (about 1e-15 relative),
     far inside the 1e-6 target, and need no step-size control.
 
     Measurements add independent Gaussian noise from an instance-owned numpy
@@ -129,9 +130,14 @@ class DampedOscillator:
             w = math.sqrt(disc)
             z = w * t
             return np.asarray(decay * (x0 * np.cos(z) + b * t * np.sinc(z / math.pi)))
+        # Overdamped: with slow root r1 = -alpha + s,
+        # x = exp(r1 t) * (x0 + (v0 - r1 x0) * g), g = (1 - exp(-2 s t)) / (2 s).
+        # Every exponential is <= 1 (no overflow/underflow product) and g = t * (-expm1(-2z)) / (2z)
+        # is stable down to z = 0 (critical damping).
         s = math.sqrt(-disc)
+        r1 = -alpha + s
         z = s * t
         ratio = np.ones_like(z)
         nonzero = z != 0
-        ratio[nonzero] = np.sinh(z[nonzero]) / z[nonzero]
-        return np.asarray(decay * (x0 * np.cosh(z) + b * t * ratio))
+        ratio[nonzero] = -np.expm1(-2.0 * z[nonzero]) / (2.0 * z[nonzero])
+        return np.asarray(np.exp(r1 * t) * (x0 + (v0 - r1 * x0) * t * ratio))

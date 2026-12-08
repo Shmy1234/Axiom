@@ -190,3 +190,29 @@ def test_over_budget_refusal_leaves_budget_and_noise_stream_unchanged(n: int) ->
     assert env.remaining_budget == budget
     if budget >= 1.1:
         assert env.run(probe).values == control.run(probe).values
+
+
+def test_strongly_overdamped_late_time_is_finite_and_correct() -> None:
+    # Regression: cosh/sinh overflowed while exp(-alpha t) underflowed, giving NaN.
+    # Reference from an independent Radau integration (rtol=1e-12).
+    obs = make(k=1.0, c=100.0).run(Experiment(x0=1.0, v0=0.0, times=(20.0,)))
+    assert obs.values[0] == pytest.approx(0.8187962713581654, abs=1e-9)
+
+
+@given(
+    k=st.floats(0.01, 100.0),
+    c=st.floats(0.0, 1000.0),
+    x0=st.floats(-10, 10),
+    v0=st.floats(-10, 10),
+    times=st.sets(st.floats(0.001, 20.0), min_size=1, max_size=10),
+)
+def test_noise_free_values_are_finite_and_energy_bounded(
+    k: float, c: float, x0: float, v0: float, times: set[float]
+) -> None:
+    # Energy E = (k x^2 + v^2) / 2 never increases when c >= 0, so
+    # |x| <= sqrt(x0^2 + v0^2 / k).
+    obs = make(k=k, c=c).run(Experiment(x0=x0, v0=v0, times=tuple(sorted(times))))
+    bound = math.sqrt(x0**2 + v0**2 / k) * (1 + 1e-9) + 1e-9
+    for v in obs.values:
+        assert math.isfinite(v)
+        assert abs(v) <= bound
