@@ -1,6 +1,6 @@
 # Axiom specification
 
-Status: DRAFT, awaiting approval. Scope of this version: the whole-project frame plus a detailed Milestone 1.
+Status: approved 2026-12-08 (PR #1). Scope of this version: the whole-project frame plus a detailed Milestone 1.
 
 ## Problem
 Many equations explain the same observations, and fitting does not establish which law is correct. Experiments are costly and noisy, so a scientist must choose *which* experiment to run next, and should abstain when the evidence cannot separate the candidates.
