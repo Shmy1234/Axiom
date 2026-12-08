@@ -116,7 +116,7 @@ def test_invalid_is_reported_before_budget() -> None:
     ],
 )
 def test_invalid_construction_refused(k: float, c: float, noise: float, budget: float) -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="must be finite"):
         DampedOscillator(stiffness=k, damping=c, noise_std=noise, budget=budget, seed=0)
 
 
