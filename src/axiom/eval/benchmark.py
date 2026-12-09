@@ -1,0 +1,159 @@
+import json
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from axiom.eval.domains import (
+    GROWTH,
+    PREDATOR_PREY,
+    DomainSpec,
+    LawSpec,
+    Streams,
+    episode_streams,
+    truth_law,
+)
+from axiom.eval.episode import run_episode
+from axiom.eval.model import LABEL, Episode, EpisodeSettings
+from axiom.eval.report import (
+    Outcome,
+    decision_at_budget,
+    identification_cost,
+    summarize,
+    summarize_identification,
+)
+from axiom.select import (
+    ExpectedInformationGain,
+    QueryByCommittee,
+    RandomSelector,
+    Selector,
+    SpaceFillingSelector,
+)
+
+SELECTOR_NAMES = ("random", "space_filling", "query_by_committee", "expected_information_gain")
+_TIMES = (2.0, 4.0, 6.0, 8.0, 10.0)
+
+
+@dataclass(frozen=True)
+class BenchmarkConfig:
+    name: str
+    domains: tuple[DomainSpec, ...]
+    seeds: tuple[int, ...]
+    budgets: tuple[float, ...]
+    noise_std: float
+    times: tuple[float, ...]
+    pool_size: int
+    information_gain_samples: int
+    threshold: float
+
+    @property
+    def episode_budget(self) -> float:
+        return max(self.budgets)
+
+
+SMOKE = BenchmarkConfig("smoke", (GROWTH,), (0, 1), (3.0, 4.5), 0.3, _TIMES, 32, 64, 0.95)
+FULL = BenchmarkConfig(
+    "full",
+    (GROWTH, PREDATOR_PREY),
+    tuple(range(10)),
+    (3.0, 6.0, 9.0, 15.0),
+    0.3,
+    _TIMES,
+    32,
+    64,
+    0.95,
+)
+CONFIGS = {config.name: config for config in (SMOKE, FULL)}
+
+
+def make_selector(name: str, config: BenchmarkConfig, seed: int) -> Selector:
+    if name == "random":
+        return RandomSelector(seed)
+    if name == "space_filling":
+        return SpaceFillingSelector()
+    if name == "query_by_committee":
+        return QueryByCommittee()
+    return ExpectedInformationGain(config.noise_std, config.information_gain_samples, seed)
+
+
+Case = tuple[int, DomainSpec, int, LawSpec, str, int]
+
+
+def _cases(config: BenchmarkConfig) -> list[Case]:
+    cases: list[Case] = []
+    for domain_index, domain in enumerate(config.domains):
+        laws = [(spec, "development") for spec in domain.development]
+        laws += [(spec, "held_out") for spec in domain.held_out]
+        for law_index, (spec, kind) in enumerate(laws):
+            cases.extend((domain_index, domain, law_index, spec, kind, s) for s in config.seeds)
+    return cases
+
+
+def _episode(
+    config: BenchmarkConfig, domain: DomainSpec, spec: LawSpec, streams: Streams, selector: str
+) -> Episode:
+    environment = domain.environment(
+        truth_law(spec, streams.truth), config.noise_std, config.episode_budget, streams.noise
+    )
+    settings = EpisodeSettings(
+        domain.library(), config.noise_std, config.times, config.pool_size, config.threshold
+    )
+    return run_episode(
+        environment, make_selector(selector, config, streams.selector), settings, streams.pool
+    )
+
+
+def _report(
+    config: BenchmarkConfig,
+    outcomes: list[Outcome],
+    costs: dict[tuple[str, str], list[float]],
+    elapsed: float,
+) -> dict[str, Any]:
+    return {
+        "label": LABEL,
+        "config": config.name,
+        "settings": {
+            "noise_std": config.noise_std,
+            "times": list(config.times),
+            "pool_size": config.pool_size,
+            "information_gain_samples": config.information_gain_samples,
+            "threshold": config.threshold,
+            "seeds": list(config.seeds),
+            "episode_budget": config.episode_budget,
+        },
+        "rows": summarize(outcomes),
+        "identification_cost": summarize_identification(costs),
+        "runtime_seconds": {"value": elapsed, "label": "measured"},
+    }
+
+
+def run_benchmark(
+    config: BenchmarkConfig, out: Path, clock: Callable[[], float] = time.perf_counter
+) -> None:
+    started = clock()
+    (out / "episodes").mkdir(parents=True, exist_ok=True)
+    outcomes: list[Outcome] = []
+    costs: dict[tuple[str, str], list[float]] = {}
+    for domain_index, domain, law_index, spec, kind, seed in _cases(config):
+        streams = episode_streams(domain_index, law_index, seed)
+        for selector in SELECTOR_NAMES:
+            episode = _episode(config, domain, spec, streams, selector)
+            name = f"{domain.name}-{selector}-{spec.name}-{seed}"
+            (out / "episodes" / f"{name}.json").write_text(episode.to_json(), encoding="utf-8")
+            outcomes.extend(
+                Outcome(
+                    domain.name,
+                    selector,
+                    kind,
+                    spec.name,
+                    budget,
+                    decision_at_budget(episode, budget, config.threshold),
+                )
+                for budget in config.budgets
+            )
+            cost = identification_cost(episode, spec.name, config.threshold)
+            if kind == "development" and cost is not None:
+                costs.setdefault((domain.name, selector), []).append(cost)
+    report = _report(config, outcomes, costs, clock() - started)
+    (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
