@@ -4,15 +4,16 @@
 Milestone 2 implementation, tickets #8 to #15 (issues on GitHub), one branch and PR each, stacked in order.
 
 ## Done (verified)
-- #8 growth environment: `PopulationGrowth`, validated law types, shared `envs/contract.py` (budget, time validation, lognormal noise). Branch `agent/8-growth-env`.
-- #9 predator-prey environment: `PredatorPrey`, log-space DOP853 (rtol 1e-11), `predator_prey_trajectory` for reuse by fitting. Branch `agent/9-predator-prey-env` (stacked on #8).
+- #8 growth environment: `PopulationGrowth`, validated law types, shared `envs/contract.py` (budget, time validation, lognormal noise). Branch `agent/8-growth-env`, PR #16.
+- #9 predator-prey environment: `PredatorPrey`, log-space DOP853 (rtol 1e-11), `predator_prey_trajectory` for reuse by fitting. Branch `agent/9-predator-prey-env` (stacked on #8), PR #17.
+- #10 growth hypotheses: `Library`/`Candidate`, bounded log-space least squares with a fixed 3x3 multi-start, BIC posterior, `decide`. Branch `agent/10-growth-hypotheses` (stacked on #9).
 
 ## In progress
 Nothing partial.
 
 ## Next (max 5, ordered)
-1. #10 growth hypotheses (stack on `agent/9-predator-prey-env`).
-2. #11 predator-prey fitting, #12 and #13 selectors, #14 episode and stats, #15 benchmark command.
+1. #11 predator-prey fitting (stack on `agent/10-growth-hypotheses`; add `predator_prey_library` as a `Candidate` pair with its own starts; reuse `predator_prey_trajectory`).
+2. #12 and #13 selectors, #14 episode and stats, #15 benchmark command.
 
 ## Decisions made
 - Shared contract code lives in `envs/contract.py`; law value types validate in `__post_init__` via `PositiveParameters`.

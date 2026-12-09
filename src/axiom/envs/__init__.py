@@ -5,7 +5,7 @@ import numpy as np
 import numpy.typing as npt
 
 from axiom.envs.contract import BudgetExceeded, InvalidExperiment, Observation
-from axiom.envs.growth import PopulationGrowth
+from axiom.envs.growth import PopulationGrowth, growth_trajectory
 from axiom.envs.populations import (
     Gompertz,
     GrowthExperiment,
@@ -42,6 +42,7 @@ __all__ = [
     "PredatorPreyLaw",
     "PredatorPreyObservation",
     "Richards",
+    "growth_trajectory",
 ]
 
 

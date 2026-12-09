@@ -1,13 +1,11 @@
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+import math
+from collections.abc import Sequence
 
-from axiom.envs import (
-    GrowthExperiment,
-    Law,
-    Observation,
-    PredatorPreyExperiment,
-    PredatorPreyObservation,
-)
+from axiom.hypotheses.belief import Belief, bic_posterior, decide
+from axiom.hypotheses.data import DomainExperiment, DomainObservation
+from axiom.hypotheses.fitting import fit_candidate, observed_vector
+from axiom.hypotheses.growth import growth_library
+from axiom.hypotheses.library import Library
 
 __all__ = [
     "Belief",
@@ -20,25 +18,6 @@ __all__ = [
     "predator_prey_library",
 ]
 
-DomainExperiment = GrowthExperiment | PredatorPreyExperiment
-DomainObservation = Observation | PredatorPreyObservation
-
-
-class Library:
-    @property
-    def names(self) -> tuple[str, ...]:
-        raise NotImplementedError
-
-
-@dataclass(frozen=True, slots=True)
-class Belief:
-    posterior: Mapping[str, float]
-    laws: Mapping[str, Law]
-
-
-def growth_library() -> Library:
-    raise NotImplementedError
-
 
 def predator_prey_library() -> Library:
     raise NotImplementedError
@@ -49,8 +28,19 @@ def fit(
     data: Sequence[tuple[DomainExperiment, DomainObservation]],
     noise_std: float,
 ) -> Belief:
-    raise NotImplementedError
-
-
-def decide(belief: Belief, threshold: float = 0.95) -> str | None:
-    raise NotImplementedError
+    if not (math.isfinite(noise_std) and noise_std > 0):
+        raise ValueError("noise_std must be finite and > 0")
+    names = library.names
+    if not data:
+        return Belief({name: 1.0 / len(names) for name in names}, {})
+    observed = observed_vector(data)
+    fits = {c.name: fit_candidate(c, data, observed) for c in library.candidates}
+    return Belief(
+        bic_posterior(
+            {name: rss for name, (_, rss) in fits.items()},
+            {c.name: c.parameter_count for c in library.candidates},
+            observed.size,
+            noise_std,
+        ),
+        {name: law for name, (law, _) in fits.items()},
+    )
