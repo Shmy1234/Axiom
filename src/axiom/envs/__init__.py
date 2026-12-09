@@ -4,12 +4,41 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
+from axiom.envs.populations import (
+    Gompertz,
+    GrowthExperiment,
+    GrowthLaw,
+    HollingII,
+    HollingIII,
+    Law,
+    Logistic,
+    LotkaVolterra,
+    PredatorPreyExperiment,
+    PredatorPreyLaw,
+    PredatorPreyObservation,
+    Richards,
+)
+
 __all__ = [
     "BudgetExceeded",
     "DampedOscillator",
     "Experiment",
+    "Gompertz",
+    "GrowthExperiment",
+    "GrowthLaw",
+    "HollingII",
+    "HollingIII",
     "InvalidExperiment",
+    "Law",
+    "Logistic",
+    "LotkaVolterra",
     "Observation",
+    "PopulationGrowth",
+    "PredatorPrey",
+    "PredatorPreyExperiment",
+    "PredatorPreyLaw",
+    "PredatorPreyObservation",
+    "Richards",
 ]
 
 
@@ -107,3 +136,27 @@ class DampedOscillator:
         nonzero = z != 0
         ratio[nonzero] = -np.expm1(-2.0 * z[nonzero]) / (2.0 * z[nonzero])
         return np.asarray(np.exp(r1 * t) * (x0 + (v0 - r1 * x0) * t * ratio))
+
+
+class PopulationGrowth:
+    def __init__(self, law: GrowthLaw, noise_std: float, budget: float, seed: int) -> None:
+        raise NotImplementedError
+
+    @property
+    def remaining_budget(self) -> float:
+        raise NotImplementedError
+
+    def run(self, experiment: GrowthExperiment) -> Observation:
+        raise NotImplementedError
+
+
+class PredatorPrey:
+    def __init__(self, law: PredatorPreyLaw, noise_std: float, budget: float, seed: int) -> None:
+        raise NotImplementedError
+
+    @property
+    def remaining_budget(self) -> float:
+        raise NotImplementedError
+
+    def run(self, experiment: PredatorPreyExperiment) -> PredatorPreyObservation:
+        raise NotImplementedError
