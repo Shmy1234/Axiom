@@ -1,9 +1,3 @@
-"""Controllable experimental environments (docs/spec.md, Milestone 1).
-
-Provides the DampedOscillator environment with seeded noise, validation and a
-measurement budget, plus the immutable Experiment and Observation types.
-"""
-
 import math
 from dataclasses import dataclass
 
@@ -20,17 +14,15 @@ __all__ = [
 
 
 class InvalidExperiment(ValueError):
-    """The experiment violates the environment's allowed interventions."""
+    pass
 
 
 class BudgetExceeded(RuntimeError):
-    """The experiment costs more than the remaining budget."""
+    pass
 
 
 @dataclass(frozen=True)
 class Experiment:
-    """Initial position and velocity, plus strictly increasing measurement times."""
-
     x0: float
     v0: float
     times: tuple[float, ...]
@@ -38,39 +30,17 @@ class Experiment:
 
 @dataclass(frozen=True)
 class Observation:
-    """Measured positions at the requested times, and what the experiment cost."""
-
     values: tuple[float, ...]
     cost: float
 
 
 class DampedOscillator:
-    """Damped harmonic oscillator x'' = -k x - c x' with hidden k and c.
-
-    Method: the exact closed-form solution, evaluated per damping regime, rather
-    than a numerical ODE solver. With alpha = c/2 and D = k - alpha^2 the solution is
-
-        x(t) = exp(-alpha t) * (x0 * C(t) + (v0 + alpha x0) * S(t)),
-
-    where (C, S) = (cos wt, sin(wt)/w) for D > 0 (w = sqrt(D)) and (1, t) for D == 0.
-    For D < 0 (s = sqrt(-D)) the cosh/sinh form overflows while exp(-alpha t)
-    underflows, so the equivalent form exp(r1 t) * (x0 + (v0 - r1 x0) g) is used, with
-    r1 = -alpha + s and g = (1 - exp(-2 s t)) / (2 s) evaluated via expm1. All
-    exponentials are <= 1 and g is continuous through the critical case, so neither
-    overflow nor near-critical cancellation loses accuracy. Errors are at the level of
-    float rounding (about 1e-15 relative),
-    far inside the 1e-6 target, and need no step-size control.
-
-    Measurements add independent Gaussian noise from an instance-owned numpy
-    Generator seeded at construction.
-    """
-
     BASE_COST = 1.0
     COST_PER_MEASUREMENT = 0.1
     MAX_ABS_INITIAL = 10.0
     MAX_TIME = 20.0
     MAX_MEASUREMENTS = 50
-    _TOLERANCE = 1e-9  # float slack so an exactly affordable experiment is not refused
+    _TOLERANCE = 1e-9
 
     def __init__(
         self, stiffness: float, damping: float, noise_std: float, budget: float, seed: int
@@ -130,10 +100,6 @@ class DampedOscillator:
             w = math.sqrt(disc)
             z = w * t
             return np.asarray(decay * (x0 * np.cos(z) + b * t * np.sinc(z / math.pi)))
-        # Overdamped: with slow root r1 = -alpha + s,
-        # x = exp(r1 t) * (x0 + (v0 - r1 x0) * g), g = (1 - exp(-2 s t)) / (2 s).
-        # Every exponential is <= 1 (no overflow/underflow product) and g = t * (-expm1(-2z)) / (2z)
-        # is stable down to z = 0 (critical damping).
         s = math.sqrt(-disc)
         r1 = -alpha + s
         z = s * t

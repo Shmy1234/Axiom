@@ -1,12 +1,3 @@
-"""Milestone 1 acceptance tests (docs/spec.md, FR-1..FR-6).
-
-Human-owned and protected. Expected values come from independent sources: closed-form
-solutions checked against a high-precision ODE integration (scipy DOP853, rtol=1e-12)
-when these tests were written.
-
-Activated 2026-12-08 (PR #3, approved by the owner).
-"""
-
 import math
 import statistics
 
@@ -61,9 +52,9 @@ def test_cost_and_remaining_budget() -> None:
 
 def test_over_budget_refused_without_charge() -> None:
     env = DampedOscillator(stiffness=1.0, damping=0.1, noise_std=0.0, budget=2.0, seed=0)
-    env.run(Experiment(x0=0.5, v0=0.0, times=(1.0, 2.0)))  # cost 1.2
+    env.run(Experiment(x0=0.5, v0=0.0, times=(1.0, 2.0)))
     with pytest.raises(BudgetExceeded):
-        env.run(Experiment(x0=0.5, v0=0.0, times=(1.0,)))  # cost 1.1 > 0.8
+        env.run(Experiment(x0=0.5, v0=0.0, times=(1.0,)))
     assert env.remaining_budget == pytest.approx(0.8)
 
 

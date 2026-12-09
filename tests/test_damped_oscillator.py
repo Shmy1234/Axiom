@@ -1,9 +1,3 @@
-"""Unit and property tests for the DampedOscillator environment (public seam only).
-
-Expected trajectory values are literals from an independent DOP853 integration
-(scipy, rtol=1e-12, atol=1e-14), not recomputed with the implementation's method.
-"""
-
 import math
 
 import pytest
@@ -37,7 +31,7 @@ def make(
             (0.5, 2.0, 8.0),
             (1.045472287562841, 0.6474688378127204, 0.0656613780385411),
         ),
-        (1.0, 2.0, 1.0, 0.0, (1.0,), (2.0 / math.e,)),  # exactly critical: (1+t)e^-t
+        (1.0, 2.0, 1.0, 0.0, (1.0,), (2.0 / math.e,)),
         (1.0, 2.0000001, 1.0, 0.0, (1.0, 5.0), (0.7357588884741112, 0.04042769603189829)),
         (1.0, 1.9999999, 1.0, 0.0, (1.0, 5.0), (0.7357588762114693, 0.04042766795711909)),
         (4.0, 0.5, -2.0, 3.0, (0.7, 15.0), (0.7366813386557877, -0.025754903110372707)),
@@ -59,9 +53,9 @@ def test_all_damping_regimes_match_independent_reference(
 @pytest.mark.parametrize(
     ("x0", "v0", "times"),
     [
-        (10.0, 10.0, (20.0,)),  # upper boundaries inclusive
-        (-10.0, -10.0, (1e-9,)),  # lower boundaries inclusive, tiny positive time
-        (0.0, 0.0, tuple(0.4 * (i + 1) for i in range(50))),  # exactly 50 times
+        (10.0, 10.0, (20.0,)),
+        (-10.0, -10.0, (1e-9,)),
+        (0.0, 0.0, tuple(0.4 * (i + 1) for i in range(50))),
     ],
 )
 def test_boundary_experiments_are_accepted(x0: float, v0: float, times: tuple[float, ...]) -> None:
@@ -178,10 +172,10 @@ def test_refused_experiment_changes_neither_budget_nor_noise_stream(refused: Exp
 def test_over_budget_refusal_leaves_budget_and_noise_stream_unchanged(n: int) -> None:
     expensive = Experiment(x0=1.0, v0=0.0, times=tuple(0.1 * (i + 1) for i in range(n)))
     probe = Experiment(x0=1.0, v0=0.0, times=(1.0,))
-    budget = 1.1 + 0.05 * (n - 1) / 50  # always affords probe (1.1), never `expensive` for n>=1
+    budget = 1.1 + 0.05 * (n - 1) / 50
     budget = min(budget, 1.0 + 0.1 * n - 0.01)
     if budget < 1.1:
-        budget = 1.05  # n == 1: probe and expensive cost the same, so use an unaffordable budget
+        budget = 1.05
 
     control = make(noise=0.1, budget=budget, seed=9)
     env = make(noise=0.1, budget=budget, seed=9)
@@ -193,8 +187,6 @@ def test_over_budget_refusal_leaves_budget_and_noise_stream_unchanged(n: int) ->
 
 
 def test_strongly_overdamped_late_time_is_finite_and_correct() -> None:
-    # Regression: cosh/sinh overflowed while exp(-alpha t) underflowed, giving NaN.
-    # Reference from an independent Radau integration (rtol=1e-12).
     obs = make(k=1.0, c=100.0).run(Experiment(x0=1.0, v0=0.0, times=(20.0,)))
     assert obs.values[0] == pytest.approx(0.8187962713581654, abs=1e-9)
 
@@ -209,8 +201,6 @@ def test_strongly_overdamped_late_time_is_finite_and_correct() -> None:
 def test_noise_free_values_are_finite_and_energy_bounded(
     k: float, c: float, x0: float, v0: float, times: set[float]
 ) -> None:
-    # Energy E = (k x^2 + v^2) / 2 never increases when c >= 0, so
-    # |x| <= sqrt(x0^2 + v0^2 / k).
     obs = make(k=k, c=c).run(Experiment(x0=x0, v0=v0, times=tuple(sorted(times))))
     bound = math.sqrt(x0**2 + v0**2 / k) * (1 + 1e-9) + 1e-9
     for v in obs.values:
