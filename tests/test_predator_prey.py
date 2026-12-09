@@ -16,6 +16,8 @@ from axiom.envs import (
     PredatorPrey,
     PredatorPreyExperiment,
     PredatorPreyLaw,
+    log_trajectories,
+    predator_prey_trajectory,
 )
 
 BIG = 1_000_000.0
@@ -143,3 +145,25 @@ def test_a_full_horizon_experiment_is_fast() -> None:
     began = time.perf_counter()
     env.run(PredatorPreyExperiment(prey0=30.0, predator0=10.0, times=(2.0, 6.0, 10.0, 20.0)))
     assert time.perf_counter() - began < 1.0
+
+
+@pytest.mark.parametrize(
+    ("kind", "params"),
+    [
+        (LotkaVolterra, [(1.0, 0.05, 0.02, 0.8), (0.7, 0.03, 0.04, 0.4)]),
+        (HollingII, [(1.0, 0.05, 0.02, 0.5, 0.4), (1.3, 0.04, 0.03, 0.9, 2.0)]),
+        (HollingIII, [(1.0, 0.002, 0.001, 0.5, 0.4), (1.2, 0.003, 0.002, 0.7, 1.0)]),
+    ],
+)
+def test_batched_log_trajectories_agree_with_one_at_a_time(
+    kind: type[PredatorPreyLaw], params: list[tuple[float, ...]]
+) -> None:
+    times = (1.0, 3.0, 7.5)
+    initial = np.array([[30.0, 10.0], [10.0, 30.0], [60.0, 5.0]])
+    batch = log_trajectories(kind, np.array(params), initial, times)
+    assert batch.shape == (2, 3, 3, 2)
+    for i, p in enumerate(params):
+        for j, (prey0, predator0) in enumerate(initial):
+            prey, predator = predator_prey_trajectory(kind(*p), prey0, predator0, times)
+            assert np.exp(batch[i, j, :, 0]) == pytest.approx(prey, rel=1e-7)
+            assert np.exp(batch[i, j, :, 1]) == pytest.approx(predator, rel=1e-7)

@@ -6,6 +6,7 @@ from axiom.hypotheses.data import DomainExperiment, DomainObservation
 from axiom.hypotheses.fitting import fit_candidate, observed_vector
 from axiom.hypotheses.growth import growth_library
 from axiom.hypotheses.library import Library
+from axiom.hypotheses.predator_prey import predator_prey_library
 
 __all__ = [
     "Belief",
@@ -17,10 +18,6 @@ __all__ = [
     "growth_library",
     "predator_prey_library",
 ]
-
-
-def predator_prey_library() -> Library:
-    raise NotImplementedError
 
 
 def fit(

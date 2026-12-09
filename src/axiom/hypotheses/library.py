@@ -9,6 +9,7 @@ from axiom.envs import Law
 from axiom.hypotheses.data import DomainExperiment
 
 Bounds = tuple[tuple[float, float], ...]
+Predictor = Callable[[npt.NDArray[np.float64], Sequence[DomainExperiment]], npt.NDArray[np.float64]]
 
 
 @dataclass(frozen=True)
@@ -17,7 +18,7 @@ class Candidate:
     bounds: Bounds
     starts: tuple[tuple[float, ...], ...]
     build: Callable[[Sequence[float]], Law]
-    predict: Callable[[Law, DomainExperiment], npt.NDArray[np.float64]]
+    predict: Predictor
 
     @property
     def parameter_count(self) -> int:

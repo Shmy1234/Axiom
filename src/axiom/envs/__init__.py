@@ -20,7 +20,7 @@ from axiom.envs.populations import (
     PredatorPreyObservation,
     Richards,
 )
-from axiom.envs.predator_prey import PredatorPrey
+from axiom.envs.predator_prey import PredatorPrey, log_trajectories, predator_prey_trajectory
 
 __all__ = [
     "BudgetExceeded",
@@ -43,6 +43,10 @@ __all__ = [
     "PredatorPreyObservation",
     "Richards",
     "growth_trajectory",
+    "log_trajectories",
+    "predator_prey_trajectory",
+    "log_trajectories",
+    "predator_prey_trajectory",
 ]
 
 
