@@ -4,6 +4,8 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
+from axiom.envs.contract import BudgetExceeded, InvalidExperiment, Observation
+from axiom.envs.growth import PopulationGrowth
 from axiom.envs.populations import (
     Gompertz,
     GrowthExperiment,
@@ -42,25 +44,11 @@ __all__ = [
 ]
 
 
-class InvalidExperiment(ValueError):
-    pass
-
-
-class BudgetExceeded(RuntimeError):
-    pass
-
-
 @dataclass(frozen=True)
 class Experiment:
     x0: float
     v0: float
     times: tuple[float, ...]
-
-
-@dataclass(frozen=True)
-class Observation:
-    values: tuple[float, ...]
-    cost: float
 
 
 class DampedOscillator:
@@ -136,18 +124,6 @@ class DampedOscillator:
         nonzero = z != 0
         ratio[nonzero] = -np.expm1(-2.0 * z[nonzero]) / (2.0 * z[nonzero])
         return np.asarray(np.exp(r1 * t) * (x0 + (v0 - r1 * x0) * t * ratio))
-
-
-class PopulationGrowth:
-    def __init__(self, law: GrowthLaw, noise_std: float, budget: float, seed: int) -> None:
-        raise NotImplementedError
-
-    @property
-    def remaining_budget(self) -> float:
-        raise NotImplementedError
-
-    def run(self, experiment: GrowthExperiment) -> Observation:
-        raise NotImplementedError
 
 
 class PredatorPrey:
