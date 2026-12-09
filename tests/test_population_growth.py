@@ -1,4 +1,5 @@
 import math
+from collections.abc import Callable
 
 import pytest
 from hypothesis import given
@@ -63,7 +64,7 @@ def test_exactly_affordable_experiment_is_accepted_then_nothing_fits() -> None:
         lambda: PopulationGrowth(law=LAW, noise_std=0.1, budget=math.inf, seed=0),
     ],
 )
-def test_invalid_construction_is_rejected(build) -> None:  # type: ignore[no-untyped-def]
+def test_invalid_construction_is_rejected(build: Callable[[], PopulationGrowth]) -> None:
     with pytest.raises(ValueError, match=r"."):
         build()
 
