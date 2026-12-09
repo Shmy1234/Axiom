@@ -1,7 +1,5 @@
 from collections import Counter
 
-import pytest
-
 from axiom.envs import (
     Gompertz,
     GrowthExperiment,
@@ -18,8 +16,6 @@ from axiom.select import (
     Selector,
     SpaceFillingSelector,
 )
-
-pytestmark = pytest.mark.xfail(strict=True, reason="pending: Milestone 2")
 
 TIMES = (2.0, 4.0, 6.0, 8.0, 10.0)
 GROWTH_BELIEF = Belief(

@@ -20,8 +20,6 @@ from axiom.envs import (
     Richards,
 )
 
-pytestmark = pytest.mark.xfail(strict=True, reason="pending: Milestone 2")
-
 BIG_BUDGET = 1_000_000.0
 REL = 1e-6
 
@@ -35,8 +33,8 @@ def growth_values(
 
 def test_logistic_noise_free_matches_closed_form() -> None:
     law = Logistic(rate=1.0, capacity=100.0)
-    values = growth_values(law, 10.0, (1.0, 3.0, math.log(9.0)))
-    assert values == pytest.approx((23.19693166840739, 69.05678577030156, 50.0), rel=REL)
+    values = growth_values(law, 10.0, (1.0, math.log(9.0), 3.0))
+    assert values == pytest.approx((23.19693166840739, 50.0, 69.05678577030156), rel=REL)
     assert growth_values(law, 300.0, (2.0,)) == pytest.approx((109.91710869154667,), rel=REL)
 
 
