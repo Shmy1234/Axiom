@@ -8,14 +8,15 @@ Milestone 2 implementation, tickets #8 to #15 (issues on GitHub), one branch and
 - #9 predator-prey environment: `PredatorPrey`, log-space DOP853 (rtol 1e-11), `predator_prey_trajectory` for reuse by fitting. Branch `agent/9-predator-prey-env` (stacked on #8), PR #17.
 - #10 growth hypotheses: `Library`/`Candidate`, bounded log-space least squares with a fixed 3x3 multi-start, BIC posterior, `decide`. Branch `agent/10-growth-hypotheses` (stacked on #9), PR opened.
 - #11 predator-prey fitting: batched log-space integration (`envs.log_trajectories`, all starts and experiments in one solve), grid screening then least squares on the best 3 starts with a batched finite-difference Jacobian. Branch `agent/11-predator-prey-fitting` (stacked on #10), PR opened.
-- #12 selectors: `Selector` protocol, `RandomSelector`, `SpaceFillingSelector` (log-scaled maximin). Branch `agent/12-selectors-basic` (stacked on #11).
+- #12 selectors: `Selector` protocol, `RandomSelector`, `SpaceFillingSelector` (log-scaled maximin). Branch `agent/12-selectors-basic` (stacked on #11), PR opened.
+- #13 selectors: `QueryByCommittee`, `ExpectedInformationGain` (Monte Carlo mutual information, tested against the prior entropy), `hypotheses.predict_log(s)` (batched per time grid). With an empty committee (no fit yet) both return index 0. Branch `agent/13-selectors-qbc-eig` (stacked on #12).
 
 ## In progress
 Nothing partial.
 
 ## Next (max 5, ordered)
-1. #13 query-by-committee and expected information gain (stack on `agent/12-selectors-basic`; both are stubs in `select/__init__.py`).
-2. #14 episode, run record and interval statistics; #15 benchmark command.
+1. #14 episode, run record and interval statistics (stack on `agent/13-selectors-qbc-eig`).
+2. #15 benchmark command.
 
 ## Decisions made
 - Shared contract code lives in `envs/contract.py`; law value types validate in `__post_init__` via `PositiveParameters`.

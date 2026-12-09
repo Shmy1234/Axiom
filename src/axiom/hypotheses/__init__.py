@@ -7,6 +7,7 @@ from axiom.hypotheses.fitting import fit_candidate, observed_vector
 from axiom.hypotheses.growth import growth_library
 from axiom.hypotheses.library import Library
 from axiom.hypotheses.predator_prey import predator_prey_library
+from axiom.hypotheses.prediction import predict_log, predict_logs
 
 __all__ = [
     "Belief",
@@ -16,6 +17,8 @@ __all__ = [
     "decide",
     "fit",
     "growth_library",
+    "predict_log",
+    "predict_logs",
     "predator_prey_library",
 ]
 
