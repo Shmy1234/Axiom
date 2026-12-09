@@ -20,6 +20,7 @@ from axiom.envs.populations import (
     PredatorPreyObservation,
     Richards,
 )
+from axiom.envs.predator_prey import PredatorPrey
 
 __all__ = [
     "BudgetExceeded",
@@ -124,15 +125,3 @@ class DampedOscillator:
         nonzero = z != 0
         ratio[nonzero] = -np.expm1(-2.0 * z[nonzero]) / (2.0 * z[nonzero])
         return np.asarray(np.exp(r1 * t) * (x0 + (v0 - r1 * x0) * t * ratio))
-
-
-class PredatorPrey:
-    def __init__(self, law: PredatorPreyLaw, noise_std: float, budget: float, seed: int) -> None:
-        raise NotImplementedError
-
-    @property
-    def remaining_budget(self) -> float:
-        raise NotImplementedError
-
-    def run(self, experiment: PredatorPreyExperiment) -> PredatorPreyObservation:
-        raise NotImplementedError
