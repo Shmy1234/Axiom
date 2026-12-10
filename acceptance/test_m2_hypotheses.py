@@ -17,8 +17,6 @@ from axiom.envs import (
 )
 from axiom.hypotheses import Belief, decide, fit, growth_library, predator_prey_library
 
-pytestmark = pytest.mark.xfail(strict=True, reason="pending: Milestone 2")
-
 BIG_BUDGET = 1_000_000.0
 TIMES = tuple(float(t) for t in range(1, 11))
 LV = LotkaVolterra(prey_growth=1.0, predation=0.05, conversion=0.02, predator_death=0.8)

@@ -1,7 +1,8 @@
-from collections.abc import Sequence
-from typing import Protocol
-
-from axiom.hypotheses import Belief, DomainExperiment
+from axiom.select.information_gain import ExpectedInformationGain
+from axiom.select.protocol import Selector
+from axiom.select.query_by_committee import QueryByCommittee
+from axiom.select.random_selector import RandomSelector
+from axiom.select.space_filling import SpaceFillingSelector
 
 __all__ = [
     "ExpectedInformationGain",
@@ -10,58 +11,3 @@ __all__ = [
     "Selector",
     "SpaceFillingSelector",
 ]
-
-
-class Selector(Protocol):
-    def choose(
-        self,
-        candidates: Sequence[DomainExperiment],
-        belief: Belief,
-        history: Sequence[DomainExperiment],
-    ) -> int: ...
-
-
-class RandomSelector:
-    def __init__(self, seed: int) -> None:
-        raise NotImplementedError
-
-    def choose(
-        self,
-        candidates: Sequence[DomainExperiment],
-        belief: Belief,
-        history: Sequence[DomainExperiment],
-    ) -> int:
-        raise NotImplementedError
-
-
-class SpaceFillingSelector:
-    def choose(
-        self,
-        candidates: Sequence[DomainExperiment],
-        belief: Belief,
-        history: Sequence[DomainExperiment],
-    ) -> int:
-        raise NotImplementedError
-
-
-class QueryByCommittee:
-    def choose(
-        self,
-        candidates: Sequence[DomainExperiment],
-        belief: Belief,
-        history: Sequence[DomainExperiment],
-    ) -> int:
-        raise NotImplementedError
-
-
-class ExpectedInformationGain:
-    def __init__(self, noise_std: float, samples: int, seed: int) -> None:
-        raise NotImplementedError
-
-    def choose(
-        self,
-        candidates: Sequence[DomainExperiment],
-        belief: Belief,
-        history: Sequence[DomainExperiment],
-    ) -> int:
-        raise NotImplementedError

@@ -1,39 +1,34 @@
 # PROGRESS (rewrite each session; newest state only; under 60 lines)
 
 ## Current goal
-Milestone 2 spec and pending acceptance tests (competing laws, fitting, posterior, four baseline selectors, seeded evaluation), for owner approval on branch `human/m2-spec`.
+Milestone 2 implementation, tickets #8 to #15 (issues on GitHub), one branch and PR each, stacked in order.
 
 ## Done (verified)
-- Milestone 1 complete: `DampedOscillator` implemented, its acceptance tests active and green.
-- `docs/spec.md`: Milestone 2 section (FR-7 to FR-23, public interface, NFRs, success criteria, testing decisions, evaluation protocol); the two Milestone 1 open questions resolved; new open questions carry recommendations.
-- `docs/architecture.md`: `hypotheses`, `select`, `eval` packages, dependency direction, episode data flow, invariants.
-- Interface stubs (raise `NotImplementedError`) in `src/axiom/envs/populations.py`, `src/axiom/envs/__init__.py`, `src/axiom/hypotheses`, `src/axiom/select`, `src/axiom/eval` so the pending tests type-check.
-- Pending acceptance tests (`xfail(strict=True)`, 68 cases): `acceptance/test_m2_environments.py`, `test_m2_hypotheses.py`, `test_m2_selectors.py`, `test_m2_evaluation.py`. With `--runxfail` every case fails only on the stubs (or on missing law validation, as intended).
-- Reference values computed at authoring time: closed forms (logistic, Gompertz, Richards), DOP853 rtol 1e-13 cross-checked with Radau (predator-prey), SciPy's own Wilson and t intervals.
+- #8 growth environment: `PopulationGrowth`, validated law types, shared `envs/contract.py` (budget, time validation, lognormal noise). Branch `agent/8-growth-env`, PR #16.
+- #9 predator-prey environment: `PredatorPrey`, log-space DOP853 (rtol 1e-11), `predator_prey_trajectory` for reuse by fitting. Branch `agent/9-predator-prey-env` (stacked on #8), PR #17.
+- #10 growth hypotheses: `Library`/`Candidate`, bounded log-space least squares with a fixed 3x3 multi-start, BIC posterior, `decide`. Branch `agent/10-growth-hypotheses` (stacked on #9), PR opened.
+- #11 predator-prey fitting: batched log-space integration (`envs.log_trajectories`, all starts and experiments in one solve), grid screening then least squares on the best 3 starts with a batched finite-difference Jacobian. Branch `agent/11-predator-prey-fitting` (stacked on #10), PR opened.
+- #12 selectors: `Selector` protocol, `RandomSelector`, `SpaceFillingSelector` (log-scaled maximin). Branch `agent/12-selectors-basic` (stacked on #11), PR opened.
+- #13 selectors: `QueryByCommittee`, `ExpectedInformationGain` (Monte Carlo mutual information, tested against the prior entropy), `hypotheses.predict_log(s)` (batched per time grid). With an empty committee (no fit yet) both return index 0. Branch `agent/13-selectors-qbc-eig` (stacked on #12), PR opened.
+- #14 episode and statistics: `run_episode` (fresh seeded pool per step, whole experiments only, no early stop), byte-reproducible JSON run record (schema 1, label, settings incl. seed, steps, decision), `wilson_interval`, `mean_interval`. Branch `agent/14-episode-eval` (stacked on #13), PR opened. Easy predator-prey episodes take 7 to 12 s each (measured, laptop).
+- #15 benchmark command: `python -m axiom.eval {smoke|full} --out DIR`; seed-sequence streams per (seed, domain, law); decisions read from trace prefixes; rows plus identification cost; smoke runs in about 1.4 s (measured, laptop). Branch `agent/15-benchmark-command` (stacked on #14). The full benchmark has NOT been run.
 
 ## In progress
-Spec approved by the owner 2026-12-08; PR open for review with the `protected-change` label.
+Activation PR `human/m2-activate-acceptance` (protected-change) stacked on #23: removes the pending marks from the four Milestone 2 acceptance files and sorts the times in the logistic closed-form test. With it, all acceptance tests run and pass.
 
 ## Next (max 5, ordered)
-1. Owner reviews and merges the spec PR after CI is green.
-2. Split Milestone 2 into tickets (`to-tickets`): envs, hypotheses, selectors, episode + run record, benchmark command.
-3. Implement tickets test-first; report XPASS(strict) when acceptance tests are ready for activation.
-4. Run the full benchmark; report results labelled synthetic simulation with intervals.
+1. Owner: merge the stack in order (#16 to #23, then the activation PR).
+2. Run `python -m axiom.eval full --out artifacts/full` (long; owner approval for compute) and report with intervals, labelled synthetic simulation.
+3. Replay viewer ticket (later, consumes the JSON run records).
 
 ## Decisions made
-- Environment shape: one class per domain (`PopulationGrowth`, `PredatorPrey`) taking an immutable law value; held-out laws (Richards, Holling III) exist only as ground truth.
-- Noise: multiplicative lognormal; fitting by least squares on log values.
-- Posterior: BIC with known noise sigma, uniform prior; abstain below 0.95; Holling II handling time bounded below by 0.1 so the library is not nested.
-- Selectors rank a pool passed in by the caller and return an index; ties go to the lowest index.
-- Episodes never stop early, so trace prefixes give the accuracy-versus-budget curve.
+- Shared contract code lives in `envs/contract.py`; law value types validate in `__post_init__` via `PositiveParameters`.
+- Fits: `Candidate.predict` is batched over parameter rows; refit measured 0.5 to 11 s at noise 0.3 with 1 to 3 experiments (local laptop).
+- Growth trajectories are closed forms (Richards via a logistic in u = (N/K)^theta).
 
 ## Gotchas / do not
-- At noise sigma 0.05 every selector identifies growth laws within a few experiments; the benchmark needs sigma around 0.3 to separate baselines.
-- Holling II prey can grow by orders of magnitude within the horizon; keep values in log space.
-- A naive predator-prey refit (one ODE solve per experiment per residual) is slow; batch the integration.
+- The logistic closed-form acceptance test had unsorted times; the activation PR sorts them (times and values).
+- Until the activation PR merges, passing Milestone 2 acceptance cases show XPASS(strict) (red under `./verify`).
 
 ## How to verify
 `./verify --fast`; `./verify --full`; `.venv/Scripts/python -m pytest --runxfail acceptance/ -q`
-
-## Open questions for human
-See "Open questions (Milestone 2)" in `docs/spec.md` (ranges, held-out families, benchmark noise, Holling II prey growth, known noise, measurement-time design).

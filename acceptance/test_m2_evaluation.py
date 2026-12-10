@@ -25,8 +25,6 @@ from axiom.select import (
     SpaceFillingSelector,
 )
 
-pytestmark = pytest.mark.xfail(strict=True, reason="pending: Milestone 2")
-
 TIMES = (2.0, 4.0, 6.0, 8.0, 10.0)
 SELECTOR_NAMES = {"random", "space_filling", "query_by_committee", "expected_information_gain"}
 

@@ -1,0 +1,135 @@
+import json
+from dataclasses import astuple
+from pathlib import Path
+
+from hypothesis import given
+from hypothesis import strategies as st
+
+from axiom.envs import GrowthExperiment, Observation
+from axiom.eval import EpisodeSettings, Step
+from axiom.eval.benchmark import FULL, SMOKE, BenchmarkConfig, run_benchmark
+from axiom.eval.domains import GROWTH, PREDATOR_PREY, episode_streams, truth_law
+from axiom.eval.model import Episode
+from axiom.eval.report import Outcome, decision_at_budget, identification_cost, summarize
+from axiom.hypotheses import growth_library
+
+TIMES = (2.0, 4.0)
+
+
+def episode(posteriors: list[dict[str, float]], decision: str | None) -> Episode:
+    steps = tuple(
+        Step(GrowthExperiment(10.0, TIMES), Observation((1.0, 1.0), 1.5), 1.5 * (i + 1), p)
+        for i, p in enumerate(posteriors)
+    )
+    settings = EpisodeSettings(growth_library(), 0.3, TIMES, 4)
+    return Episode(steps, decision, settings, 0)
+
+
+def test_smoke_and_full_configurations_follow_the_evaluation_protocol() -> None:
+    assert SMOKE.domains == (GROWTH,)
+    assert SMOKE.seeds == (0, 1)
+    assert SMOKE.budgets == (3.0, 4.5)
+    assert FULL.domains == (GROWTH, PREDATOR_PREY)
+    assert FULL.seeds == tuple(range(10))
+    assert FULL.budgets == (3.0, 6.0, 9.0, 15.0)
+    assert FULL.noise_std == 0.3
+    assert FULL.pool_size == 32
+    assert FULL.times == (2.0, 4.0, 6.0, 8.0, 10.0)
+    assert FULL.information_gain_samples == 64
+    assert [len(d.development) for d in FULL.domains] == [2, 2]
+    assert [len(d.held_out) for d in FULL.domains] == [1, 1]
+
+
+@given(seed=st.integers(0, 50), law_index=st.integers(0, 2))
+def test_truth_is_a_function_of_the_episode_not_of_the_selector_and_stays_in_range(
+    seed: int, law_index: int
+) -> None:
+    spec = (*GROWTH.development, *GROWTH.held_out)[law_index]
+    first = truth_law(spec, episode_streams(0, law_index, seed).truth)
+    again = truth_law(spec, episode_streams(0, law_index, seed).truth)
+    assert first == again
+    for value, (low, high) in zip(astuple(first), spec.ranges, strict=True):
+        assert low <= value <= high
+
+
+def test_streams_are_independent_per_seed_and_per_law() -> None:
+    a = episode_streams(0, 0, 3)
+    assert a == episode_streams(0, 0, 3)
+    others = {episode_streams(0, 0, 4), episode_streams(0, 1, 3), episode_streams(1, 0, 3)}
+    assert a not in others
+    assert len({a.noise, a.pool, a.selector}) == 3
+
+
+def test_decisions_are_read_from_trace_prefixes() -> None:
+    posteriors = [{"logistic": 0.6, "gompertz": 0.4}, {"logistic": 0.97, "gompertz": 0.03}]
+    ep = episode(posteriors, "logistic")
+    assert decision_at_budget(ep, 1.4, 0.95) is None
+    assert decision_at_budget(ep, 1.5, 0.95) is None
+    assert decision_at_budget(ep, 3.0, 0.95) == "logistic"
+    assert decision_at_budget(ep, 3.0, 0.99) is None
+
+
+def test_identification_cost_is_where_the_true_law_stays_above_the_threshold() -> None:
+    dips = [{"a": 0.96}, {"a": 0.5}, {"a": 0.97}, {"a": 0.99}]
+    assert identification_cost(episode(dips, "a"), "a", 0.95) == 4.5
+    never = [{"a": 0.5}, {"a": 0.6}]
+    assert identification_cost(episode(never, None), "a", 0.95) is None
+    assert identification_cost(episode([], None), "a", 0.95) is None
+
+
+def test_summary_counts_correct_abstained_and_wrong_by_truth_kind() -> None:
+    def outcome(kind: str, truth: str, decision: str | None) -> Outcome:
+        return Outcome("growth", "random", kind, truth, 3.0, decision)
+
+    outcomes = [
+        outcome("development", "logistic", "logistic"),
+        outcome("development", "logistic", None),
+        outcome("development", "gompertz", "logistic"),
+        outcome("development", "gompertz", "gompertz"),
+        outcome("held_out", "richards", None),
+        outcome("held_out", "richards", "logistic"),
+    ]
+    rows = {r["truth_kind"]: r for r in summarize(outcomes)}
+    dev, held = rows["development"], rows["held_out"]
+    assert (dev["episodes"], dev["correct"], dev["abstained"], dev["wrong"]) == (4, 2, 1, 1)
+    assert dev["rate"] == 0.5
+    assert (held["episodes"], held["correct"], held["abstained"], held["wrong"]) == (2, 1, 1, 1)
+    assert 0.0 <= held["ci_low"] <= 0.5 <= held["ci_high"] <= 1.0
+
+
+def test_a_minimal_benchmark_writes_a_labelled_report_and_one_record_per_episode(
+    tmp_path: Path,
+) -> None:
+    config = BenchmarkConfig(
+        name="tiny",
+        domains=(GROWTH,),
+        seeds=(0,),
+        budgets=(1.5, 3.0),
+        noise_std=0.3,
+        times=TIMES,
+        pool_size=4,
+        information_gain_samples=8,
+        threshold=0.95,
+    )
+    ticks = iter(range(100))
+    run_benchmark(config, tmp_path, clock=lambda: float(next(ticks)))
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert report["label"] == "synthetic simulation"
+    assert report["config"] == "tiny"
+    assert report["runtime_seconds"] == {"value": 1.0, "label": "measured"}
+    assert len(report["rows"]) == 4 * 2 * 2
+    assert len(list((tmp_path / "episodes").glob("*.json"))) == 4 * 3
+    assert {
+        "domain",
+        "selector",
+        "truth_kind",
+        "budget",
+        "episodes",
+        "correct",
+        "abstained",
+        "wrong",
+        "rate",
+        "ci_low",
+        "ci_high",
+    } <= set(report["rows"][0])
+    assert "identification_cost" in report

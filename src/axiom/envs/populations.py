@@ -1,27 +1,29 @@
 from dataclasses import dataclass
 
+from axiom.envs.contract import PositiveParameters
+
 
 @dataclass(frozen=True, slots=True)
-class Logistic:
+class Logistic(PositiveParameters):
     rate: float
     capacity: float
 
 
 @dataclass(frozen=True, slots=True)
-class Gompertz:
+class Gompertz(PositiveParameters):
     rate: float
     capacity: float
 
 
 @dataclass(frozen=True, slots=True)
-class Richards:
+class Richards(PositiveParameters):
     rate: float
     capacity: float
     shape: float
 
 
 @dataclass(frozen=True, slots=True)
-class LotkaVolterra:
+class LotkaVolterra(PositiveParameters):
     prey_growth: float
     predation: float
     conversion: float
@@ -29,7 +31,7 @@ class LotkaVolterra:
 
 
 @dataclass(frozen=True, slots=True)
-class HollingII:
+class HollingII(PositiveParameters):
     prey_growth: float
     predation: float
     conversion: float
@@ -38,7 +40,7 @@ class HollingII:
 
 
 @dataclass(frozen=True, slots=True)
-class HollingIII:
+class HollingIII(PositiveParameters):
     prey_growth: float
     predation: float
     conversion: float
