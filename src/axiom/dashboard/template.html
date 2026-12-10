@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axiom: experiment selection results</title>
+<style>
+:root {
+  --bg: #0b0d10; --panel: #12151a; --panel-2: #181c22; --line: #262b33; --grid: #1f242b;
+  --text: #e6e8eb; --muted: #9aa3ae; --faint: #6b7480;
+  --accent: #fbbf24; --accent-text: #fbbf24; --accent-ink: #1a1300;
+  --ok: #34d399; --warn: #fbbf24; --bad: #f87171; --info: #60a5fa;
+  --s-random: #94a3b8; --s-space: #a78bfa; --s-qbc: #60a5fa; --s-eig: #fbbf24;
+  --h-a: #2dd4bf; --h-b: #f472b6;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --r: 8px;
+}
+[data-theme="light"] {
+  --bg: #f7f8fa; --panel: #ffffff; --panel-2: #f1f3f6; --line: #d9dee5; --grid: #e8ebef;
+  --text: #14181d; --muted: #4f5966; --faint: #6b7480;
+  --accent: #d97706; --accent-text: #92400e; --accent-ink: #ffffff;
+  --ok: #047857; --warn: #b45309; --bad: #b91c1c; --info: #1d4ed8;
+  --s-random: #64748b; --s-space: #7c3aed; --s-qbc: #2563eb; --s-eig: #d97706;
+  --h-a: #0f766e; --h-b: #be185d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); }
+body { font-variant-numeric: tabular-nums; }
+a { color: var(--accent-text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px; }
+header.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.mark { width: 36px; height: 36px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font: 700 20px/1 var(--mono); }
+.brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+.brand p { margin: 0; color: var(--muted); font-size: 13px; }
+.spacer { flex: 1; }
+.badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font: 12px/1.4 var(--mono); color: var(--muted); background: var(--panel); }
+.badge b { color: var(--text); font-weight: 600; }
+.badge.sim { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+button, select { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; min-height: 30px; padding: 4px 10px; }
+button { cursor: pointer; }
+button:hover, select:hover { border-color: var(--faint); }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+h2 { font-size: 15px; margin: 28px 0 4px; }
+.lede { color: var(--muted); margin: 0 0 12px; max-width: 900px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 18px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.tile .k { color: var(--muted); font-size: 12px; }
+.tile .v { font: 600 24px/1.25 var(--mono); margin: 4px 0 2px; }
+.tile .n { color: var(--faint); font-size: 12px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.panel h3 { margin: 0 0 2px; font-size: 13px; }
+.panel .cap { color: var(--faint); font-size: 12px; margin: 0 0 8px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--muted); font: 11px var(--mono); }
+svg .axis line, svg .axis path { stroke: var(--line); }
+svg .gridline { stroke: var(--grid); }
+svg .ylabel, svg .xlabel { fill: var(--faint); font: 11px var(--sans); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 2px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { width: 22px; height: 12px; display: inline; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; position: sticky; top: 0; background: var(--panel); }
+td.num, th.num { text-align: right; font-family: var(--mono); }
+td.mono { font-family: var(--mono); }
+tbody tr.pick { cursor: pointer; }
+tbody tr.pick:hover { background: var(--panel-2); }
+tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.scroll { max-height: 420px; overflow: auto; }
+.pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid currentColor; }
+.pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.abs { color: var(--info); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 8px 0 12px; }
+.controls label { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.decision { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline; }
+.decision .big { font: 600 18px/1.3 var(--mono); }
+.state { padding: 48px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--r); margin-top: 24px; }
+.state.error { color: var(--bad); border-color: var(--bad); }
+.state code { font-family: var(--mono); color: var(--text); }
+footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: no-preference) { .panel, .tile { transition: border-color 120ms ease; } }
+@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark" aria-hidden="true">A</div>
+    <div class="brand">
+      <h1>Axiom</h1>
+      <p>Budget-constrained law discovery: choose the experiment that best separates competing laws, or abstain.</p>
+    </div>
+    <div class="spacer"></div>
+    <div id="meta" class="badges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <button id="theme" type="button" aria-label="Toggle light and dark theme">Light</button>
+  </header>
+  <main id="main" aria-live="polite">
+    <div class="state" id="loading">Loading run data...</div>
+  </main>
+  <footer>
+    Every number on this page is a <b>synthetic simulation</b> result produced by <code>python -m axiom.eval</code> in this repository, except runtime, which is measured. Intervals are 95% Wilson intervals over episodes. Nothing here is a claim about real-world systems.
+  </footer>
+</div>
+<script id="axiom-data" type="application/json">__AXIOM_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  const NS = "http:" + "//www.w3.org/2000/svg";
+  const SELECTORS = ["random", "space_filling", "query_by_committee", "expected_information_gain"];
+  const SEL_LABEL = { random: "Random", space_filling: "Space-filling", query_by_committee: "Query by committee", expected_information_gain: "Expected information gain" };
+  const SEL_VAR = { random: "--s-random", space_filling: "--s-space", query_by_committee: "--s-qbc", expected_information_gain: "--s-eig" };
+  const SEL_SHAPE = { random: "triangle", space_filling: "diamond", query_by_committee: "square", expected_information_gain: "circle" };
+  const DOMAIN_LABEL = { growth: "Population growth", predator_prey: "Predator-prey" };
+  const LAW_LABEL = { logistic: "Logistic", gompertz: "Gompertz", richards: "Richards", lotka_volterra: "Lotka-Volterra", holling_ii: "Holling II", holling_iii: "Holling III" };
+  const PARAM_LABEL = { rate: "r", capacity: "K", shape: "theta", prey_growth: "a", predation: "b", conversion: "d", predator_death: "g", handling: "h" };
+  const main = document.getElementById("main");
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "text") node.textContent = v;
+      else if (k === "on") for (const [ev, fn] of Object.entries(v)) node.addEventListener(ev, fn);
+      else node.setAttribute(k, v);
+    }
+    for (const c of [].concat(children || [])) if (c != null) node.append(c);
+    return node;
+  }
+  function svg(tag, attrs, children) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "text") node.textContent = v; else node.setAttribute(k, v);
+    }
+    for (const c of [].concat(children || [])) if (c != null) node.append(c);
+    return node;
+  }
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const pct = (x) => (100 * x).toFixed(0) + "%";
+  const fmt = (x, d) => Number(x).toFixed(d == null ? 2 : d);
+  const sig = (x) => Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 1 ? x.toFixed(2) : x.toPrecision(3);
+  const law = (name) => LAW_LABEL[name] || name;
+
+  function outcome(ep) {
+    if (ep.truth_kind === "held_out") return ep.decision == null ? "correct" : "wrong";
+    if (ep.decision == null) return "abstained";
+    return ep.decision === ep.truth ? "correct" : "wrong";
+  }
+  function pill(kind, ep) {
+    if (kind === "abstained" || (kind === "correct" && ep.truth_kind === "held_out")) {
+      return el("span", { class: "pill abs", text: kind === "correct" ? "abstained (correct)" : "abstained" });
+    }
+    return el("span", { class: "pill " + (kind === "correct" ? "ok" : "bad"), text: kind === "correct" ? "identified" : "wrong law claimed" });
+  }
+
+  function marker(shape, x, y, r, color) {
+    const a = { fill: color, stroke: css("--panel"), "stroke-width": 1 };
+    if (shape === "circle") return svg("circle", Object.assign({ cx: x, cy: y, r: r }, a));
+    if (shape === "square") return svg("rect", Object.assign({ x: x - r, y: y - r, width: 2 * r, height: 2 * r }, a));
+    if (shape === "diamond") return svg("path", Object.assign({ d: `M${x} ${y - r * 1.3}L${x + r * 1.3} ${y}L${x} ${y + r * 1.3}L${x - r * 1.3} ${y}Z` }, a));
+    return svg("path", Object.assign({ d: `M${x} ${y - r * 1.3}L${x + r * 1.2} ${y + r}L${x - r * 1.2} ${y + r}Z` }, a));
+  }
+
+  function frame(opts) {
+    const W = opts.width || 460, H = opts.height || 220, m = { l: 52, r: 12, t: 10, b: 36 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const [x0, x1] = opts.x, [y0, y1] = opts.y;
+    const logY = !!opts.logY;
+    const ty = (v) => logY ? Math.log10(v) : v;
+    const sx = (v) => m.l + (x1 === x0 ? iw / 2 : (v - x0) / (x1 - x0) * iw);
+    const sy = (v) => m.t + ih - (ty(v) - ty(y0)) / (ty(y1) - ty(y0)) * ih;
+    const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label });
+    root.append(svg("title", { text: opts.label }));
+    const g = svg("g", { class: "axis" });
+    const yt = opts.yTicks || (logY ? logTicks(y0, y1) : linTicks(y0, y1, 5));
+    for (const t of yt) {
+      g.append(svg("line", { class: "gridline", x1: m.l, x2: W - m.r, y1: sy(t), y2: sy(t) }));
+      g.append(svg("text", { x: m.l - 6, y: sy(t) + 4, "text-anchor": "end", text: opts.yFmt ? opts.yFmt(t) : sig(t) }));
+    }
+    for (const t of opts.xTicks || linTicks(x0, x1, 6)) {
+      g.append(svg("text", { x: sx(t), y: H - m.b + 16, "text-anchor": "middle", text: opts.xFmt ? opts.xFmt(t) : sig(t) }));
+    }
+    g.append(svg("line", { x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih }));
+    g.append(svg("text", { class: "xlabel", x: m.l + iw / 2, y: H - 4, "text-anchor": "middle", text: opts.xLabel }));
+    g.append(svg("text", { class: "ylabel", x: -(m.t + ih / 2), y: 12, transform: "rotate(-90)", "text-anchor": "middle", text: opts.yLabel }));
+    root.append(g);
+    return { root, sx, sy, W, H, m, iw, ih };
+  }
+  function linTicks(a, b, n) {
+    if (a === b) return [a];
+    const step = niceStep((b - a) / n), out = [];
+    for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  function niceStep(raw) {
+    const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  }
+  function logTicks(a, b) {
+    const out = [];
+    for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++) {
+      for (const k of [1, 2, 5]) { const v = k * Math.pow(10, e); if (v >= a * 0.999 && v <= b * 1.001) out.push(v); }
+    }
+    return out;
+  }
+  function path(points) {
+    return points.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  }
+  function legendItem(label, color, opts) {
+    const s = svg("svg", { viewBox: "0 0 22 12", "aria-hidden": "true" });
+    if (opts && opts.shape) s.append(marker(opts.shape, 11, 6, 4, color));
+    else s.append(svg("line", { x1: 1, x2: 21, y1: 6, y2: 6, stroke: color, "stroke-width": 2.5, "stroke-dasharray": opts && opts.dash ? opts.dash : "" }));
+    return el("span", {}, [s, label]);
+  }
+  function selectorLegend() {
+    return el("div", { class: "legend" }, SELECTORS.map((s) => legendItem(SEL_LABEL[s], css(SEL_VAR[s]), { shape: SEL_SHAPE[s] })));
+  }
+
+  function rateChart(rows, budgets, title, yLabel) {
+    const pad = budgets.length > 1 ? (budgets[budgets.length - 1] - budgets[0]) * 0.12 : 1;
+    const f = frame({ x: [budgets[0] - pad, budgets[budgets.length - 1] + pad], y: [0, 1], xTicks: budgets, yTicks: [0, 0.25, 0.5, 0.75, 1], yFmt: pct, xFmt: (v) => fmt(v, 1), xLabel: "Budget (cost units)", yLabel: yLabel, label: title });
+    const width = budgets.length > 1 ? Math.min(...budgets.slice(1).map((b, i) => b - budgets[i])) : 1;
+    SELECTORS.forEach((s, i) => {
+      const color = css(SEL_VAR[s]);
+      const off = (i - 1.5) * width * 0.06;
+      const pts = [];
+      for (const r of rows.filter((r) => r.selector === s).sort((a, b) => a.budget - b.budget)) {
+        const x = f.sx(r.budget + off);
+        f.root.append(svg("line", { x1: x, x2: x, y1: f.sy(r.ci_low), y2: f.sy(r.ci_high), stroke: color, "stroke-width": 1.5, opacity: 0.75 }));
+        pts.push([x, f.sy(r.rate)]);
+      }
+      if (pts.length > 1) f.root.append(svg("path", { d: path(pts), fill: "none", stroke: color, "stroke-width": 1, opacity: 0.45 }));
+      for (const r of rows.filter((r) => r.selector === s)) {
+        const m = marker(SEL_SHAPE[s], f.sx(r.budget + off), f.sy(r.rate), 4.5, color);
+        m.append(svg("title", { text: `${SEL_LABEL[s]}, budget ${r.budget}: ${r.correct}/${r.episodes} (${pct(r.rate)}, 95% CI ${pct(r.ci_low)} to ${pct(r.ci_high)})` }));
+        f.root.append(m);
+      }
+    });
+    return f.root;
+  }
+
+  function comparison(d) {
+    const section = el("section", { "aria-labelledby": "cmp" }, [
+      el("h2", { id: "cmp", text: "Selector comparison" }),
+      el("p", { class: "lede", text: "Each episode hides one law. Development laws are in the candidate library, so the right answer is to identify them; held-out laws are not, so the right answer is to abstain. Points are rates over episodes at each budget, whiskers are 95% Wilson intervals. Simulated." }),
+      selectorLegend(),
+    ]);
+    const budgets = [...new Set(d.rows.map((r) => r.budget))].sort((a, b) => a - b);
+    for (const domain of [...new Set(d.rows.map((r) => r.domain))]) {
+      const rows = d.rows.filter((r) => r.domain === domain);
+      const dev = rows.filter((r) => r.truth_kind === "development");
+      const held = rows.filter((r) => r.truth_kind === "held_out");
+      section.append(el("div", { class: "grid2", style: "margin-top:10px" }, [
+        el("div", { class: "panel" }, [
+          el("h3", { text: `${DOMAIN_LABEL[domain] || domain}: correct identification` }),
+          el("p", { class: "cap", text: `Development truth, ${dev.length ? dev[0].episodes : 0} episodes per point. Simulated.` }),
+          rateChart(dev, budgets, `${domain} identification rate by budget and selector`, "Identified correctly"),
+        ]),
+        el("div", { class: "panel" }, [
+          el("h3", { text: `${DOMAIN_LABEL[domain] || domain}: abstention on held-out law` }),
+          el("p", { class: "cap", text: `Held-out truth, ${held.length ? held[0].episodes : 0} episodes per point. Simulated.` }),
+          rateChart(held, budgets, `${domain} held-out abstention rate by budget and selector`, "Abstained correctly"),
+        ]),
+      ]));
+    }
+    section.append(costTable(d));
+    return section;
+  }
+
+  function costTable(d) {
+    const rows = d.identification_cost || [];
+    const body = rows.length ? rows.map((r) => el("tr", {}, [
+      el("td", { text: DOMAIN_LABEL[r.domain] || r.domain }),
+      el("td", {}, [legendItem(SEL_LABEL[r.selector], css(SEL_VAR[r.selector]), { shape: SEL_SHAPE[r.selector] })]),
+      el("td", { class: "num", text: String(r.identified) }),
+      el("td", { class: "num", text: fmt(r.mean, 2) }),
+      el("td", { class: "num", text: `${fmt(r.ci_low, 2)} to ${fmt(r.ci_high, 2)}` }),
+    ])) : [el("tr", {}, [el("td", { colspan: 5, text: "No development episode reached the decision threshold within its budget." })])];
+    return el("div", { class: "panel", style: "margin-top:12px" }, [
+      el("h3", { text: "Identification cost" }),
+      el("p", { class: "cap", text: "Budget spent until the posterior on the true law stayed above the threshold, over identified development episodes only. Simulated; lower is better." }),
+      el("table", {}, [
+        el("thead", {}, el("tr", {}, [el("th", { text: "Domain" }), el("th", { text: "Selector" }), el("th", { class: "num", text: "Identified" }), el("th", { class: "num", text: "Mean cost" }), el("th", { class: "num", text: "95% interval" })])),
+        el("tbody", {}, body),
+      ]),
+    ]);
+  }
+
+  function tiles(d) {
+    const eps = d.episodes;
+    const count = (pred) => eps.filter(pred).length;
+    const dev = eps.filter((e) => e.truth_kind === "development");
+    const held = eps.filter((e) => e.truth_kind === "held_out");
+    const wrong = count((e) => outcome(e) === "wrong");
+    const best = {};
+    for (const s of SELECTORS) {
+      const mine = dev.filter((e) => e.selector === s);
+      if (mine.length) best[s] = mine.filter((e) => outcome(e) === "correct").length / mine.length;
+    }
+    const top = Object.entries(best).sort((a, b) => b[1] - a[1])[0];
+    const tile = (k, v, n) => el("div", { class: "tile" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), el("div", { class: "n", text: n })]);
+    return el("div", { class: "tiles" }, [
+      tile("Episodes", String(eps.length), `${Array.from(new Set(eps.map((e) => e.domain))).map((x) => DOMAIN_LABEL[x] || x).join(" and ")}; ${SELECTORS.length} selectors; seeds ${(d.settings.seeds || []).join(", ")}`),
+      tile("Development laws identified", dev.length ? pct(count((e) => e.truth_kind === "development" && outcome(e) === "correct") / dev.length) : "n/a", `at the full episode budget of ${d.settings.episode_budget}; simulated`),
+      tile("Best selector (identification)", top ? SEL_LABEL[top[0]] : "n/a", top ? `${pct(top[1])} of its development episodes; simulated` : "no development episodes"),
+      tile("Held-out laws abstained on", held.length ? pct(count((e) => e.truth_kind === "held_out" && e.decision == null) / held.length) : "n/a", "correct behaviour when no candidate is true; simulated"),
+      tile("Wrong law claimed", `${wrong} / ${eps.length}`, `posterior threshold ${d.settings.threshold}; simulated`),
+    ]);
+  }
+
+  const state = { file: null, filter: "all" };
+
+  function replaySection(d) {
+    const section = el("section", { "aria-labelledby": "replay" }, [
+      el("h2", { id: "replay", text: "Run replay" }),
+      el("p", { class: "lede", text: "Pick an episode to watch the agent choose experiments, update its posterior over candidate laws and decide. The faint curves are the hidden ground truth for each chosen experiment; dots are the noisy observations. Simulated." }),
+    ]);
+    const pickers = {};
+    const keys = [["domain", "Environment"], ["truth", "Hidden law"], ["selector", "Selector"], ["seed", "Seed"]];
+    const controls = el("div", { class: "controls" });
+    for (const [key, label] of keys) {
+      const id = "pick-" + key;
+      pickers[key] = el("select", { id, on: { change: () => onPick(key) } });
+      controls.append(el("label", { for: id }, [label, pickers[key]]));
+    }
+    const body = el("div");
+    section.append(controls, body);
+
+    function values(key, fixed) {
+      const pool = d.episodes.filter((e) => Object.entries(fixed).every(([k, v]) => String(e[k]) === String(v)));
+      return [...new Set(pool.map((e) => String(e[key])))];
+    }
+    function fill(key, opts, current) {
+      const sel = pickers[key];
+      sel.replaceChildren(...opts.map((v) => el("option", { value: v, text: key === "domain" ? (DOMAIN_LABEL[v] || v) : key === "truth" ? law(v) : key === "selector" ? SEL_LABEL[v] : v })));
+      sel.value = opts.includes(current) ? current : opts[0];
+    }
+    function sync(ep) {
+      fill("domain", values("domain", {}), ep.domain);
+      fill("truth", values("truth", { domain: ep.domain }), ep.truth);
+      fill("selector", values("selector", { domain: ep.domain, truth: ep.truth }), ep.selector);
+      fill("seed", values("seed", { domain: ep.domain, truth: ep.truth, selector: ep.selector }), String(ep.seed));
+    }
+    function onPick(changed) {
+      const order = keys.map((k) => k[0]);
+      const fixed = {};
+      for (const k of order.slice(0, order.indexOf(changed) + 1)) fixed[k] = pickers[k].value;
+      const match = d.episodes.find((e) => Object.entries(fixed).every(([k, v]) => String(e[k]) === v));
+      if (match) show(match.file, true);
+    }
+    function show(file, push) {
+      const ep = d.episodes.find((e) => e.file === file) || d.episodes[0];
+      state.file = ep.file;
+      sync(ep);
+      body.replaceChildren(episodeView(ep));
+      if (push) history.replaceState(null, "", "#run=" + encodeURIComponent(ep.file.replace(/\.json$/, "")));
+      document.querySelectorAll("tr[data-file]").forEach((tr) => tr.setAttribute("aria-selected", String(tr.dataset.file === ep.file)));
+    }
+    section.show = show;
+    return section;
+  }
+
+  function episodeView(ep) {
+    const kind = outcome(ep);
+    const params = Object.entries(ep.truth_parameters).map(([k, v]) => `${PARAM_LABEL[k] || k} = ${sig(v)}`).join(", ");
+    const spent = ep.steps.length ? ep.steps[ep.steps.length - 1].spent : 0;
+    const decision = el("div", { class: "panel" }, [
+      el("h3", { text: "Decision vs ground truth" }),
+      el("p", { class: "cap", text: `Threshold ${ep.threshold} posterior probability. Simulated.` }),
+      el("div", { class: "decision" }, [
+        el("span", { class: "k", text: "Hidden law" }), el("span", { class: "big", text: law(ep.truth) }),
+        el("span", { class: "k", text: "Role" }), el("span", { text: ep.truth_kind === "held_out" ? "held out (not in the candidate library)" : "development (in the candidate library)" }),
+        el("span", { class: "k", text: "Parameters" }), el("span", { class: "mono", text: params }),
+        el("span", { class: "k", text: "Candidates" }), el("span", { text: ep.library.map(law).join(", ") }),
+        el("span", { class: "k", text: "Agent said" }), el("span", { class: "big", text: ep.decision == null ? "abstain" : law(ep.decision) }),
+        el("span", { class: "k", text: "Outcome" }), el("span", {}, pill(kind, ep)),
+        el("span", { class: "k", text: "Spent" }), el("span", { class: "mono", text: `${fmt(spent, 1)} cost units over ${ep.steps.length} experiments` }),
+      ]),
+    ]);
+    return el("div", {}, [
+      el("div", { class: "grid2" }, [posteriorChart(ep), decision]),
+      el("div", { class: "grid2", style: "margin-top:12px" }, observationCharts(ep)),
+      el("div", { class: "panel", style: "margin-top:12px" }, [el("h3", { text: "Experiments chosen" }), el("p", { class: "cap", text: "In the order the selector chose them. Simulated." }), experimentTable(ep)]),
+    ]);
+  }
+
+  function hypoColor(i) { return css(i % 2 ? "--h-b" : "--h-a"); }
+  function hypoDash(i) { return i % 2 ? "6 4" : ""; }
+
+  function posteriorChart(ep) {
+    const n = ep.steps.length;
+    const f = frame({ x: [0, Math.max(1, n)], y: [0, 1], xTicks: Array.from({ length: n + 1 }, (_, i) => i), yTicks: [0, 0.25, 0.5, 0.75, 1], yFmt: (v) => fmt(v, 2), xFmt: (v) => String(v), xLabel: "Experiments run", yLabel: "Posterior probability", label: `Posterior over candidate laws for ${ep.file}` });
+    const thr = f.sy(ep.threshold);
+    f.root.append(svg("line", { x1: f.m.l, x2: f.W - f.m.r, y1: thr, y2: thr, stroke: css("--faint"), "stroke-dasharray": "2 3" }));
+    f.root.append(svg("text", { x: f.W - f.m.r, y: thr - 4, "text-anchor": "end", text: `decision threshold ${ep.threshold}` }));
+    ep.library.forEach((name, i) => {
+      const prior = 1 / ep.library.length;
+      const pts = [[f.sx(0), f.sy(prior)]].concat(ep.steps.map((s, k) => [f.sx(k + 1), f.sy(s.posterior[name] || 0)]));
+      f.root.append(svg("path", { d: path(pts), fill: "none", stroke: hypoColor(i), "stroke-width": 2.25, "stroke-dasharray": hypoDash(i) }));
+      pts.forEach((p) => f.root.append(svg("circle", { cx: p[0], cy: p[1], r: 3, fill: hypoColor(i) })));
+    });
+    return el("div", { class: "panel" }, [
+      el("h3", { text: "Posterior over candidate laws" }),
+      el("p", { class: "cap", text: "Starts uniform; updated after each experiment from BIC of the fitted candidates. Simulated." }),
+      el("div", { class: "legend" }, ep.library.map((name, i) => legendItem(law(name) + (name === ep.truth ? " (true law)" : ""), hypoColor(i), { dash: hypoDash(i) }))),
+      f.root,
+    ]);
+  }
+
+  function stepColor(k, n) {
+    const t = n > 1 ? k / (n - 1) : 1;
+    return `color-mix(in srgb, ${css("--accent")} ${Math.round(35 + 65 * t)}%, ${css("--faint")})`;
+  }
+
+  function observationCharts(ep) {
+    const series = ep.domain === "predator_prey" ? [["prey", "Prey population"], ["predator", "Predator population"]] : [["values", "Population"]];
+    return series.map(([key, label]) => {
+      const obsKey = key;
+      const all = [];
+      let tmax = 0;
+      for (const s of ep.steps) {
+        all.push(...s.observation[obsKey], ...s.truth[key]);
+        tmax = Math.max(tmax, ...s.experiment.times);
+      }
+      const pos = all.filter((v) => v > 0);
+      const lo = pos.length ? Math.min(...pos) : 1, hi = pos.length ? Math.max(...pos) : 10;
+      const f = frame({ x: [0, tmax || 1], y: [lo * 0.8, hi * 1.25], logY: true, xLabel: "Time", yLabel: label + " (log)", label: `${label} observations for ${ep.file}` });
+      ep.steps.forEach((s, k) => {
+        const color = stepColor(k, ep.steps.length);
+        const curve = s.truth.times.map((t, i) => [f.sx(t), f.sy(Math.max(s.truth[key][i], lo * 0.8))]);
+        f.root.append(svg("path", { d: path(curve), fill: "none", stroke: color, "stroke-width": 1.5, opacity: 0.45 }));
+        s.experiment.times.forEach((t, i) => {
+          const v = s.observation[obsKey][i];
+          const dot = svg("circle", { cx: f.sx(t), cy: f.sy(Math.max(v, lo * 0.8)), r: 3.5, fill: color, stroke: css("--panel"), "stroke-width": 1 });
+          dot.append(svg("title", { text: `Experiment ${k + 1}, t = ${t}: observed ${sig(v)}` }));
+          f.root.append(dot);
+        });
+      });
+      return el("div", { class: "panel" }, [
+        el("h3", { text: `${label}: observations and hidden truth` }),
+        el("p", { class: "cap", text: "Dots: noisy measurements (lognormal noise). Lines: true trajectory from each experiment's initial condition. Later experiments are brighter. Simulated." }),
+        f.root,
+      ]);
+    });
+  }
+
+  function experimentTable(ep) {
+    const pp = ep.domain === "predator_prey";
+    const head = ["#", pp ? "Prey0, predator0" : "N0", "Cost", "Spent"].concat(ep.library.map((n) => "P(" + law(n) + ")"));
+    return el("div", { class: "scroll" }, el("table", {}, [
+      el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { class: i === 1 ? "" : "num", text: h })))),
+      el("tbody", {}, ep.steps.map((s, k) => el("tr", {}, [
+        el("td", { class: "num", text: String(k + 1) }),
+        el("td", { class: "mono", text: pp ? `${sig(s.experiment.prey0)}, ${sig(s.experiment.predator0)}` : sig(s.experiment.n0) }),
+        el("td", { class: "num", text: fmt(s.observation.cost, 1) }),
+        el("td", { class: "num", text: fmt(s.spent, 1) }),
+      ].concat(ep.library.map((n) => el("td", { class: "num", text: fmt(s.posterior[n] || 0, 3) })))))),
+    ]));
+  }
+
+  function casesSection(d, replay) {
+    const filters = [["all", "All"], ["abstained", "Abstentions"], ["wrong", "Wrong claims"], ["held_out", "Held-out truth"]];
+    const chips = el("div", { class: "chips", role: "group", "aria-label": "Filter episodes" });
+    const tbody = el("tbody");
+    const count = el("span", { class: "cap" });
+    function match(e) {
+      if (state.filter === "abstained") return e.decision == null;
+      if (state.filter === "wrong") return outcome(e) === "wrong";
+      if (state.filter === "held_out") return e.truth_kind === "held_out";
+      return true;
+    }
+    function draw() {
+      for (const b of chips.children) b.setAttribute("aria-pressed", String(b.dataset.f === state.filter));
+      const rows = d.episodes.filter(match);
+      count.textContent = `${rows.length} of ${d.episodes.length} episodes`;
+      tbody.replaceChildren(...(rows.length ? rows.map((e) => {
+        const last = e.steps[e.steps.length - 1];
+        const top = last ? Math.max(...Object.values(last.posterior)) : 0;
+        const pick = () => { replay.show(e.file, true); document.getElementById("replay").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+        return el("tr", { class: "pick", tabindex: "0", "data-file": e.file, "aria-selected": String(e.file === state.file), on: { click: pick, keydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } } } }, [
+          el("td", { text: DOMAIN_LABEL[e.domain] || e.domain }),
+          el("td", { text: law(e.truth) + (e.truth_kind === "held_out" ? " (held out)" : "") }),
+          el("td", { text: SEL_LABEL[e.selector] }),
+          el("td", { class: "num", text: String(e.seed) }),
+          el("td", { text: e.decision == null ? "abstain" : law(e.decision) }),
+          el("td", {}, pill(outcome(e), e)),
+          el("td", { class: "num", text: fmt(top, 3) }),
+          el("td", { class: "num", text: last ? fmt(last.spent, 1) : "0.0" }),
+        ]);
+      }) : [el("tr", {}, el("td", { colspan: 8, text: "No episodes match this filter." }))]));
+    }
+    for (const [f, label] of filters) chips.append(el("button", { type: "button", "data-f": f, on: { click: () => { state.filter = f; draw(); } }, text: label }));
+    draw();
+    return el("section", { "aria-labelledby": "cases" }, [
+      el("h2", { id: "cases", text: "Discovered laws vs ground truth" }),
+      el("p", { class: "lede", text: "Every episode, its hidden law and what the agent concluded at the end of its budget. Abstaining is correct when the hidden law is held out. Select a row to replay it. Simulated." }),
+      el("div", { class: "panel" }, [chips, count, el("div", { class: "scroll" }, el("table", {}, [
+        el("thead", {}, el("tr", {}, ["Environment", "Hidden law", "Selector", "Seed", "Decision", "Outcome", "Top posterior", "Spent"].map((h, i) => el("th", { class: i === 3 || i >= 6 ? "num" : "", text: h })))),
+        tbody,
+      ]))]),
+    ]);
+  }
+
+  function meta(d) {
+    const box = document.getElementById("meta");
+    box.replaceChildren(
+      el("span", { class: "badge sim" }, [el("b", { text: d.label })]),
+      el("span", { class: "badge" }, ["config ", el("b", { text: d.config })]),
+      el("span", { class: "badge" }, ["noise sd ", el("b", { text: String(d.settings.noise_std) })]),
+      el("span", { class: "badge" }, ["runtime ", el("b", { text: fmt(d.runtime_seconds.value, 1) + " s" }), " " + d.runtime_seconds.label]),
+    );
+  }
+
+  function render(d) {
+    meta(d);
+    if (!d.episodes || !d.episodes.length) {
+      main.replaceChildren(el("div", { class: "state", text: "This run has no episodes. Run a benchmark configuration with at least one seed, then rebuild the dashboard." }));
+      return;
+    }
+    const replay = replaySection(d);
+    main.replaceChildren(tiles(d), comparison(d), replay, casesSection(d, replay));
+    const hash = decodeURIComponent((location.hash.match(/run=([^&]+)/) || [])[1] || "");
+    const initial = d.episodes.find((e) => e.file === hash + ".json") || d.episodes.find((e) => e.truth_kind === "development" && e.selector === "expected_information_gain" && outcome(e) === "correct") || d.episodes[0];
+    replay.show(initial.file, false);
+  }
+
+  function failure(message) {
+    main.replaceChildren(el("div", { class: "state error", role: "alert" }, [
+      el("p", { text: message }),
+      el("p", {}, ["Build the page from a benchmark run: ", el("code", { text: "python -m axiom.demo" })]),
+    ]));
+  }
+
+  const theme = document.getElementById("theme");
+  const stored = (() => { try { return localStorage.getItem("axiom-theme"); } catch (e) { return null; } })();
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    theme.textContent = t === "dark" ? "Light" : "Dark";
+    theme.setAttribute("aria-pressed", String(t === "light"));
+  }
+  let current = null;
+  applyTheme(stored || "dark");
+  theme.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("axiom-theme", next); } catch (e) { void e; }
+    if (current) render(current);
+  });
+
+  let data;
+  try {
+    data = JSON.parse(document.getElementById("axiom-data").textContent);
+  } catch (e) {
+    failure("No run data is embedded in this page.");
+    return;
+  }
+  try {
+    current = data;
+    render(data);
+  } catch (e) {
+    failure("The embedded run data could not be displayed: " + e.message);
+  }
+})();
+</script>
+</body>
+</html>

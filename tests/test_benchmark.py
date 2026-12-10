@@ -7,7 +7,14 @@ from hypothesis import strategies as st
 
 from axiom.envs import GrowthExperiment, Observation, Richards
 from axiom.eval import EpisodeSettings, Step
-from axiom.eval.benchmark import FULL, SMOKE, BenchmarkConfig, run_benchmark
+from axiom.eval.benchmark import (
+    DEMO,
+    DEMO_PREDATOR_PREY,
+    FULL,
+    SMOKE,
+    BenchmarkConfig,
+    run_benchmark,
+)
 from axiom.eval.domains import GROWTH, PREDATOR_PREY, episode_streams, truth_law
 from axiom.eval.model import Episode
 from axiom.eval.report import Outcome, decision_at_budget, identification_cost, summarize
@@ -154,3 +161,13 @@ def test_the_report_indexes_every_episode_with_its_hidden_truth(tmp_path: Path) 
         "capacity": truth.capacity,
         "shape": truth.shape,
     }
+
+
+def test_demo_configurations_cover_one_domain_each_with_the_protocol_settings() -> None:
+    assert DEMO.domains == (GROWTH,)
+    assert DEMO_PREDATOR_PREY.domains == (PREDATOR_PREY,)
+    for config in (DEMO, DEMO_PREDATOR_PREY):
+        assert config.noise_std == FULL.noise_std
+        assert config.times == FULL.times
+        assert config.threshold == FULL.threshold
+        assert config.episode_budget == 9.0

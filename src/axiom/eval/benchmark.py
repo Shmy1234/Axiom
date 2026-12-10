@@ -64,7 +64,11 @@ FULL = BenchmarkConfig(
     64,
     0.95,
 )
-CONFIGS = {config.name: config for config in (SMOKE, FULL)}
+DEMO = BenchmarkConfig("demo", (GROWTH,), (0, 1, 2, 3), (3.0, 6.0, 9.0), 0.3, _TIMES, 32, 64, 0.95)
+DEMO_PREDATOR_PREY = BenchmarkConfig(
+    "demo_predator_prey", (PREDATOR_PREY,), (0,), (3.0, 6.0, 9.0), 0.3, _TIMES, 32, 64, 0.95
+)
+CONFIGS = {config.name: config for config in (SMOKE, DEMO, DEMO_PREDATOR_PREY, FULL)}
 
 
 def make_selector(name: str, config: BenchmarkConfig, seed: int) -> Selector:
