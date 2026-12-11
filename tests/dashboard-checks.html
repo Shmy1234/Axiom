@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Axiom dashboard browser checks</title>
+<style>
+  body { background: #0b0d10; color: #e6e8eb; font: 16px/1.6 system-ui; margin: 24px; }
+  iframe { display: block; height: 700px; border: 1px solid #64748b; max-width: 100%; }
+  .pass { color: #34d399; } .fail { color: #f87171; }
+</style>
+<h1>Dashboard browser checks</h1>
+<p>Hand-authored test fixtures, not benchmark results. Checks run against the real dashboard in an iframe.</p>
+<ol id="results" aria-live="polite"></ol>
+<script type="module">
+const template = await (await fetch("/template")).text();
+const step = {
+  experiment: { n0: 10, times: [2, 4] },
+  observation: { cost: 1.2, values: [20, 40] },
+  spent: 1.2,
+  posterior: { logistic: 0.98, gompertz: 0.02 },
+  truth: { times: [2, 4], values: [20, 40] },
+};
+const episode = {
+  file: "growth-random-logistic-0.json", domain: "growth", selector: "random", seed: 0,
+  truth: "logistic", truth_kind: "development", truth_parameters: { rate: 1, capacity: 100 },
+  library: ["logistic", "gompertz"], threshold: 0.95, decision: "logistic", steps: [step],
+};
+const fixture = {
+  label: "synthetic simulation", config: "browser-test-fixture",
+  settings: { noise_std: 0.3, seeds: [0], episode_budget: 1.2 },
+  runtime_seconds: { value: 1, label: "measured" },
+  identification_cost: [{ domain: "growth", selector: "random", identified: 1, mean: null, ci_low: null, ci_high: null }],
+  rows: [
+    { domain: "growth", selector: "random", truth_kind: "development", budget: 1.2, episodes: 1, correct: 1, rate: 1, ci_low: 0.2, ci_high: 1 },
+    { domain: "growth", selector: "random", truth_kind: "held_out", budget: 1.2, episodes: 1, correct: 0, rate: 0, ci_low: 0, ci_high: 0.8 },
+  ],
+  episodes: [episode, { ...episode, file: "growth-random-richards-0.json", truth: "richards", truth_kind: "held_out", truth_parameters: { rate: 1, capacity: 100, shape: 4 } }],
+};
+let frame;
+async function mount(payload, width = 1200) {
+  if (frame) frame.remove();
+  frame = document.createElement("iframe");
+  frame.title = "Dashboard under test";
+  frame.style.width = width + "px";
+  const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+  const data = typeof payload === "string" ? payload : JSON.stringify(payload);
+  frame.srcdoc = template.replace("__AXIOM_DATA__", data.replaceAll("</", "<\\/"));
+  document.body.append(frame);
+  await loaded;
+  return frame.contentDocument;
+}
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+async function check(name, run) {
+  const item = document.createElement("li");
+  try {
+    await run();
+    item.className = "pass";
+    item.textContent = "PASS: " + name;
+  } catch (error) {
+    item.className = "fail";
+    item.textContent = "FAIL: " + name + ": " + error.message;
+  }
+  document.getElementById("results").append(item);
+}
+await check("Single identified episode shows unavailable cost, never zero", async () => {
+  const doc = await mount(fixture);
+  const heading = [...doc.querySelectorAll("h3")].find((node) => node.textContent === "Identification cost");
+  const cells = heading.parentElement.querySelectorAll("tbody td");
+  assert(cells[3].textContent === "n/a", "Mean cost was " + cells[3].textContent);
+  assert(cells[4].textContent === "n/a", "Interval was " + cells[4].textContent);
+});
+await check("Mobile dashboard keeps tables inside horizontal scroll regions", async () => {
+  const doc = await mount(fixture, 360);
+  assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth + 1, "Page overflows its viewport");
+  const heading = [...doc.querySelectorAll("h3")].find((node) => node.textContent === "Identification cost");
+  assert(heading.parentElement.querySelector(".scroll table"), "Cost table has no scroll region");
+});
+await check("Filters and selected episodes survive reloadable replay links", async () => {
+  const doc = await mount(fixture);
+  [...doc.querySelectorAll("button")].find((node) => node.textContent === "Wrong claims").click();
+  assert(frame.contentWindow.location.hash.includes("filter=wrong"), "Filter is absent from URL");
+  frame.contentWindow.location.hash = "run=growth-random-richards-0&filter=held_out";
+  await new Promise((resolve) => frame.contentWindow.addEventListener("hashchange", resolve, { once: true }));
+  assert(doc.querySelector("#pick-truth").value === "richards", "Linked episode did not open");
+  assert(doc.querySelector('[data-f="held_out"]').getAttribute("aria-pressed") === "true", "Linked filter did not open");
+});
+await check("Theme toggle preserves selected run and keyboard focus", async () => {
+  const doc = await mount(fixture);
+  const theme = doc.querySelector("#theme");
+  theme.focus();
+  theme.click();
+  assert(doc.activeElement === theme, "Theme button lost focus");
+  assert(doc.querySelector("#pick-truth").value === "logistic", "Theme changed the selected run");
+});
+await check("Returning to the unfiltered URL clears the outcome filter", async () => {
+  const doc = await mount(fixture);
+  [...doc.querySelectorAll("button")].find((node) => node.textContent === "Wrong claims").click();
+  frame.contentWindow.location.hash = "";
+  await new Promise((resolve) => frame.contentWindow.addEventListener("hashchange", resolve, { once: true }));
+  assert(doc.querySelector('[data-f="all"]').getAttribute("aria-pressed") === "true", "Previous filter was retained");
+});
+await check("Episode replay uses a labeled native button and moves focus to the replay", async () => {
+  const doc = await mount(fixture);
+  const button = doc.querySelector('#cases').parentElement.querySelector('tbody button');
+  assert(button && button.getAttribute('aria-label').includes('Replay'), "Replay button is missing a label");
+  button.click();
+  assert(doc.activeElement === doc.querySelector('#pick-domain'), "Focus did not reach the replay controls");
+});
+await check("Empty runs explain how to generate episodes", async () => {
+  const doc = await mount({ ...fixture, episodes: [] });
+  assert(doc.querySelector("#main").textContent.includes("no episodes"), "Empty state missing");
+});
+await check("Malformed run data offers a recovery command", async () => {
+  const doc = await mount("{");
+  assert(doc.querySelector('[role="alert"]').textContent.includes("python -m axiom.demo"), "Error recovery missing");
+});
+await check("Outcome filtering explains a result with no matches", async () => {
+  const doc = await mount(fixture);
+  [...doc.querySelectorAll("button")].find((node) => node.textContent === "Abstentions").click();
+  assert(doc.querySelector("#cases").parentElement.textContent.includes("No episodes match"), "Empty filter state missing");
+});
+document.title = document.querySelector(".fail") ? "FAIL: Axiom dashboard checks" : "PASS: Axiom dashboard checks";
+</script>
+</html>

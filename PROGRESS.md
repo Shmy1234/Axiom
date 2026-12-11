@@ -1,34 +1,29 @@
-# PROGRESS (rewrite each session; newest state only; under 60 lines)
+# PROGRESS
 
 ## Current goal
-Milestone 2 implementation, tickets #8 to #15 (issues on GitHub), one branch and PR each, stacked in order.
+Finish and polish v1 on `agent/v1-finish` (stacked on `human/m2-activate-acceptance`, which carries Milestone 2 and its acceptance activation).
 
-## Done (verified)
-- #8 growth environment: `PopulationGrowth`, validated law types, shared `envs/contract.py` (budget, time validation, lognormal noise). Branch `agent/8-growth-env`, PR #16.
-- #9 predator-prey environment: `PredatorPrey`, log-space DOP853 (rtol 1e-11), `predator_prey_trajectory` for reuse by fitting. Branch `agent/9-predator-prey-env` (stacked on #8), PR #17.
-- #10 growth hypotheses: `Library`/`Candidate`, bounded log-space least squares with a fixed 3x3 multi-start, BIC posterior, `decide`. Branch `agent/10-growth-hypotheses` (stacked on #9), PR opened.
-- #11 predator-prey fitting: batched log-space integration (`envs.log_trajectories`, all starts and experiments in one solve), grid screening then least squares on the best 3 starts with a batched finite-difference Jacobian. Branch `agent/11-predator-prey-fitting` (stacked on #10), PR opened.
-- #12 selectors: `Selector` protocol, `RandomSelector`, `SpaceFillingSelector` (log-scaled maximin). Branch `agent/12-selectors-basic` (stacked on #11), PR opened.
-- #13 selectors: `QueryByCommittee`, `ExpectedInformationGain` (Monte Carlo mutual information, tested against the prior entropy), `hypotheses.predict_log(s)` (batched per time grid). With an empty committee (no fit yet) both return index 0. Branch `agent/13-selectors-qbc-eig` (stacked on #12), PR opened.
-- #14 episode and statistics: `run_episode` (fresh seeded pool per step, whole experiments only, no early stop), byte-reproducible JSON run record (schema 1, label, settings incl. seed, steps, decision), `wilson_interval`, `mean_interval`. Branch `agent/14-episode-eval` (stacked on #13), PR opened. Easy predator-prey episodes take 7 to 12 s each (measured, laptop).
-- #15 benchmark command: `python -m axiom.eval {smoke|full} --out DIR`; seed-sequence streams per (seed, domain, law); decisions read from trace prefixes; rows plus identification cost; smoke runs in about 1.4 s (measured, laptop). Branch `agent/15-benchmark-command` (stacked on #14). The full benchmark has NOT been run.
+## Works (verified this session)
+- `./verify --fast` passes (format, lint, types, docs, hygiene, tests).
+- `python -m axiom.demo` runs the growth demo (about 12 s) and writes `artifacts/demo/dashboard.html`; `--no-open` skips the browser; `--config demo_predator_prey` runs the predator-prey demo (about 4 min, one seed).
+- `python -m axiom.eval {smoke|demo|demo_predator_prey|full}` and `python -m axiom.dashboard RUN --out FILE`.
+- Dashboard (single static HTML, dark default, light toggle, amber accent): summary tiles, selector comparison with Wilson intervals, identification-cost table, run replay (posterior per step, observations vs hidden truth, decision), outcomes table with filters and URL-fragment run links. Loaded in a browser over HTTP with no console errors; legend and replay checked visually.
+- Benchmark report now indexes every episode with its hidden truth parameters (used by the dashboard).
 
-## In progress
-Activation PR `human/m2-activate-acceptance` (protected-change) stacked on #23: removes the pending marks from the four Milestone 2 acceptance files and sorts the times in the logistic closed-form test. With it, all acceptance tests run and pass.
+## Unverified
+- `./verify --full`: all steps pass except the guard diff, which flags the four Milestone 2 acceptance files already changed by the stacked activation commit (needs the `protected-change` label). No protected file was changed by this branch's own commits.
+- Dashboard accessibility (axe), narrow-viewport visuals and the Node check harness (`scripts/check-dashboard.mjs`) were not run here; wheel packaging of `template.html` (via `MANIFEST.in`) was not built.
+- The full benchmark has not been run (long; needs owner approval for compute).
+- README screenshot is a placeholder.
 
-## Next (max 5, ordered)
-1. Owner: merge the stack in order (#16 to #23, then the activation PR).
-2. Run `python -m axiom.eval full --out artifacts/full` (long; owner approval for compute) and report with intervals, labelled synthetic simulation.
-3. Replay viewer ticket (later, consumes the JSON run records).
+## Known issues
+- Fixed here: a Hypothesis deadline flake in `tests/test_episode.py` under machine load (deadline disabled on that property test).
+- Result to be aware of (synthetic simulation): every selector claimed a candidate on all held-out growth episodes at budget 9 (0/4 abstentions); structure-robust abstention is future research (Milestone 3).
 
-## Decisions made
-- Shared contract code lives in `envs/contract.py`; law value types validate in `__post_init__` via `PositiveParameters`.
-- Fits: `Candidate.predict` is batched over parameter rows; refit measured 0.5 to 11 s at noise 0.3 with 1 to 3 experiments (local laptop).
-- Growth trajectories are closed forms (Richards via a logistic in u = (N/K)^theta).
-
-## Gotchas / do not
-- The logistic closed-form acceptance test had unsorted times; the activation PR sorts them (times and values).
-- Until the activation PR merges, passing Milestone 2 acceptance cases show XPASS(strict) (red under `./verify`).
+## Next
+1. Merge the stack in order; add the README screenshot.
+2. Run the full benchmark and report intervals.
+3. Milestone 3: cost-aware, structure-robust selector.
 
 ## How to verify
 `./verify --fast`; `./verify --full`; `.venv/Scripts/python -m pytest --runxfail acceptance/ -q`

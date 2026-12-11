@@ -1,7 +1,7 @@
 import json
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -64,7 +64,11 @@ FULL = BenchmarkConfig(
     64,
     0.95,
 )
-CONFIGS = {config.name: config for config in (SMOKE, FULL)}
+DEMO = BenchmarkConfig("demo", (GROWTH,), (0, 1, 2, 3), (3.0, 6.0, 9.0), 0.3, _TIMES, 32, 64, 0.95)
+DEMO_PREDATOR_PREY = BenchmarkConfig(
+    "demo_predator_prey", (PREDATOR_PREY,), (0,), (3.0, 6.0, 9.0), 0.3, _TIMES, 32, 64, 0.95
+)
+CONFIGS = {config.name: config for config in (SMOKE, DEMO, DEMO_PREDATOR_PREY, FULL)}
 
 
 def make_selector(name: str, config: BenchmarkConfig, seed: int) -> Selector:
@@ -104,6 +108,24 @@ def _episode(
     )
 
 
+def _episode_name(domain: str, selector: str, spec: LawSpec, seed: int) -> str:
+    return f"{domain}-{selector}-{spec.name}-{seed}"
+
+
+def _index_entry(
+    domain: str, selector: str, spec: LawSpec, kind: str, seed: int, streams: Streams
+) -> dict[str, Any]:
+    return {
+        "file": f"{_episode_name(domain, selector, spec, seed)}.json",
+        "domain": domain,
+        "selector": selector,
+        "truth": spec.name,
+        "truth_kind": kind,
+        "seed": seed,
+        "truth_parameters": asdict(truth_law(spec, streams.truth)),
+    }
+
+
 def _report(
     config: BenchmarkConfig,
     outcomes: list[Outcome],
@@ -135,12 +157,14 @@ def run_benchmark(
     (out / "episodes").mkdir(parents=True, exist_ok=True)
     outcomes: list[Outcome] = []
     costs: dict[tuple[str, str], list[float]] = {}
+    index: list[dict[str, Any]] = []
     for domain_index, domain, law_index, spec, kind, seed in _cases(config):
         streams = episode_streams(domain_index, law_index, seed)
         for selector in SELECTOR_NAMES:
             episode = _episode(config, domain, spec, streams, selector)
-            name = f"{domain.name}-{selector}-{spec.name}-{seed}"
+            name = _episode_name(domain.name, selector, spec, seed)
             (out / "episodes" / f"{name}.json").write_text(episode.to_json(), encoding="utf-8")
+            index.append(_index_entry(domain.name, selector, spec, kind, seed, streams))
             outcomes.extend(
                 Outcome(
                     domain.name,
@@ -155,5 +179,5 @@ def run_benchmark(
             cost = identification_cost(episode, spec.name, config.threshold)
             if kind == "development" and cost is not None:
                 costs.setdefault((domain.name, selector), []).append(cost)
-    report = _report(config, outcomes, costs, clock() - started)
+    report = _report(config, outcomes, costs, clock() - started) | {"episodes": index}
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

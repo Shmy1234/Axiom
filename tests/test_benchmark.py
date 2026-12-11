@@ -5,9 +5,16 @@ from pathlib import Path
 from hypothesis import given
 from hypothesis import strategies as st
 
-from axiom.envs import GrowthExperiment, Observation
+from axiom.envs import GrowthExperiment, Observation, Richards
 from axiom.eval import EpisodeSettings, Step
-from axiom.eval.benchmark import FULL, SMOKE, BenchmarkConfig, run_benchmark
+from axiom.eval.benchmark import (
+    DEMO,
+    DEMO_PREDATOR_PREY,
+    FULL,
+    SMOKE,
+    BenchmarkConfig,
+    run_benchmark,
+)
 from axiom.eval.domains import GROWTH, PREDATOR_PREY, episode_streams, truth_law
 from axiom.eval.model import Episode
 from axiom.eval.report import Outcome, decision_at_budget, identification_cost, summarize
@@ -133,3 +140,34 @@ def test_a_minimal_benchmark_writes_a_labelled_report_and_one_record_per_episode
         "ci_high",
     } <= set(report["rows"][0])
     assert "identification_cost" in report
+
+
+def test_the_report_indexes_every_episode_with_its_hidden_truth(tmp_path: Path) -> None:
+    config = BenchmarkConfig("tiny", (GROWTH,), (0,), (1.5, 3.0), 0.3, TIMES, 4, 8, 0.95)
+    run_benchmark(config, tmp_path)
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    index = report["episodes"]
+    assert len(index) == 4 * 3
+    files = {p.name for p in (tmp_path / "episodes").glob("*.json")}
+    assert {entry["file"] for entry in index} == files
+    entry = next(e for e in index if e["truth"] == "richards" and e["selector"] == "random")
+    assert entry["domain"] == "growth"
+    assert entry["truth_kind"] == "held_out"
+    assert entry["seed"] == 0
+    truth = truth_law(GROWTH.held_out[0], episode_streams(0, 2, 0).truth)
+    assert isinstance(truth, Richards)
+    assert entry["truth_parameters"] == {
+        "rate": truth.rate,
+        "capacity": truth.capacity,
+        "shape": truth.shape,
+    }
+
+
+def test_demo_configurations_cover_one_domain_each_with_the_protocol_settings() -> None:
+    assert DEMO.domains == (GROWTH,)
+    assert DEMO_PREDATOR_PREY.domains == (PREDATOR_PREY,)
+    for config in (DEMO, DEMO_PREDATOR_PREY):
+        assert config.noise_std == FULL.noise_std
+        assert config.times == FULL.times
+        assert config.threshold == FULL.threshold
+        assert config.episode_budget == 9.0
