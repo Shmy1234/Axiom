@@ -167,3 +167,68 @@ def test_batched_log_trajectories_agree_with_one_at_a_time(
             prey, predator = predator_prey_trajectory(kind(*p), prey0, predator0, times)
             assert np.exp(batch[i, j, :, 0]) == pytest.approx(prey, rel=1e-7)
             assert np.exp(batch[i, j, :, 1]) == pytest.approx(predator, rel=1e-7)
+
+
+def test_lotka_volterra_and_holling_ii_equilibria_remain_constant() -> None:
+    times = (1.0, 5.0, 12.0, 20.0)
+    lv_obs = make(LV).run(PredatorPreyExperiment(prey0=40.0, predator0=20.0, times=times))
+    assert lv_obs.prey == pytest.approx((40.0,) * 4, rel=1e-9)
+    assert lv_obs.predator == pytest.approx((20.0,) * 4, rel=1e-9)
+
+    h2_prey = H2.predator_death / (H2.conversion - H2.predator_death * H2.predation * H2.handling)
+    h2_pred = H2.prey_growth * (1.0 + H2.predation * H2.handling * h2_prey) / H2.predation
+    h2_obs = make(H2).run(PredatorPreyExperiment(prey0=h2_prey, predator0=h2_pred, times=times))
+    assert h2_obs.prey == pytest.approx((h2_prey,) * 4, rel=1e-9)
+    assert h2_obs.predator == pytest.approx((h2_pred,) * 4, rel=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("build", "field"),
+    [
+        (lambda: LotkaVolterra(0.0, 0.05, 0.02, 0.8), "prey_growth"),
+        (lambda: LotkaVolterra(1.0, -0.05, 0.02, 0.8), "predation"),
+        (lambda: LotkaVolterra(1.0, 0.05, math.nan, 0.8), "conversion"),
+        (lambda: LotkaVolterra(1.0, 0.05, 0.02, 0.0), "predator_death"),
+        (lambda: HollingII(1.0, 0.05, 0.02, 0.5, 0.0), "handling"),
+        (lambda: HollingIII(1.0, 0.002, 0.001, 0.5, math.inf), "handling"),
+    ],
+)
+def test_invalid_predator_prey_law_parameters_name_offending_field(
+    build: Callable[[], object], field: str
+) -> None:
+    with pytest.raises(ValueError, match=field):
+        build()
+
+
+@pytest.mark.parametrize(
+    "times",
+    [
+        (),
+        (0.0,),
+        (1.0, 1.0),
+        (4.0, 2.0),
+        (20.1,),
+        tuple(0.3 * (i + 1) for i in range(51)),
+    ],
+)
+def test_invalid_predator_prey_times_are_refused_without_charge(times: tuple[float, ...]) -> None:
+    env = make(H2, budget=5.0)
+    with pytest.raises(InvalidExperiment):
+        env.run(PredatorPreyExperiment(prey0=20.0, predator0=10.0, times=times))
+    assert env.remaining_budget == 5.0
+
+
+def test_invalid_predator_prey_experiment_takes_precedence_over_zero_budget() -> None:
+    env = make(LV, budget=0.0)
+    with pytest.raises(InvalidExperiment):
+        env.run(PredatorPreyExperiment(prey0=0.5, predator0=10.0, times=(1.0,)))
+
+
+def test_seeded_predator_prey_noise_is_reproducible_and_distinct_per_seed() -> None:
+    exp = PredatorPreyExperiment(prey0=30.0, predator0=10.0, times=(1.0, 3.0, 5.0))
+    first = make(H3, noise=0.2, seed=4).run(exp)
+    repeat = make(H3, noise=0.2, seed=4).run(exp)
+    other = make(H3, noise=0.2, seed=5).run(exp)
+    assert first == repeat
+    assert first.prey != other.prey
+    assert first.predator != other.predator

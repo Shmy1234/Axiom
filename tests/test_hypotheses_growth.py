@@ -13,7 +13,8 @@ from axiom.envs import (
     Observation,
     PopulationGrowth,
 )
-from axiom.hypotheses import decide, fit, growth_library
+from axiom.hypotheses import Belief, decide, fit, growth_library
+from axiom.hypotheses.belief import bic_posterior
 
 TIMES = (1.0, 2.0, 4.0, 6.0, 8.0, 10.0)
 BOUNDS = {"rate": (0.01, 10.0), "capacity": (1.0, 10000.0)}
@@ -87,3 +88,19 @@ def test_belief_is_immutable_and_decision_needs_a_named_law() -> None:
     with pytest.raises(TypeError):
         mutable["logistic"] = 1.0
     assert decide(belief, threshold=0.5) == "logistic"
+
+
+def test_decide_handles_empty_posterior_and_threshold_boundary() -> None:
+    assert decide(Belief({}, {}), threshold=0.5) is None
+    boundary = Belief({"logistic": 0.95, "gompertz": 0.05}, {})
+    assert decide(boundary, threshold=0.95) == "logistic"
+    assert decide(boundary, threshold=0.9501) is None
+
+
+def test_bic_posterior_penalises_extra_parameters_and_stays_numerically_stable() -> None:
+    equal = bic_posterior({"a": 1.0, "b": 1.0}, {"a": 2, "b": 4}, values=20, noise_std=0.3)
+    assert equal["a"] > equal["b"]
+    assert equal["a"] / equal["b"] == pytest.approx(20.0, rel=1e-12)
+    extreme = bic_posterior({"a": 0.01, "b": 1e6}, {"a": 2, "b": 2}, values=10, noise_std=0.1)
+    assert extreme["a"] == pytest.approx(1.0, abs=1e-12)
+    assert extreme["b"] == 0.0

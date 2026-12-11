@@ -138,5 +138,52 @@ def test_expected_information_gain_without_a_committee_picks_the_first_candidate
 def test_expected_information_gain_rejects_bad_settings() -> None:
     with pytest.raises(ValueError, match="noise_std"):
         ExpectedInformationGain(noise_std=0.0, samples=8, seed=0)
+    with pytest.raises(ValueError, match="noise_std"):
+        ExpectedInformationGain(noise_std=-0.5, samples=8, seed=0)
+    with pytest.raises(ValueError, match="noise_std"):
+        ExpectedInformationGain(noise_std=math.nan, samples=8, seed=0)
+    with pytest.raises(ValueError, match="noise_std"):
+        ExpectedInformationGain(noise_std=math.inf, samples=8, seed=0)
     with pytest.raises(ValueError, match="samples"):
         ExpectedInformationGain(noise_std=0.5, samples=0, seed=0)
+    with pytest.raises(ValueError, match="samples"):
+        ExpectedInformationGain(noise_std=0.5, samples=-4, seed=0)
+
+
+@pytest.mark.parametrize(
+    "selector",
+    [QueryByCommittee(), ExpectedInformationGain(noise_std=0.5, samples=8, seed=0)],
+)
+def test_information_selectors_reject_empty_candidate_pools(
+    selector: QueryByCommittee | ExpectedInformationGain,
+) -> None:
+    with pytest.raises(ValueError, match="candidates"):
+        selector.choose([], growth_belief(), [])
+
+
+def test_query_by_committee_handles_asymmetric_weights_and_single_candidate() -> None:
+    pool = growth(100.0, 5.0)
+    assert QueryByCommittee().choose(pool, growth_belief(0.9), []) == 1
+    assert QueryByCommittee().choose(growth(5.0), growth_belief(0.5), []) == 0
+
+
+def test_mutual_information_decreases_as_observation_noise_grows() -> None:
+    noise = standard_normal(512, dim=1)
+    means = np.array([[0.0], [2.0]])
+    weights = np.array([0.5, 0.5])
+    scores = [mutual_information(means, weights, std, noise) for std in (0.3, 1.0, 4.0)]
+    assert scores[0] > scores[1] > scores[2] > 0.0
+
+
+def test_expected_information_gain_handles_predator_prey_and_single_law_belief() -> None:
+    selector = ExpectedInformationGain(noise_std=0.3, samples=16, seed=3)
+    belief = Belief(
+        {"lotka_volterra": 0.5, "holling_ii": 0.5}, {"lotka_volterra": LV, "holling_ii": H2}
+    )
+    pool = [
+        PredatorPreyExperiment(prey0=40.0, predator0=20.0, times=TIMES),
+        PredatorPreyExperiment(prey0=100.0, predator0=5.0, times=TIMES),
+    ]
+    assert selector.choose(pool, belief, []) in (0, 1)
+    single = Belief({"logistic": 1.0}, {"logistic": LOGISTIC})
+    assert selector.choose(growth(100.0, 5.0), single, []) == 0

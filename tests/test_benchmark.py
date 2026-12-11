@@ -2,11 +2,13 @@ import json
 from dataclasses import astuple
 from pathlib import Path
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
 from axiom.envs import GrowthExperiment, Observation, Richards
 from axiom.eval import EpisodeSettings, Step
+from axiom.eval.__main__ import main as eval_main
 from axiom.eval.benchmark import (
     DEMO,
     DEMO_PREDATOR_PREY,
@@ -17,7 +19,13 @@ from axiom.eval.benchmark import (
 )
 from axiom.eval.domains import GROWTH, PREDATOR_PREY, episode_streams, truth_law
 from axiom.eval.model import Episode
-from axiom.eval.report import Outcome, decision_at_budget, identification_cost, summarize
+from axiom.eval.report import (
+    Outcome,
+    decision_at_budget,
+    identification_cost,
+    summarize,
+    summarize_identification,
+)
 from axiom.hypotheses import growth_library
 
 TIMES = (2.0, 4.0)
@@ -171,3 +179,48 @@ def test_demo_configurations_cover_one_domain_each_with_the_protocol_settings() 
         assert config.times == FULL.times
         assert config.threshold == FULL.threshold
         assert config.episode_budget == 9.0
+
+
+def test_identification_cost_is_none_if_final_step_drops_below_threshold() -> None:
+    dropped = [{"a": 0.98}, {"a": 0.99}, {"a": 0.40}]
+    assert identification_cost(episode(dropped, None), "a", 0.95) is None
+
+
+def test_summarize_identification_handles_zero_one_and_multiple_episodes() -> None:
+    assert summarize_identification({}) == []
+    rows = summarize_identification(
+        {("growth", "random"): [3.0], ("growth", "space_filling"): [3.0, 6.0]}
+    )
+    assert rows[0] == {
+        "domain": "growth",
+        "selector": "random",
+        "identified": 1,
+        "mean": None,
+        "ci_low": None,
+        "ci_high": None,
+    }
+    assert rows[1]["identified"] == 2
+    assert rows[1]["mean"] == 4.5
+    assert rows[1]["ci_low"] < 4.5 < rows[1]["ci_high"]
+
+
+def test_eval_cli_rejects_invalid_config_and_missing_output(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as bad_config:
+        eval_main(["unknown", "--out", "ignored"])
+    assert bad_config.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as missing_out:
+        eval_main(["smoke"])
+    assert missing_out.value.code == 2
+    assert "--out" in capsys.readouterr().err
+
+
+def test_eval_cli_runs_smoke_and_writes_report(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code = eval_main(["smoke", "--out", str(tmp_path)])
+    assert code == 0
+    assert (tmp_path / "report.json").exists()
+    assert "report.json" in capsys.readouterr().out

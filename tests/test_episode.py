@@ -6,6 +6,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from scipy.stats import binomtest
+from scipy.stats import t as student_t
 
 from axiom.envs import (
     GrowthExperiment,
@@ -17,6 +18,7 @@ from axiom.envs import (
     PredatorPreyExperiment,
 )
 from axiom.eval import EpisodeSettings, mean_interval, run_episode, wilson_interval
+from axiom.eval.episode import _run
 from axiom.hypotheses import Belief, DomainExperiment, growth_library, predator_prey_library
 from axiom.select import RandomSelector
 
@@ -134,3 +136,45 @@ def test_mean_interval_is_degenerate_for_constant_values_and_needs_two_values() 
     assert mean_interval([2.0, 2.0, 2.0]) == pytest.approx((2.0, 2.0, 2.0))
     with pytest.raises(ValueError, match="two values"):
         mean_interval([1.0])
+    with pytest.raises(ValueError, match="two values"):
+        mean_interval([])
+
+
+def test_mean_interval_matches_student_t_reference_and_wilson_endpoints_are_exact() -> None:
+    values = [1.5, 3.0, 4.5, 6.0]
+    mean, low, high = mean_interval(values)
+    expected_mean = sum(values) / len(values)
+    std = math.sqrt(sum((v - expected_mean) ** 2 for v in values) / (len(values) - 1))
+    half = float(student_t.ppf(0.975, len(values) - 1)) * std / math.sqrt(len(values))
+    assert (mean, low, high) == pytest.approx(
+        (expected_mean, expected_mean - half, expected_mean + half), rel=1e-12
+    )
+    assert wilson_interval(0, 8)[0] == 0.0
+    assert wilson_interval(8, 8)[1] == 1.0
+
+
+def test_predator_prey_run_record_serialises_both_species() -> None:
+    env = PredatorPrey(LotkaVolterra(1.0, 0.05, 0.02, 0.8), noise_std=0.3, budget=1.5, seed=1)
+    episode_settings = EpisodeSettings(predator_prey_library(), 0.3, TIMES, pool_size=4)
+    episode = run_episode(env, RandomSelector(0), episode_settings, seed=2)
+    record = json.loads(episode.to_json())
+    step = record["steps"][0]
+    assert set(step["experiment"]) == {"prey0", "predator0", "times"}
+    assert set(step["observation"]) == {"prey", "predator", "cost"}
+    assert len(step["observation"]["prey"]) == len(TIMES)
+    assert len(step["observation"]["predator"]) == len(TIMES)
+
+
+def test_threshold_affects_decision_without_changing_steps() -> None:
+    strict = EpisodeSettings(growth_library(), 0.3, TIMES, pool_size=4, threshold=1.01)
+    permissive = EpisodeSettings(growth_library(), 0.3, TIMES, pool_size=4, threshold=0.1)
+    first = run_episode(growth_env(3.0), RandomSelector(1), strict, seed=5)
+    second = run_episode(growth_env(3.0), RandomSelector(1), permissive, seed=5)
+    assert first.steps == second.steps
+    assert first.decision is None
+    assert second.decision in ("logistic", "gompertz")
+
+
+def test_mismatched_environment_and_experiment_raises_type_error() -> None:
+    with pytest.raises(TypeError, match="does not match"):
+        _run(growth_env(5.0), PredatorPreyExperiment(10.0, 10.0, TIMES))

@@ -113,3 +113,72 @@ def test_trajectories_move_monotonically_towards_capacity(
         path = (n0, *values)
         assert all(sign * (b - a) >= -1e-9 * 1000.0 for a, b in zip(path, path[1:], strict=False))
         assert all(math.isfinite(v) and v > 0 for v in values)
+
+
+@pytest.mark.parametrize(
+    "law",
+    [Logistic(0.7, 150.0), Gompertz(0.7, 150.0), Richards(0.7, 150.0, 3.5)],
+)
+def test_starting_at_capacity_remains_constant(law: Logistic | Gompertz | Richards) -> None:
+    env = PopulationGrowth(law=law, noise_std=0.0, budget=BIG, seed=0)
+    obs = env.run(GrowthExperiment(n0=150.0, times=(0.5, 5.0, 15.0, 20.0)))
+    assert all(v == pytest.approx(150.0, rel=1e-12) for v in obs.values)
+
+
+def test_richards_with_unit_shape_matches_logistic_trajectory() -> None:
+    times = (0.5, 2.0, 5.0, 10.0, 20.0)
+    exp = GrowthExperiment(n0=12.0, times=times)
+    logistic = PopulationGrowth(Logistic(0.9, 250.0), noise_std=0.0, budget=BIG, seed=0).run(exp)
+    richards = PopulationGrowth(Richards(0.9, 250.0, 1.0), noise_std=0.0, budget=BIG, seed=0).run(
+        exp
+    )
+    assert richards.values == pytest.approx(logistic.values, rel=1e-12)
+
+
+@pytest.mark.parametrize(
+    ("build", "field"),
+    [
+        (lambda: Gompertz(rate=0.0, capacity=100.0), "rate"),
+        (lambda: Gompertz(rate=1.0, capacity=math.nan), "capacity"),
+        (lambda: Richards(rate=1.0, capacity=100.0, shape=0.0), "shape"),
+        (lambda: Richards(rate=1.0, capacity=100.0, shape=math.inf), "shape"),
+    ],
+)
+def test_invalid_growth_law_parameters_name_offending_field(
+    build: Callable[[], object], field: str
+) -> None:
+    with pytest.raises(ValueError, match=field):
+        build()
+
+
+@pytest.mark.parametrize(
+    "times",
+    [
+        (),
+        (0.0,),
+        (1.0, 1.0),
+        (5.0, 2.0),
+        (20.1,),
+        tuple(0.3 * (i + 1) for i in range(51)),
+    ],
+)
+def test_invalid_measurement_times_are_refused_without_charge(times: tuple[float, ...]) -> None:
+    env = make(budget=5.0)
+    with pytest.raises(InvalidExperiment):
+        env.run(GrowthExperiment(n0=10.0, times=times))
+    assert env.remaining_budget == 5.0
+
+
+def test_invalid_growth_experiment_takes_precedence_over_zero_budget() -> None:
+    env = make(budget=0.0)
+    with pytest.raises(InvalidExperiment):
+        env.run(GrowthExperiment(n0=0.5, times=(1.0,)))
+
+
+def test_seeded_growth_noise_is_reproducible_and_distinct_per_seed() -> None:
+    exp = GrowthExperiment(n0=20.0, times=(1.0, 3.0, 6.0))
+    first = make(noise=0.2, seed=7).run(exp)
+    repeat = make(noise=0.2, seed=7).run(exp)
+    other = make(noise=0.2, seed=8).run(exp)
+    assert first == repeat
+    assert first.values != other.values

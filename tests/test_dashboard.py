@@ -1,4 +1,5 @@
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -7,8 +8,11 @@ import pytest
 
 from axiom.dashboard import build_dashboard, load_run, render
 from axiom.dashboard.__main__ import main as dashboard_main
+from axiom.dashboard.data import truth_curve
 from axiom.dashboard.page import template
+from axiom.demo import main as demo_main
 from axiom.demo import run_demo
+from axiom.envs import HollingII, HollingIII, LotkaVolterra, PredatorPreyLaw
 from axiom.eval.benchmark import BenchmarkConfig, run_benchmark
 from axiom.eval.domains import GROWTH
 
@@ -71,3 +75,83 @@ def test_dashboard_command_explains_a_missing_report(
     message = capsys.readouterr().err
     assert "report.json" in message
     assert "python -m axiom.demo" in message
+
+
+@pytest.mark.parametrize(
+    "law",
+    [
+        LotkaVolterra(1.0, 0.05, 0.02, 0.8),
+        HollingII(1.0, 0.05, 0.02, 0.5, 0.4),
+        HollingIII(1.0, 0.002, 0.001, 0.5, 0.4),
+    ],
+)
+def test_truth_curve_computes_positive_predator_prey_series(law: PredatorPreyLaw) -> None:
+    curve = truth_curve(law, {"prey0": 30.0, "predator0": 10.0, "times": [2.0, 6.0]})
+    assert set(curve) == {"times", "prey", "predator"}
+    assert len(curve["times"]) == len(curve["prey"]) == len(curve["predator"]) == 60
+    assert all(v > 0 for v in curve["prey"] + curve["predator"])
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_render_rejects_non_finite_payload_values(bad: float) -> None:
+    with pytest.raises(ValueError, match="Out of range float"):
+        render({"value": bad}, template())
+
+
+def test_dashboard_command_writes_html_and_rejects_malformed_or_incomplete_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run_dir = tmp_path / "run"
+    run_benchmark(CONFIG, run_dir)
+    out_file = tmp_path / "site" / "dashboard.html"
+    assert dashboard_main([str(run_dir), "--out", str(out_file)]) == 0
+    assert out_file.exists()
+    assert "dashboard.html" in capsys.readouterr().out
+
+    malformed = tmp_path / "malformed"
+    malformed.mkdir()
+    (malformed / "report.json").write_text("{", encoding="utf-8")
+    with pytest.raises(SystemExit) as bad_json:
+        dashboard_main([str(malformed), "--out", str(tmp_path / "bad.html")])
+    assert bad_json.value.code == 2
+    assert "python -m axiom.demo" in capsys.readouterr().err
+
+    missing_ep = tmp_path / "missing_ep"
+    missing_ep.mkdir()
+    (missing_ep / "report.json").write_text(
+        json.dumps({"episodes": [{"file": "absent.json", "truth": "logistic"}]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as missing_file:
+        dashboard_main([str(missing_ep), "--out", str(tmp_path / "missing.html")])
+    assert missing_file.value.code == 2
+    assert "cannot build dashboard" in capsys.readouterr().err
+
+    with pytest.raises(SystemExit) as missing_out:
+        dashboard_main([str(run_dir)])
+    assert missing_out.value.code == 2
+    assert "--out" in capsys.readouterr().err
+
+
+def test_demo_cli_generates_smoke_dashboard_and_handles_invalid_arguments(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    out_dir = tmp_path / "demo_out"
+    assert demo_main(["--config", "smoke", "--out", str(out_dir), "--no-open"]) == 0
+    assert (out_dir / "report.json").exists()
+    assert (out_dir / "dashboard.html").exists()
+    stdout = capsys.readouterr().out
+    assert "Running smoke synthetic simulation" in stdout
+    assert "dashboard.html" in stdout
+
+    with pytest.raises(SystemExit) as bad_config:
+        demo_main(["--config", "not_a_config", "--no-open"])
+    assert bad_config.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
+
+    blocker = tmp_path / "not_a_directory"
+    blocker.write_text("file", encoding="utf-8")
+    with pytest.raises(SystemExit) as bad_out:
+        demo_main(["--config", "smoke", "--out", str(blocker), "--no-open"])
+    assert bad_out.value.code == 2
+    assert "cannot generate demo" in capsys.readouterr().err

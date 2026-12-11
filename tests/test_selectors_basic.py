@@ -76,3 +76,38 @@ def test_design_coordinates_are_log_scaled() -> None:
     assert design_point(GrowthExperiment(n0=1.0, times=TIMES)) == (0.0,)
     assert design_point(GrowthExperiment(n0=1000.0, times=TIMES)) == pytest.approx((1.0,))
     assert design_point(GrowthExperiment(n0=10.0, times=TIMES)) == pytest.approx((1.0 / 3.0,))
+    assert design_point(PredatorPreyExperiment(prey0=1.0, predator0=1.0, times=TIMES)) == (
+        0.0,
+        0.0,
+    )
+    assert design_point(
+        PredatorPreyExperiment(prey0=200.0, predator0=200.0, times=TIMES)
+    ) == pytest.approx((1.0, 1.0))
+
+
+def test_single_candidate_pool_returns_zero_for_baseline_selectors() -> None:
+    only = growth([42.0])
+    assert RandomSelector(0).choose(only, BELIEF, []) == 0
+    assert SpaceFillingSelector().choose(only, BELIEF, []) == 0
+    assert SpaceFillingSelector().choose(only, BELIEF, only) == 0
+
+
+def test_random_selector_differs_across_seeds() -> None:
+    pool = growth([float(i) for i in range(1, 33)])
+    first = [RandomSelector(1).choose(pool, BELIEF, []) for _ in range(12)]
+    second = [RandomSelector(2).choose(pool, BELIEF, []) for _ in range(12)]
+    assert first != second
+
+
+def test_space_filling_maximises_minimum_distance_from_history() -> None:
+    growth_pool = growth([1.2, 31.6, 950.0])
+    assert SpaceFillingSelector().choose(growth_pool, BELIEF, growth([1.0, 1000.0])) == 1
+    pp_history = [
+        PredatorPreyExperiment(prey0=1.0, predator0=1.0, times=TIMES),
+        PredatorPreyExperiment(prey0=1.0, predator0=200.0, times=TIMES),
+    ]
+    pp_candidates = [
+        PredatorPreyExperiment(prey0=2.0, predator0=15.0, times=TIMES),
+        PredatorPreyExperiment(prey0=200.0, predator0=14.0, times=TIMES),
+    ]
+    assert SpaceFillingSelector().choose(pp_candidates, BELIEF, pp_history) == 1

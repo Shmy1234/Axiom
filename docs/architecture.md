@@ -42,8 +42,8 @@ The dashboard loader reads the report's episode index, attaches simulated hidden
 
 The report owns the truth metadata; episode records remain the deterministic experiment trace. Changing a report's runtime does not alter its episodes. Rebuilding a dashboard requires the report and its indexed episode files. Regenerating into the same directory replaces those outputs; separate directories preserve separate configurations.
 
-Replay links encode the episode and outcome filter in the URL fragment. Theme is a local display preference. Loading, malformed-data, empty-run, and empty-filter states have visible explanations. Missing or malformed report inputs fail at the dashboard command boundary with a recovery command.
+Replay links encode the episode, outcome filter, and selector filter in the URL fragment. Theme is a local display preference. Loading, malformed-data, empty-run, and empty-filter states have visible explanations. Missing or malformed report inputs fail at the dashboard command boundary with a recovery command.
 
 Rate whiskers are Wilson intervals. Identification-cost intervals use Student-t and include identified development episodes only; unavailable values remain `n/a`. The highest observed identification rate is descriptive, including ties, and does not imply a significant difference between selectors.
 
-`node scripts/check-dashboard.mjs` serves only the dashboard template and a browser regression harness on loopback. Its fixtures check rendered behavior independently of scientific simulation and do not contribute benchmark evidence.
+`node scripts/check-dashboard.mjs` verifies dashboard HTML/JS syntax, dark/light WCAG AA contrast tokens, VM DOM interactions, and accessibility semantics with zero npm packages; `--browser` additionally runs `tests/dashboard-checks.html` in headless Chrome, and `--serve` exposes the loopback harness for manual inspection. Its fixtures check rendered behavior independently of scientific simulation and do not contribute benchmark evidence.
