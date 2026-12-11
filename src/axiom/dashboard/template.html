@@ -79,15 +79,15 @@ a:hover { text-decoration-thickness: 2px; }
 .topline nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-left: auto; }
 .topline nav a { display: inline-flex; align-items: center; min-height: 36px; color: var(--muted); font-weight: 600; text-decoration: none; }
 .topline nav a:hover { color: var(--accent-text); text-decoration: underline; }
-.brand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px 32px; padding: 26px 0 24px; }
-.brand h1 { font: 400 clamp(46px, 5vw, 76px)/1.02 var(--serif); letter-spacing: -.055em; margin: 0; }
-.brand p { max-width: 52ch; margin: 0 0 4px; color: var(--muted); font-size: clamp(15px, 1.3vw, 18px); }
-.badges { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 22px; padding: 11px 0; }
+.brand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 10px 32px; padding: 18px 0 16px; }
+.brand h1 { font: 400 clamp(38px, 4.2vw, 60px)/1.04 var(--serif); letter-spacing: -.04em; margin: 0; }
+.brand p { max-width: 52ch; margin: 0 0 3px; color: var(--muted); font-size: clamp(15px, 1.25vw, 17px); }
+.badges { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding: 9px 0; }
 .badge { color: var(--faint); font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 .badge b { color: var(--text); font-weight: 600; }
 .badge.sim b { color: var(--accent-text); }
 .badge.sim::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: var(--accent); vertical-align: .08em; }
-button, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--control-line); border-radius: 6px; min-height: 40px; padding: 6px 12px; max-width: 100%; }
+button, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--control-line); border-radius: 6px; min-height: 40px; padding: 6px 12px; max-width: 100%; transition: border-color 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms cubic-bezier(0.23, 1, 0.32, 1), color 140ms cubic-bezier(0.23, 1, 0.32, 1); }
 button, summary { cursor: pointer; }
 button:hover, select:hover { border-color: var(--accent); background: var(--panel-2); }
 button:disabled { opacity: .55; cursor: not-allowed; }
@@ -95,13 +95,13 @@ button:disabled:hover { background: var(--panel); border-color: var(--control-li
 button[aria-pressed="true"], button[aria-current="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 #theme { background: var(--panel); color: var(--text); flex: 0 0 auto; }
 h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; }
-h2 { font-size: clamp(32px, 3vw, 45px); line-height: 1.08; margin: 0 0 8px; }
-h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.14; margin: 0 0 6px; }
+h2 { font-size: clamp(28px, 2.7vw, 40px); line-height: 1.08; margin: 0 0 6px; }
+h3 { font-size: clamp(20px, 1.8vw, 26px); line-height: 1.14; margin: 0 0 6px; }
 h2[id] { scroll-margin-top: 24px; }
-.lede { color: var(--muted); margin: 0 0 20px; max-width: 78ch; }
-main > section { margin-top: 42px; }
-main > section + section { border-top: 1px solid var(--line); padding-top: 30px; }
-main > section:first-child { margin-top: 28px; }
+.lede { color: var(--muted); margin: 0 0 14px; max-width: 78ch; }
+main > section { margin-top: 40px; }
+main > section + section { border-top: 1px solid var(--line); padding-top: 28px; }
+main > section:first-child { margin-top: 20px; }
 .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 16px 0 22px; }
 .tile { padding: 15px 16px; min-width: 0; }
 .tile + .tile { border-left: 1px solid var(--line); }
@@ -143,15 +143,17 @@ td button { margin: 3px; }
 .controls select { width: 100%; }
 .nav-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
 .status { color: var(--muted); font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
-.step-strip { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); }
-.step-strip .status { margin-left: auto; }
-.step-options { display: flex; flex-wrap: wrap; gap: 6px; }
-.step-options button { min-width: 40px; }
-.replay-transport { margin-bottom: 14px; }
-.truth-control { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; width: fit-content; cursor: pointer; }
+.step-strip { margin: 0; }
+.step-options { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.step-options button { min-width: 38px; padding: 6px 10px; }
+.replay-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0 12px; border-top: 1px solid var(--line); }
+.replay-transport .status { margin-left: auto; }
+.plot-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 18px; }
+.plot-tools .measurements { flex: 1 1 260px; }
+.truth-control { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; width: fit-content; cursor: pointer; font-size: 14px; color: var(--text); }
 .truth-control input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-.truth-control, .measurements { margin-top: -8px; }
 .candidate-head .legend, .candidate-head span { display: inline-flex; align-items: center; }
+.caveat { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--warn); background: var(--panel); border-radius: 4px; color: var(--muted); font-size: 13px; }
 .filter-bar { display: grid; gap: 10px; margin-bottom: 12px; }
 .filter-row, .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .filter-label { color: var(--muted); font-size: 13px; font-weight: 600; min-width: 64px; }
@@ -164,7 +166,8 @@ dl.decision .big { font: 400 23px/1.15 var(--serif); }
 .candidate-head { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; align-items: baseline; }
 .candidate-head strong { color: var(--text); }
 .candidate-head .mono { color: var(--accent-text); }
-.equation { font: 17px/1.4 var(--serif); margin: 4px 0; overflow-wrap: anywhere; }
+.equation { font: 17px/1.45 var(--serif); margin: 4px 0; overflow-wrap: anywhere; color: var(--text); }
+.equation i { font-style: italic; }
 .candidate-list .cap { margin: 2px 0; overflow-wrap: anywhere; }
 details > summary { font-weight: 600; color: var(--accent-text); min-height: 34px; padding: 5px 0; }
 details[open] > summary { margin-bottom: 8px; }
@@ -180,6 +183,9 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
 @media (prefers-reduced-motion: no-preference) {
   .new-observation { animation: observation 220ms ease-out; }
 }
+@media (prefers-reduced-motion: reduce) {
+  button, select { transition: none; }
+}
 @media (max-width: 980px) {
   .replay-grid { grid-template-columns: minmax(0, 1.45fr) minmax(15rem, 1fr); }
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -192,10 +198,15 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   .brand, .grid2, .replay-grid { grid-template-columns: minmax(0, 1fr); }
   .brand { gap: 8px; }
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .step-strip .status { margin-left: 0; flex: 1 0 100%; }
+  .replay-transport .status { margin-left: 0; flex: 1 0 100%; }
   button, select, .step-options button { min-height: 44px; }
   .truth-control { min-height: 44px; }
-  svg text, svg .xlabel, svg .ylabel { font-size: 15px; }
+}
+@media (max-width: 520px) {
+  .controls { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .controls label:nth-child(1), .controls label:nth-child(2) { grid-column: span 3; }
+  .controls label:nth-child(3) { grid-column: span 4; }
+  .controls label:nth-child(4) { grid-column: span 2; }
 }
 @media (max-width: 460px) {
   .tiles { grid-template-columns: minmax(0, 1fr); }
@@ -259,13 +270,35 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   const DOMAIN_LABEL = { growth: "Population growth", predator_prey: "Predator-prey" };
   const LAW_LABEL = { logistic: "Logistic", gompertz: "Gompertz", richards: "Richards", lotka_volterra: "Lotka-Volterra", holling_ii: "Holling II", holling_iii: "Holling III" };
   const EQUATIONS = {
-    logistic: ["N′ = rN(1 − N/K)"],
-    gompertz: ["N′ = rN ln(K/N)"],
-    lotka_volterra: ["x′ = ax − bxy", "y′ = dxy − gy"],
-    holling_ii: ["x′ = ax − bxy/(1 + bhx)", "y′ = dxy/(1 + bhx) − gy"],
+    logistic: [
+      { parts: [["i", "N"], "′ = ", ["i", "rN"], "(1 − ", ["i", "N"], "/", ["i", "K"], ")"], spoken: "dN over dt equals r times N times 1 minus N over K" },
+    ],
+    gompertz: [
+      { parts: [["i", "N"], "′ = ", ["i", "rN"], " ln(", ["i", "K"], "/", ["i", "N"], ")"], spoken: "dN over dt equals r times N times natural log of K over N" },
+    ],
+    richards: [
+      { parts: [["i", "N"], "′ = (", ["i", "r"], "/θ)", ["i", "N"], "(1 − (", ["i", "N"], "/", ["i", "K"], ")", ["sup", "θ"], ")"], spoken: "dN over dt equals r over theta times N times 1 minus N over K to the power theta" },
+    ],
+    lotka_volterra: [
+      { parts: [["i", "x"], "′ = ", ["i", "ax"], " − ", ["i", "bxy"]], spoken: "dx over dt equals a times x minus b times x times y" },
+      { parts: [["i", "y"], "′ = ", ["i", "dxy"], " − ", ["i", "gy"]], spoken: "dy over dt equals d times x times y minus g times y" },
+    ],
+    holling_ii: [
+      { parts: [["i", "x"], "′ = ", ["i", "ax"], " − ", ["i", "bxy"], "/(1 + ", ["i", "bhx"], ")"], spoken: "dx over dt equals a times x minus b times x times y over 1 plus b times h times x" },
+      { parts: [["i", "y"], "′ = ", ["i", "dxy"], "/(1 + ", ["i", "bhx"], ") − ", ["i", "gy"]], spoken: "dy over dt equals d times x times y over 1 plus b times h times x minus g times y" },
+    ],
+    holling_iii: [
+      { parts: [["i", "x"], "′ = ", ["i", "ax"], " − ", ["i", "bx"], ["sup", "2"], ["i", "y"], "/(1 + ", ["i", "bhx"], ["sup", "2"], ")"], spoken: "dx over dt equals a times x minus b times x squared times y over 1 plus b times h times x squared" },
+      { parts: [["i", "y"], "′ = ", ["i", "dx"], ["sup", "2"], ["i", "y"], "/(1 + ", ["i", "bhx"], ["sup", "2"], ") − ", ["i", "gy"]], spoken: "dy over dt equals d times x squared times y over 1 plus b times h times x squared minus g times y" },
+    ],
   };
   const PARAM_LABEL = { rate: "r", capacity: "K", shape: "theta", prey_growth: "a", predation: "b", conversion: "d", predator_death: "g", handling: "h" };
   const main = document.getElementById("main");
+
+  function equationNode(spec) {
+    const visual = el("span", { "aria-hidden": "true" }, spec.parts.map((part) => Array.isArray(part) ? el(part[0], { text: part[1] }) : part));
+    return el("p", { class: "equation" }, [visual, el("span", { class: "sr", text: spec.spoken })]);
+  }
 
   function el(tag, attrs, children) {
     const node = document.createElement(tag);
@@ -289,6 +322,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   const pct = (x) => (100 * x).toFixed(0) + "%";
   const fmt = (x, d) => x == null ? "n/a" : Number(x).toFixed(d == null ? 2 : d);
   const sig = (x) => Math.abs(x) >= 10000 ? x.toExponential(2) : Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 1 ? x.toFixed(2) : x.toPrecision(3);
+  const tickFmt = (x) => Math.abs(x) < 1e-9 ? "0" : Math.abs(x) >= 10000 ? x.toExponential(0) : Math.abs(x - Math.round(x)) < 1e-6 ? String(Math.round(x)) : sig(x).replace(/\.?0+$/, "");
   const law = (name) => LAW_LABEL[name] || name;
 
   function outcome(ep) {
@@ -312,7 +346,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   }
 
   function frame(opts) {
-    const W = opts.width || 460, H = opts.height || 220, m = { l: 54, r: 16, t: 14, b: 38 };
+    const W = opts.width || 460, H = opts.height || 226, m = { l: 62, r: 16, t: 14, b: 42 };
     const iw = W - m.l - m.r, ih = H - m.t - m.b;
     const [x0, x1] = opts.x, [y0, y1] = opts.y;
     const logY = !!opts.logY;
@@ -323,16 +357,21 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     root.append(svg("title", { text: opts.label }));
     const g = svg("g", { class: "axis" });
     const yt = opts.yTicks || (logY ? logTicks(y0, y1) : linTicks(y0, y1, 5));
+    let lastY = Infinity;
     for (const t of yt) {
-      g.append(svg("line", { class: "gridline", x1: m.l, x2: W - m.r, y1: sy(t), y2: sy(t) }));
-      g.append(svg("text", { x: m.l - 6, y: sy(t) + 4, "text-anchor": "end", text: opts.yFmt ? opts.yFmt(t) : sig(t) }));
+      const y = sy(t);
+      g.append(svg("line", { class: "gridline", x1: m.l, x2: W - m.r, y1: y, y2: y }));
+      if (!logY || Math.abs(lastY - y) >= 16) {
+        g.append(svg("text", { x: m.l - 7, y: y + 4, "text-anchor": "end", text: opts.yFmt ? opts.yFmt(t) : tickFmt(t) }));
+        lastY = y;
+      }
     }
     for (const t of opts.xTicks || linTicks(x0, x1, 6)) {
-      g.append(svg("text", { x: sx(t), y: H - m.b + 16, "text-anchor": "middle", text: opts.xFmt ? opts.xFmt(t) : sig(t) }));
+      g.append(svg("text", { x: sx(t), y: H - m.b + 17, "text-anchor": "middle", text: opts.xFmt ? opts.xFmt(t) : tickFmt(t) }));
     }
     g.append(svg("line", { x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih }));
-    g.append(svg("text", { class: "xlabel", x: m.l + iw / 2, y: H - 4, "text-anchor": "middle", text: opts.xLabel }));
-    g.append(svg("text", { class: "ylabel", x: -(m.t + ih / 2), y: 12, transform: "rotate(-90)", "text-anchor": "middle", text: opts.yLabel }));
+    g.append(svg("text", { class: "xlabel", x: m.l + iw / 2, y: H - 5, "text-anchor": "middle", text: opts.xLabel }));
+    g.append(svg("text", { class: "ylabel", x: -(m.t + ih / 2), y: 13, transform: "rotate(-90)", "text-anchor": "middle", text: opts.yLabel }));
     root.append(g);
     return { root, sx, sy, W, H, m, iw, ih };
   }
@@ -603,6 +642,9 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   function decisionPanel(ep, budget) {
     const count = ep.steps.length;
     const spent = count ? ep.steps[count - 1].spent : 0;
+    const heldOutNote = ep.truth_kind === "held_out"
+      ? el("p", { class: "caveat", text: "Held-out law: none of the candidates match the simulator. A high posterior names the closest fit in the library, not a true law; abstention is the correct outcome." })
+      : null;
     return el("div", { class: "panel evidence" }, [
       el("h3", { text: "Decision vs ground truth" }),
       el("p", { class: "cap", text: `Final decision at posterior threshold ${ep.threshold}. Simulated.` }),
@@ -615,6 +657,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
         el("dt", { text: "Outcome" }), el("dd", {}, pill(outcome(ep), ep)),
         el("dt", { text: "Spent" }), el("dd", { class: "mono", text: `${fmt(spent, 1)} of ${fmt(budget, 1)} cost units over ${count} experiments` }),
       ]),
+      heldOutNote,
     ]);
   }
 
@@ -627,7 +670,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
           el("strong", {}, legendItem(law(name), hypoColor(i), { dash: hypoDash(i) })),
           el("span", { class: "mono", text: `${fmt(step.posterior[name], 3)} posterior` }),
         ]),
-        ...(EQUATIONS[name] || []).map((equation) => el("p", { class: "equation", text: equation })),
+        ...(EQUATIONS[name] || []).map(equationNode),
         el("p", { class: "cap", text: fit ? parameters(fit.parameters) : "Fit curve unavailable for this step." }),
         fit && el("p", { class: "cap", text: `Log residual sum of squares ${sig(fit.log_rss)}` }),
       ]);
@@ -683,7 +726,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     view.append(
       transport.bar,
       el("div", { class: "replay-grid" }, [
-        el("div", { class: "replay-plots" }, [plots, truthControl, measurements, history]),
+        el("div", { class: "replay-plots" }, [plots, el("div", { class: "plot-tools" }, [truthControl, measurements]), history]),
         el("aside", { class: "replay-notes", "aria-label": "Episode notebook" }, [notes, decision]),
       ]),
       el("div", { class: "panel chart-set" }, [
@@ -703,14 +746,14 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const prior = el("button", { id: "step-prev", type: "button", text: "Previous step" });
     const next = el("button", { id: "step-next", type: "button", text: "Next step" });
     const all = el("button", { id: "step-all", type: "button", text: "All steps" });
-    const play = el("button", { id: "step-play", type: "button", text: "Play" });
+    const play = el("button", { id: "step-play", type: "button", text: "Play", "aria-pressed": "false" });
     const status = el("span", { id: "step-pos", class: "status", role: "status" });
     const buttons = ep.steps.map((_, i) => el("button", {
       type: "button", text: String(i + 1), "aria-label": `Experiment step ${i + 1}`,
       on: { click: (event) => setStep(i + 1, event.detail > 0) },
     }));
     const timeline = el("div", { class: "step-options", role: "group", "aria-label": "Experiment timeline" }, buttons);
-    const actions = el("div", { class: "nav-row step-strip", role: "toolbar", "aria-label": "Step replay controls" }, [prior, next, all, play, status]);
+    const actions = el("div", { class: "nav-row step-strip", role: "toolbar", "aria-label": "Step replay controls" }, [prior, next, all, play]);
     arrowGroup(actions, "button", "horizontal");
     arrowGroup(timeline, "button", "horizontal");
 
@@ -734,6 +777,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       window.clearInterval(timer);
       timer = null;
       play.textContent = "Play";
+      play.setAttribute("aria-pressed", "false");
     }
     function setStep(step, highlight) {
       pause();
@@ -756,13 +800,14 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       if (!shown || shown === total) draw(1, true);
       if (shown === total) return;
       play.textContent = "Pause";
+      play.setAttribute("aria-pressed", "true");
       timer = window.setInterval(() => {
         draw(shown + 1, true);
         if (shown === total) pause();
       }, 950);
     });
     play.disabled = total < 2;
-    return { bar: el("div", { class: "replay-transport" }, [actions, timeline]), pause, setStep, refresh: () => draw(shown) };
+    return { bar: el("div", { class: "replay-transport" }, [actions, timeline, status]), pause, setStep, refresh: () => draw(shown) };
   }
 
 
@@ -820,7 +865,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const low = domain.length ? Math.min(...domain) : 1;
     const high = domain.length ? Math.max(...domain) : 10;
     return frame({
-      width: 480, height: 228, x: [0, tmax], y: [low * .8, high * 1.25], logY: true,
+      width: 488, height: 236, x: [0, tmax], y: [low * .8, high * 1.25], logY: true,
       xLabel: "Time (simulation units)", yLabel: "Individuals (log scale)",
       label: label + " trajectories and recorded observations",
     });
@@ -853,29 +898,34 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const limit = shown || ep.steps.length;
     const steps = ep.steps.slice(0, limit);
     const current = steps[limit - 1];
+    const init = "n0" in current.experiment
+      ? `N0 = ${sig(current.experiment.n0)}`
+      : `prey ${sig(current.experiment.prey0)}, predator ${sig(current.experiment.predator0)}`;
     return populationSeries(ep).map(([key, label]) => {
       const f = populationFrame(ep, key, label);
       const legend = [legendItem("Measurements", css("--s-space"), { shape: "circle" })];
       if (showTruth) {
-        for (const step of steps) {
+        steps.forEach((step, k) => {
+          const newest = k === steps.length - 1;
           f.root.append(populationCurve(f, key, step.truth, {
-            class: "truth-curve", stroke: css("--faint"), "stroke-width": 1.5, "stroke-dasharray": "2 4",
+            class: "truth-curve", stroke: css("--faint"),
+            "stroke-width": newest ? 1.75 : 1.25, opacity: newest ? 0.92 : 0.34, "stroke-dasharray": "3 4",
           }));
-        }
-        legend.push(legendItem("Hidden truth", css("--faint"), { dash: "2 4" }));
+        });
+        legend.push(legendItem("Hidden truth", css("--faint"), { dash: "3 4" }));
       }
       ep.library.forEach((name, i) => {
         const fit = current.fits?.[name];
         if (!fit) return;
         f.root.append(populationCurve(f, key, fit.curve, {
-          class: "fit-curve", stroke: hypoColor(i), "stroke-width": 2, "stroke-dasharray": hypoDash(i),
+          class: "fit-curve", stroke: hypoColor(i), "stroke-width": 2.25, "stroke-dasharray": hypoDash(i),
         }));
         legend.push(legendItem(law(name) + " fit", hypoColor(i), { dash: hypoDash(i) }));
       });
       observationDots(f, steps, key, highlight);
       return el("div", { class: "panel plot" }, [
         el("h3", { text: label + " trajectories" }),
-        el("p", { class: "cap", text: "Candidate curves use data through step " + limit + " and that experiment's initial conditions. Brighter dots mark the latest experiment." }),
+        el("p", { class: "cap", text: `Curves at step ${limit} (${init}) fitted to observations through step ${limit}. Teal dots mark the latest experiment.` }),
         el("div", { class: "legend" }, legend),
         f.root,
       ]);
@@ -978,6 +1028,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     box.replaceChildren(
       el("span", { class: "badge sim" }, [el("b", { text: d.label })]),
       el("span", { class: "badge" }, ["config ", el("b", { text: d.config })]),
+      el("span", { class: "badge" }, ["budget ", el("b", { text: fmt(d.settings.episode_budget, 1) })]),
       el("span", { class: "badge" }, ["noise SD ", el("b", { text: String(d.settings.noise_std) })]),
       el("span", { class: "badge" }, ["runtime ", el("b", { text: fmt(d.runtime_seconds.value, 1) + " s" }), " " + d.runtime_seconds.label]),
     );
