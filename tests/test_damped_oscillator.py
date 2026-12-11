@@ -206,3 +206,74 @@ def test_noise_free_values_are_finite_and_energy_bounded(
     for v in obs.values:
         assert math.isfinite(v)
         assert abs(v) <= bound
+
+
+def test_undamped_oscillator_matches_exact_harmonic_solution() -> None:
+    times = (0.5, math.pi / 4.0, math.pi / 2.0, math.pi)
+    obs = make(k=4.0, c=0.0).run(Experiment(x0=2.0, v0=-4.0, times=times))
+    for t, got in zip(times, obs.values, strict=True):
+        want = 2.0 * math.cos(2.0 * t) - 2.0 * math.sin(2.0 * t)
+        assert got == pytest.approx(want, abs=1e-12)
+
+
+def test_zero_initial_state_stays_zero_without_noise() -> None:
+    obs = make(k=3.0, c=1.5).run(Experiment(x0=0.0, v0=0.0, times=(0.1, 2.0, 10.0, 20.0)))
+    assert all(v == 0.0 for v in obs.values)
+
+
+def test_critical_damping_with_nonzero_velocity_matches_closed_form() -> None:
+    times = (0.25, 1.0, 4.0)
+    obs = make(k=4.0, c=4.0).run(Experiment(x0=1.5, v0=-1.0, times=times))
+    for t, got in zip(times, obs.values, strict=True):
+        want = (1.5 + 2.0 * t) * math.exp(-2.0 * t)
+        assert got == pytest.approx(want, abs=1e-12)
+
+
+@pytest.mark.parametrize(
+    "times",
+    [
+        (),
+        (0.0,),
+        (1.0, 1.0),
+        (1.0, 2.0, 2.0),
+        tuple(0.3 * (i + 1) for i in range(51)),
+    ],
+)
+def test_empty_zero_duplicate_or_excess_times_are_refused(times: tuple[float, ...]) -> None:
+    env = make(budget=10.0)
+    with pytest.raises(InvalidExperiment):
+        env.run(Experiment(x0=1.0, v0=0.0, times=times))
+    assert env.remaining_budget == 10.0
+
+
+def test_zero_budget_construction_is_allowed_and_refuses_every_experiment() -> None:
+    env = make(budget=0.0)
+    assert env.remaining_budget == 0.0
+    with pytest.raises(BudgetExceeded):
+        env.run(Experiment(x0=1.0, v0=0.0, times=(1.0,)))
+    assert env.remaining_budget == 0.0
+
+
+@pytest.mark.parametrize(
+    ("k", "c", "noise", "budget"),
+    [
+        (math.inf, 0.0, 0.0, 1.0),
+        (1.0, math.inf, 0.0, 1.0),
+        (1.0, 0.0, math.inf, 1.0),
+        (1.0, 0.0, 0.0, math.inf),
+    ],
+)
+def test_infinite_constructor_parameters_are_rejected(
+    k: float, c: float, noise: float, budget: float
+) -> None:
+    with pytest.raises(ValueError, match="must be finite"):
+        DampedOscillator(stiffness=k, damping=c, noise_std=noise, budget=budget, seed=0)
+
+
+def test_seeded_noise_reproduces_identically_and_diverges_across_seeds() -> None:
+    exp = Experiment(x0=2.0, v0=-1.0, times=(1.0, 2.0, 3.0, 4.0))
+    first = make(noise=0.25, seed=11).run(exp)
+    repeat = make(noise=0.25, seed=11).run(exp)
+    other = make(noise=0.25, seed=12).run(exp)
+    assert first == repeat
+    assert first.values != other.values
