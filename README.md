@@ -14,9 +14,18 @@ python -m axiom.demo
 
 Start with **Compare selectors**, open **Replay a run**, then use **Held-out truth** in the outcomes table. Those episodes expose the central research problem: a high posterior among candidate laws does not establish that any candidate is correct.
 
-[screenshot: dark results dashboard showing selector intervals, a replay, and a wrong claim on a held-out law]
+![Dark results dashboard showing selector intervals, identification cost, and a replay of a wrong claim on a held-out law](docs/images/dashboard-dark.png)
 
-The generated `artifacts/demo/dashboard.html` embeds its data, styles, scripts, and charts. Open it directly or share the file; it needs no server, network access, or account. Run and filter selections are stored in the URL fragment. Dark and light themes, keyboard controls, and a narrow-screen layout are included.
+<details>
+<summary>Light theme (1280px) and mobile layout (375px)</summary>
+
+![Light results dashboard with amber accent and selector comparison](docs/images/dashboard-light.png)
+
+![Mobile 375px results dashboard with single-column layout and zero horizontal overflow](docs/images/dashboard-mobile.png)
+
+</details>
+
+The generated `artifacts/demo/dashboard.html` embeds its data, styles, scripts, and charts. Open it directly or share the file; it needs no server, network access, or account. Selected episode, outcome filter, and selector filter roundtrip in the URL fragment. Dark and light themes (WCAG AA contrast), step-by-step replay, arrow-key navigation across filters and outcomes, and a 375px mobile layout are included.
 
 ## Why it exists
 
@@ -90,7 +99,7 @@ See the [specification](docs/spec.md), [architecture](docs/architecture.md), and
 
 ## Results: synthetic simulation
 
-The following values come from `artifacts/demo/report.json`, produced by `python -m axiom.demo --no-open` in this repository (growth demo run time 9.7 s, measured on a laptop). The JSON contains the counts and unrounded intervals.
+The following values come from `artifacts/demo/report.json`, produced by `python -m axiom.demo --no-open` in this repository (growth demo run time 6.2 s, measured on Windows). The JSON contains the counts and unrounded intervals.
 
 Simulated configuration: growth domain; seeds 0 through 3; budget 9 cost units; log-noise standard deviation 0.3; decision threshold 0.95. Each selector has 8 development episodes and 4 held-out episodes. All counts, rates, budgets, and intervals below describe synthetic simulation.
 
@@ -114,15 +123,17 @@ The predator-prey demo (`python -m axiom.demo --config demo_predator_prey`, seed
 
 In Windows PowerShell, use `bash ./verify --fast` with Git Bash installed. Verification checks formatting, lint, types, documentation, hygiene, and tests. The full mode also checks branch/protected-path policy and writes evidence under `artifacts/verify/`.
 
-Optional browser regression checks need Node.js but no npm packages:
+Automated dashboard regression checks need Node.js but no npm packages:
 
 ```sh
 node scripts/check-dashboard.mjs
+node scripts/check-dashboard.mjs --browser
+node scripts/check-dashboard.mjs --serve
 ```
 
-Open the printed localhost URL to check cost formatting, mobile overflow, replay links, theme state, filtering, and empty/error states. Fixtures are hand-authored test data, not scientific results. This harness is separate from `verify`; it is not an accessibility audit.
+The default command verifies HTML structure, embedded JavaScript syntax, dark/light WCAG AA contrast ratios, replay/step controls, outcome and selector filters, URL-fragment roundtrip, theme toggle, empty/error states, and accessibility semantics in Node. Adding `--browser` runs the full `tests/dashboard-checks.html` suite in headless Chrome (including 375px and 1280px overflow checks), and `--serve` opens a loopback URL for manual inspection. Fixtures are hand-authored test data, not scientific results. This harness is separate from `verify`; it does not replace a full manual screen-reader audit.
 
-Session verification limits and the remaining work are in [PROGRESS.md](PROGRESS.md). `./verify --fast` passed on this branch (format, lint, types, docs, hygiene, tests).
+Session verification details and remaining work are in [PROGRESS.md](PROGRESS.md).
 
 ## Limitations
 
@@ -130,4 +141,4 @@ Session verification limits and the remaining work are in [PROGRESS.md](PROGRESS
 - Candidate laws use fixed fitting bounds and known observation-noise scale. Posterior confidence is conditional on that library and those assumptions.
 - Baseline costs are flat per experiment and measurement time. Selectors choose initial conditions; measurement times stay fixed.
 - Small demo samples support inspection, not a superiority claim. The full benchmark has not been run.
-- The dashboard is a replay of generated outputs; it does not run simulations in the browser. Its visual layout, contrast, and keyboard behavior still need browser verification in an environment with browser access.
+- The dashboard is a static replay of generated outputs; it does not run simulations in the browser. Automated Node and headless Chrome checks verify layout, WCAG AA contrast tokens, keyboard navigation, and ARIA attributes, while manual screen-reader testing remains outside automated CI.
