@@ -1,41 +1,29 @@
 # PROGRESS
 
 ## Current goal
-Finish and polish the existing v1 workflow on `agent/v1-finish`.
-Starting worktree was clean; all earlier implementation was already committed.
-Per this run's override, `.git` and `.factory` remain read-only; changes are recorded in `COMMIT_PLAN.txt`.
+Finish and polish v1 on `agent/v1-finish` (stacked on `human/m2-activate-acceptance`, which carries Milestone 2 and its acceptance activation).
 
-## Implemented
-- Seeded environments, candidate fitting, four selectors, budgeted episodes and benchmark JSON were present at the start.
-- Milestone 2 acceptance activation is already in branch history (`d417376`); the earlier pending-activation note was stale.
-- Existing one-command demo: `python -m axiom.demo`; `--no-open` supports headless machines.
-- Polished dashboard spacing, typography, responsive grids, scrollable tables, focus targets and simulation-unit labels.
-- Unavailable identification means and intervals show `n/a`; cost intervals are identified as Student-t, rate intervals as Wilson.
-- Episode/filter links, native replay buttons, theme preservation, empty/error states and a dependency-free browser check harness.
-- Demo progress output and dashboard CLI recovery messages; regression test added for a missing report.
-- Dashboard template included through `MANIFEST.in`; distribution build remains unverified.
-- Recruiter README with architecture, setup, commands, results provenance, limitations and the negative held-out-law result.
-- Local secrets and frontend dependency output ignored. No protected file or dependency changed.
+## Works (verified this session)
+- `./verify --fast` passes (format, lint, types, docs, hygiene, tests).
+- `python -m axiom.demo` runs the growth demo (about 12 s) and writes `artifacts/demo/dashboard.html`; `--no-open` skips the browser; `--config demo_predator_prey` runs the predator-prey demo (about 4 min, one seed).
+- `python -m axiom.eval {smoke|demo|demo_predator_prey|full}` and `python -m axiom.dashboard RUN --out FILE`.
+- Dashboard (single static HTML, dark default, light toggle, amber accent): summary tiles, selector comparison with Wilson intervals, identification-cost table, run replay (posterior per step, observations vs hidden truth, decision), outcomes table with filters and URL-fragment run links. Loaded in a browser over HTTP with no console errors; legend and replay checked visually.
+- Benchmark report now indexes every episode with its hidden truth parameters (used by the dashboard).
 
-## Verification measured this session
-- Native Ruff: `format --check .` PASS (71 files); `check .` PASS.
-- Dashboard and browser-harness JavaScript syntax PASS; Node harness server syntax PASS.
-- `git diff --check` PASS.
-- README counts and Wilson intervals checked against existing `artifacts/demo/report.json`.
-- Preview HTML refreshed from existing embedded simulation outputs; no simulation was rerun.
+## Unverified
+- `./verify --full` and the guard diff/commit checks were not run.
+- Dashboard accessibility (axe), narrow-viewport visuals and the Node check harness (`scripts/check-dashboard.mjs`) were not run here; wheel packaging of `template.html` (via `MANIFEST.in`) was not built.
+- The full benchmark has not been run (long; needs owner approval for compute).
+- README screenshot is a placeholder.
 
-## Unverified / blocked checks
-- Direct `./verify --fast` cannot execute from PowerShell (access denied).
-- `bash ./verify --fast`: FAIL before any source changes; all six steps could not launch the virtual environment's missing Python 3.11 executable.
-- No installed Python reported by `py -0p`. No environment setup attempted under the run override.
-- Python tests, mypy, documentation/hygiene guards, demo execution and wheel installation were not run.
-- No failing test assertion was measured; the suite's current result is unknown.
-- Browser access host unavailable; native Microsoft Edge control was denied. Browser regression checks, responsive visuals and accessibility remain unrun.
-- The full benchmark has not been run; runtime and memory targets remain unverified.
+## Known issues
+- Fixed here: a Hypothesis deadline flake in `tests/test_episode.py` under machine load (deadline disabled on that property test).
+- Result to be aware of (synthetic simulation): every selector claimed a candidate on all held-out growth episodes at budget 9 (0/4 abstentions); structure-robust abstention is future research (Milestone 3).
 
-## Known limitations / next work
-1. In an existing supported Python environment, run `./verify --fast` and verify a wheel includes the dashboard template.
-2. Run `node scripts/check-dashboard.mjs`, open its loopback URL and inspect both themes and narrow viewports.
-3. Run `python -m axiom.demo --no-open` to produce fresh demo evidence and capture the README screenshot.
-4. Baselines confidently select a candidate even for held-out laws: every selector abstained in 0/4 held-out growth episodes in the existing demo (synthetic simulation). Structure-robust abstention is future research.
-5. Run the full benchmark separately when compute is available; report intervals and measured resources without a superiority claim where intervals overlap.
+## Next
+1. Run `./verify --full` before merge; add the README screenshot.
+2. Run the full benchmark and report intervals.
+3. Milestone 3: cost-aware, structure-robust selector.
+
+## How to verify
+`./verify --fast`; `./verify --full`; `.venv/Scripts/python -m pytest --runxfail acceptance/ -q`
