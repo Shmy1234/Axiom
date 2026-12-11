@@ -75,7 +75,8 @@ function extractDashboardScript(html) {
   return match[1];
 }
 
-function createFakeDom(payloadText, initialHash = "") {
+function createFakeDom(payloadText, initialHash = "", opts = {}) {
+  const prefersLight = !!opts.prefersLight;
   const doc = {
     activeElement: null,
     documentElement: null,
@@ -105,6 +106,7 @@ function createFakeDom(payloadText, initialHash = "") {
       this.parentElement = null;
       this.listeners = new Map();
       this.disabled = false;
+      this.checked = false;
       this._text = "";
       this._value = "";
       this.dataset = new Proxy(
@@ -157,6 +159,7 @@ function createFakeDom(payloadText, initialHash = "") {
     setAttribute(name, value) {
       this.attrs.set(name, String(value));
       if (name === "disabled") this.disabled = true;
+      if (name === "checked") this.checked = value !== "false" && value !== false;
     }
 
     getAttribute(name) {
@@ -166,6 +169,7 @@ function createFakeDom(payloadText, initialHash = "") {
     removeAttribute(name) {
       this.attrs.delete(name);
       if (name === "disabled") this.disabled = false;
+      if (name === "checked") this.checked = false;
     }
 
     append(...nodes) {
@@ -328,7 +332,13 @@ function createFakeDom(payloadText, initialHash = "") {
     getComputedStyle: () => ({
       getPropertyValue: (name) => (name === "--accent" ? "#fbbf24" : "#9aa3ae"),
     }),
-    matchMedia: () => ({ matches: true }),
+    matchMedia: (query) => ({
+      matches: query.includes("prefers-color-scheme: light")
+        ? prefersLight
+        : query.includes("prefers-reduced-motion"),
+    }),
+    setInterval: () => 1,
+    clearInterval: () => {},
     URLSearchParams,
     addEventListener(type, fn) {
       if (!winListeners.has(type)) winListeners.set(type, []);
@@ -349,6 +359,10 @@ function sampleFixture() {
     spent: 1.2,
     posterior: { logistic: 0.72, gompertz: 0.28 },
     truth: { times: [2, 4], values: [20, 40] },
+    fits: {
+      logistic: { curve: { times: [2, 4], values: [19, 41] }, parameters: { rate: 1, capacity: 100 }, log_rss: 0.05 },
+      gompertz: { curve: { times: [2, 4], values: [18, 42] }, parameters: { rate: 0.8, capacity: 110 }, log_rss: 0.14 },
+    },
   };
   const step2 = {
     experiment: { n0: 30, times: [2, 4] },
@@ -356,6 +370,10 @@ function sampleFixture() {
     spent: 2.4,
     posterior: { logistic: 0.98, gompertz: 0.02 },
     truth: { times: [2, 4], values: [48, 72] },
+    fits: {
+      logistic: { curve: { times: [2, 4], values: [47, 73] }, parameters: { rate: 1, capacity: 100 }, log_rss: 0.02 },
+      gompertz: { curve: { times: [2, 4], values: [45, 76] }, parameters: { rate: 0.75, capacity: 108 }, log_rss: 0.19 },
+    },
   };
   const ppStep = {
     experiment: { prey0: 30, predator0: 10, times: [2, 4] },
@@ -363,6 +381,18 @@ function sampleFixture() {
     spent: 1.2,
     posterior: { lotka_volterra: 0.96, holling_ii: 0.04 },
     truth: { times: [2, 4], prey: [25, 18], predator: [12, 15] },
+    fits: {
+      lotka_volterra: {
+        curve: { times: [2, 4], prey: [24, 19], predator: [12, 14.8] },
+        parameters: { prey_growth: 1, predation: 0.05, conversion: 0.02, predator_death: 0.8 },
+        log_rss: 0.03,
+      },
+      holling_ii: {
+        curve: { times: [2, 4], prey: [26, 17], predator: [11.5, 15.6] },
+        parameters: { prey_growth: 1, predation: 0.05, conversion: 0.02, predator_death: 0.8, handling: 0.3 },
+        log_rss: 0.12,
+      },
+    },
   };
   return {
     label: "synthetic simulation",
@@ -421,9 +451,9 @@ function sampleFixture() {
   };
 }
 
-function runDashboardInVm(scriptText, payload, initialHash = "") {
+function runDashboardInVm(scriptText, payload, initialHash = "", opts = {}) {
   const payloadText = typeof payload === "string" ? payload : JSON.stringify(payload);
-  const env = createFakeDom(payloadText, initialHash);
+  const env = createFakeDom(payloadText, initialHash, opts);
   const context = vm.createContext({
     window: env.windowObj,
     document: env.doc,
@@ -551,9 +581,27 @@ async function runAutomatedChecks(withBrowser) {
     assert.equal(doc.querySelector("#step-prev").disabled, true);
     doc.querySelector("#step-all").click();
     assert.equal(doc.querySelector("#step-all").getAttribute("aria-pressed"), "true");
+    assert.equal(doc.querySelectorAll(".fit-curve").length, 2);
+    assert.equal(doc.querySelectorAll(".truth-curve").length, 2);
+    const showTruth = doc.querySelector("#show-truth");
+    showTruth.checked = false;
+    showTruth.dispatchEvent({ type: "change", bubbles: true });
+    assert.equal(doc.querySelectorAll(".truth-curve").length, 0);
+    showTruth.checked = true;
+    showTruth.dispatchEvent({ type: "change", bubbles: true });
+    assert.equal(doc.querySelectorAll(".truth-curve").length, 2);
+
+    const playBtn = doc.querySelector("#step-play");
+    playBtn.click();
+    assert.equal(playBtn.getAttribute("aria-pressed"), "true");
+    assert.equal(playBtn.textContent, "Pause");
+    playBtn.click();
+    assert.equal(playBtn.getAttribute("aria-pressed"), "false");
+    assert.equal(playBtn.textContent, "Play");
 
     doc.querySelector("#next-run").click();
     assert.equal(doc.querySelector("#pick-truth").value, "richards");
+    assert.ok(doc.querySelector(".caveat").textContent.includes("Held-out law"));
     doc.querySelector("#next-run").click();
     assert.equal(doc.querySelector("#pick-domain").value, "predator_prey");
 
@@ -597,6 +645,10 @@ async function runAutomatedChecks(withBrowser) {
     assert.equal(themeBtn.getAttribute("aria-pressed"), "true");
     assert.equal(themeBtn.getAttribute("aria-label"), "Switch to dark theme");
     assert.equal(doc.activeElement, themeBtn);
+
+    const lightEnv = runDashboardInVm(dashboardScript, sampleFixture(), "", { prefersLight: true });
+    assert.equal(lightEnv.doc.documentElement.dataset.theme, "light");
+    assert.equal(lightEnv.doc.querySelector("#theme").getAttribute("aria-pressed"), "true");
   });
 
   await test("VM empty run, empty filter, malformed JSON, and runtime error states", () => {

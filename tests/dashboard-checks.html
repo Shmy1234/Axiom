@@ -18,6 +18,10 @@ const step1 = {
   spent: 1.2,
   posterior: { logistic: 0.72, gompertz: 0.28 },
   truth: { times: [2, 4], values: [20, 40] },
+  fits: {
+    logistic: { curve: { times: [2, 4], values: [19, 41] }, parameters: { rate: 1, capacity: 100 }, log_rss: 0.05 },
+    gompertz: { curve: { times: [2, 4], values: [18, 42] }, parameters: { rate: 0.8, capacity: 110 }, log_rss: 0.14 },
+  },
 };
 const step2 = {
   experiment: { n0: 30, times: [2, 4] },
@@ -25,6 +29,10 @@ const step2 = {
   spent: 2.4,
   posterior: { logistic: 0.98, gompertz: 0.02 },
   truth: { times: [2, 4], values: [48, 72] },
+  fits: {
+    logistic: { curve: { times: [2, 4], values: [47, 73] }, parameters: { rate: 1, capacity: 100 }, log_rss: 0.02 },
+    gompertz: { curve: { times: [2, 4], values: [45, 76] }, parameters: { rate: 0.75, capacity: 108 }, log_rss: 0.19 },
+  },
 };
 const ppStep = {
   experiment: { prey0: 30, predator0: 10, times: [2, 4] },
@@ -32,6 +40,18 @@ const ppStep = {
   spent: 1.2,
   posterior: { lotka_volterra: 0.96, holling_ii: 0.04 },
   truth: { times: [2, 4], prey: [25, 18], predator: [12, 15] },
+  fits: {
+    lotka_volterra: {
+      curve: { times: [2, 4], prey: [24, 19], predator: [12, 14.8] },
+      parameters: { prey_growth: 1, predation: 0.05, conversion: 0.02, predator_death: 0.8 },
+      log_rss: 0.03,
+    },
+    holling_ii: {
+      curve: { times: [2, 4], prey: [26, 17], predator: [11.5, 15.6] },
+      parameters: { prey_growth: 1, predation: 0.05, conversion: 0.02, predator_death: 0.8, handling: 0.3 },
+      log_rss: 0.12,
+    },
+  },
 };
 const episode = {
   file: "growth-random-logistic-0.json", domain: "growth", selector: "random", seed: 0,
@@ -125,12 +145,14 @@ await check("Outcome filters, selector filters, and runs survive URL-fragment ro
 await check("Theme toggle preserves selected run, filters, and keyboard focus", async () => {
   const doc = await mount(fixture);
   doc.querySelector('[data-s="random"]').click();
+  const initial = doc.documentElement.dataset.theme;
+  const expected = initial === "dark" ? "light" : "dark";
   const theme = doc.querySelector("#theme");
   theme.focus();
   theme.click();
-  assert(doc.documentElement.dataset.theme === "light", "Theme did not switch to light");
-  assert(theme.getAttribute("aria-pressed") === "true", "Theme aria-pressed did not update");
-  assert(theme.getAttribute("aria-label") === "Switch to dark theme", "Theme aria-label did not update");
+  assert(doc.documentElement.dataset.theme === expected, "Theme did not switch to " + expected);
+  assert(theme.getAttribute("aria-pressed") === String(expected === "light"), "Theme aria-pressed did not update");
+  assert(theme.getAttribute("aria-label") === (expected === "light" ? "Switch to dark theme" : "Switch to light theme"), "Theme aria-label did not update");
   assert(doc.activeElement === theme, "Theme button lost focus");
   assert(doc.querySelector("#pick-truth").value === "logistic", "Theme changed the selected run");
   assert(doc.querySelector('[data-s="random"]').getAttribute("aria-pressed") === "true", "Theme dropped selector filter");
@@ -208,6 +230,17 @@ await check("Outcome filtering explains a result with no matches", async () => {
   const doc = await mount(fixture);
   doc.querySelector('[data-f="abstained"]').click();
   assert(doc.querySelector("#cases").parentElement.textContent.includes("No episodes match"), "Empty filter state missing");
+});
+await check("Candidate curves, equations, and hidden truth toggle update the replay view", async () => {
+  const doc = await mount(fixture);
+  assert(doc.querySelectorAll(".fit-curve").length === 2, "Expected two fitted candidate curves");
+  assert(doc.querySelectorAll(".truth-curve").length === 2, "Expected two hidden truth curves");
+  assert(doc.querySelectorAll(".equation .sr").length >= 2, "Expected accessible spoken equations");
+  const toggle = doc.querySelector("#show-truth");
+  toggle.click();
+  assert(doc.querySelectorAll(".truth-curve").length === 0, "Hidden truth toggle did not hide truth curves");
+  toggle.click();
+  assert(doc.querySelectorAll(".truth-curve").length === 2, "Hidden truth toggle did not restore truth curves");
 });
 document.title = document.querySelector(".fail") ? "FAIL: Axiom dashboard checks" : "PASS: Axiom dashboard checks";
 </script>
