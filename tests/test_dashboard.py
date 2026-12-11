@@ -1,9 +1,11 @@
 import json
 import math
 import re
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 
 from axiom.dashboard import build_dashboard, load_run, render
@@ -12,9 +14,19 @@ from axiom.dashboard.data import truth_curve
 from axiom.dashboard.page import template
 from axiom.demo import main as demo_main
 from axiom.demo import run_demo
-from axiom.envs import HollingII, HollingIII, LotkaVolterra, PredatorPreyLaw
+from axiom.envs import (
+    GrowthExperiment,
+    HollingII,
+    HollingIII,
+    Logistic,
+    LotkaVolterra,
+    Observation,
+    PredatorPreyLaw,
+    growth_trajectory,
+)
 from axiom.eval.benchmark import BenchmarkConfig, run_benchmark
 from axiom.eval.domains import GROWTH
+from axiom.hypotheses import fit, growth_library
 
 TIMES = (2.0, 4.0)
 CONFIG = BenchmarkConfig("tiny", (GROWTH,), (0,), (1.5, 3.0), 0.3, TIMES, 4, 8, 0.95)
@@ -37,6 +49,33 @@ def test_load_run_attaches_a_ground_truth_curve_to_every_step(tmp_path: Path) ->
             curve = step["truth"]
             assert len(curve["times"]) == len(curve["values"]) > 0
             assert all(value > 0 for value in curve["values"])
+
+
+def test_dashboard_fits_each_candidate_using_only_observations_through_the_step(
+    tmp_path: Path,
+) -> None:
+    run_benchmark(CONFIG, tmp_path)
+    episode = load_run(tmp_path)["episodes"][0]
+    data = []
+    for step in episode["steps"]:
+        experiment = step["experiment"]
+        sample = step["observation"]
+        data.append(
+            (
+                GrowthExperiment(experiment["n0"], tuple(experiment["times"])),
+                Observation(tuple(sample["values"]), sample["cost"]),
+            )
+        )
+        expected = fit(growth_library(), data, CONFIG.noise_std)
+        assert step["posterior"] == pytest.approx(expected.posterior)
+        trace = step["fits"]["logistic"]
+        params = trace["parameters"]
+        assert params == pytest.approx(asdict(expected.laws["logistic"]))
+        assert trace["curve"]["values"][-1] == pytest.approx(
+            growth_trajectory(
+                Logistic(**params), experiment["n0"], np.array([experiment["times"][-1]])
+            )[0]
+        )
 
 
 def test_the_page_embeds_the_run_data_and_stays_valid_script_content(tmp_path: Path) -> None:
