@@ -55,3 +55,10 @@ def test_refit_of_a_three_experiment_dataset_is_fast() -> None:
     began = time.perf_counter()
     fit(predator_prey_library(), data, noise_std=0.3)
     assert time.perf_counter() - began < 20.0
+
+
+def test_empty_predator_prey_data_returns_uniform_prior_and_abstains() -> None:
+    belief = fit(predator_prey_library(), [], noise_std=0.3)
+    assert dict(belief.posterior) == pytest.approx({"lotka_volterra": 0.5, "holling_ii": 0.5})
+    assert dict(belief.laws) == {}
+    assert decide(belief) is None
