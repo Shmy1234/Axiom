@@ -1,29 +1,27 @@
 # PROGRESS
 
 ## Current goal
-Finish and polish v1 on `agent/v1-finish` (stacked on `human/m2-activate-acceptance`, which carries Milestone 2 and its acceptance activation).
+Redesign the offline Axiom dashboard on `agent/v3-design` as a replay-first discovery notebook with per-step candidate curve fits, dark and warm ivory light themes, accessibility verification, and refreshed README screenshots.
 
 ## Works (verified this session)
-- `./verify --fast` passes (format, lint, types, docs, hygiene, tests).
-- `python -m axiom.demo` runs the growth demo (about 12 s) and writes `artifacts/demo/dashboard.html`; `--no-open` skips the browser; `--config demo_predator_prey` runs the predator-prey demo (about 4 min, one seed).
-- `python -m axiom.eval {smoke|demo|demo_predator_prey|full}` and `python -m axiom.dashboard RUN --out FILE`.
-- Dashboard (single static HTML, dark default, light toggle, amber accent): summary tiles, selector comparison with Wilson intervals, identification-cost table, run replay (posterior per step, observations vs hidden truth, decision), outcomes table with filters and URL-fragment run links. Loaded in a browser over HTTP with no console errors; legend and replay checked visually.
-- Benchmark report now indexes every episode with its hidden truth parameters (used by the dashboard).
+- `src/axiom/dashboard/data.py`: reconstructs per-step fitted candidate curves, fitted parameters, and log RSS from observations through each step using `fit_candidate`, while preserving recorded posterior weights and final decisions; covered by unit tests in `tests/test_dashboard.py`.
+- `src/axiom/dashboard/template.html`: replay-first discovery notebook layout with dark theme and warm ivory (`#F6F4EF`) light theme honoring initial `prefers-color-scheme`, ultramarine/rust/teal series palette, serif headings and accessible differential equations, step transport with play/pause and hidden-truth toggle, held-out misspecification caveat, collapsible observation/rate data tables, and reduced-motion support.
+- `node scripts/check-dashboard.mjs --browser`: 8/8 checks pass (HTML/JS offline invariants, dark/light WCAG AA contrast tokens, VM replay/filters/theme/error states, accessibility semantics, and 12 headless Chrome checks in `tests/dashboard-checks.html`).
+- Playwright (Chrome) + axe-core (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) verification on `artifacts/demo/dashboard.html` at 1440px and 375px in dark and light themes plus held-out replay with `prefers-reduced-motion: reduce`: 0 axe violations, 0 console errors, 0 horizontal overflow, non-overlapping log-scale Y-axis ticks, and verified keyboard navigation (skip link, focus handoff, arrow keys, hidden-truth toggle, step controls).
+- Refreshed `docs/images/dashboard-dark.png`, `docs/images/dashboard-light.png`, and `docs/images/dashboard-mobile.png` from the redesigned dashboard and updated `README.md` image alt text.
+- Full verification (`./verify --full`): format, lint, types, docs, hygiene, 284 pytest tests, guard diff, and guard commits.
 
 ## Unverified
-- `./verify --full`: all steps pass except the guard diff, which flags the four Milestone 2 acceptance files already changed by the stacked activation commit (needs the `protected-change` label). No protected file was changed by this branch's own commits.
-- Dashboard accessibility (axe), narrow-viewport visuals and the Node check harness (`scripts/check-dashboard.mjs`) were not run here; wheel packaging of `template.html` (via `MANIFEST.in`) was not built.
-- The full benchmark has not been run (long; needs owner approval for compute).
-- README screenshot is a placeholder.
+- The `full` benchmark configuration has not been run (long compute).
+- Manual screen-reader walkthrough (NVDA/VoiceOver) remains outside automated browser and axe checks.
 
 ## Known issues
-- Fixed here: a Hypothesis deadline flake in `tests/test_episode.py` under machine load (deadline disabled on that property test).
-- Result to be aware of (synthetic simulation): every selector claimed a candidate on all held-out growth episodes at budget 9 (0/4 abstentions); structure-robust abstention is future research (Milestone 3).
+- Synthetic simulation result to preserve honestly: every baseline selector claimed a candidate law on all held-out growth demo episodes at budget 9 (0/4 abstentions); structure-robust abstention remains Milestone 3 research work.
 
 ## Next
-1. Merge the stack in order; add the README screenshot.
+1. Merge `agent/v3-design` once GitHub CI is green.
 2. Run the full benchmark and report intervals.
 3. Milestone 3: cost-aware, structure-robust selector.
 
 ## How to verify
-`./verify --fast`; `./verify --full`; `.venv/Scripts/python -m pytest --runxfail acceptance/ -q`
+`./verify --fast`; `./verify --full`; `node scripts/check-dashboard.mjs --browser`; `.venv/Scripts/python -m pytest --runxfail acceptance/ -q`

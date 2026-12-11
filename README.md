@@ -12,16 +12,16 @@ With the Python environment installed, one command generates the seeded growth b
 python -m axiom.demo
 ```
 
-Start with **Compare selectors**, open **Replay a run**, then use **Held-out truth** in the outcomes table. Those episodes expose the central research problem: a high posterior among candidate laws does not establish that any candidate is correct.
+Start with **Run replay**, compare methods in **Selectors**, then use **Held-out truth** in **Outcomes**. Those episodes expose the central research problem: a high posterior among candidate laws does not establish that any candidate is correct.
 
-![Dark results dashboard showing selector intervals, identification cost, and a replay of a wrong claim on a held-out law](docs/images/dashboard-dark.png)
+![Dark discovery notebook dashboard replaying a wrong claim on a held-out Richards law with fitted candidate curves, equations, and posterior trajectory](docs/images/dashboard-dark.png)
 
 <details>
 <summary>Light theme (1280px) and mobile layout (375px)</summary>
 
-![Light results dashboard with amber accent and selector comparison](docs/images/dashboard-light.png)
+![Warm ivory light theme discovery notebook replaying a Logistic identification with candidate curve fits, equations, and posterior trajectory](docs/images/dashboard-light.png)
 
-![Mobile 375px results dashboard with single-column layout and zero horizontal overflow](docs/images/dashboard-mobile.png)
+![Mobile 375px discovery notebook with single-column layout, trajectory plot, and zero horizontal overflow](docs/images/dashboard-mobile.png)
 
 </details>
 
