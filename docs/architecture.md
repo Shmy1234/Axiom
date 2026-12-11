@@ -33,3 +33,17 @@ eval ──> select ──> hypotheses ──> envs
 
 ## Decisions
 See `docs/adr/` and the Milestone 2 section of `docs/spec.md` (posterior, noise model, non-nested library).
+
+## Results dashboard and demo
+
+`python -m axiom.demo` composes the benchmark and `axiom.dashboard.build_dashboard`, then opens the resulting HTML through an injected browser opener. `--no-open` supports headless use. This is a replay surface over generated outputs; no simulation runs in the browser.
+
+The dashboard loader reads the report's episode index, attaches simulated hidden-truth curves, and embeds the payload in one HTML file. The viewer needs no service or external assets. This static surface adds no frontend runtime dependency to the Python experiment workflow. `MANIFEST.in` includes the template in source and wheel distributions through setuptools package-data discovery.
+
+The report owns the truth metadata; episode records remain the deterministic experiment trace. Changing a report's runtime does not alter its episodes. Rebuilding a dashboard requires the report and its indexed episode files. Regenerating into the same directory replaces those outputs; separate directories preserve separate configurations.
+
+Replay links encode the episode and outcome filter in the URL fragment. Theme is a local display preference. Loading, malformed-data, empty-run, and empty-filter states have visible explanations. Missing or malformed report inputs fail at the dashboard command boundary with a recovery command.
+
+Rate whiskers are Wilson intervals. Identification-cost intervals use Student-t and include identified development episodes only; unavailable values remain `n/a`. The highest observed identification rate is descriptive, including ties, and does not imply a significant difference between selectors.
+
+`node scripts/check-dashboard.mjs` serves only the dashboard template and a browser regression harness on loopback. Its fixtures check rendered behavior independently of scientific simulation and do not contribute benchmark evidence.

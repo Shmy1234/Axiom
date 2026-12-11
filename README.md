@@ -1,46 +1,131 @@
 # Axiom
 
-Budget-constrained scientific discovery: an experiment-selection system that chooses which measurements best distinguish competing scientific laws, and abstains when the evidence is insufficient.
+**Choose the next experiment, fit competing scientific laws, and see when confidence is misplaced.**
 
-## Problem
+Axiom is a CPU-only scientific discovery workbench. It runs budgeted experiments on seeded simulators, compares four selection strategies, and turns each run into an offline dashboard with observations, posterior trajectories, and decisions against hidden ground truth.
 
-Many different equations can explain the same observations, and ordinary equation fitting does not establish which underlying law is correct. Real experiments are expensive, noisy and limited, so the choice of *which* experiment to run next matters as much as how the data is fitted.
+## Try the demo
 
-## Target Audience
+With the Python environment installed, one command generates the seeded growth benchmark and opens the dashboard:
 
-Scientific ML researchers, physicists, mathematicians, computational scientists, and R&D groups that design costly experiments.
+```sh
+python -m axiom.demo
+```
 
-## Proposed Solution
+Start with **Compare selectors**, open **Replay a run**, then use **Held-out truth** in the outcomes table. Those episodes expose the central research problem: a high posterior among candidate laws does not establish that any candidate is correct.
 
-Generate competing symbolic hypotheses, fit their parameters, and repeatedly select the next intervention that best discriminates between them given its measurement cost. The system explicitly models the possibility that none of the candidate hypotheses is correct, and abstains instead of claiming a discovery.
+[screenshot: dark results dashboard showing selector intervals, a replay, and a wrong claim on a held-out law]
 
-## Core Technical Contribution
+The generated `artifacts/demo/dashboard.html` embeds its data, styles, scripts, and charts. Open it directly or share the file; it needs no server, network access, or account. Run and filter selections are stored in the URL fragment. Dark and light themes, keyboard controls, and a narrow-screen layout are included.
 
-A cost-aware, robust experiment-selection method that accounts for structural uncertainty (an inadequate hypothesis set), evaluated on controllable dynamical-system environments with seed-controlled, held-out equation families.
+## Why it exists
 
-## Planned Technology
+Different equations can explain the same noisy measurements. Experiments cost money and time, so selecting an informative intervention matters as much as fitting its outcome. Axiom makes that loop inspectable and evaluates both identification and abstention under matched simulated budgets.
 
-- **Required core:** Python, NumPy, SciPy, SymPy, PyTorch or JAX, CPU-friendly synthetic dynamical-system simulators.
-- **Optional extensions:** small learned selection policies, real-model baselines where accessible, TypeScript visualizations.
+Implemented:
 
-No physical experiments or frontier-model training are required.
+- Damped oscillator, population growth, and predator-prey simulation environments with budget accounting and seeded noise.
+- Bounded parameter fitting in log space, BIC-based posterior weights, and a posterior-threshold decision.
+- Random, space-filling, query-by-committee, and Monte Carlo expected-information-gain selection.
+- Held-out equation families, reproducible episode JSON, Wilson rate intervals, and Student-t cost intervals.
+- An offline results dashboard showing each experiment, its measurements, the hidden trajectory, and the resulting belief.
 
-## Research Direction
+This release uses fixed candidate libraries. Symbolic law generation and the proposed cost-aware, structure-robust selector remain research work.
 
-Can an experiment-selection method that explicitly accounts for cost and structural uncertainty recover scientific laws with fewer measurements than existing experimental-design approaches? Planned baselines are PySR, random selection, space-filling designs, query-by-committee, Bayesian expected information gain and robust Bayesian experimental design. Any claims will be limited to the tested domains and assumptions.
+## Quick start
 
-## Development Status
+Requires Python 3.11 or newer. NumPy and SciPy are the runtime dependencies. No model service, credentials, or GPU is needed. A [devcontainer](.devcontainer/devcontainer.json) is also provided.
 
-**Planning.** No implementation exists yet.
+macOS / Linux:
 
-## Roadmap
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pip install --no-deps -e .
+python -m axiom.demo
+```
 
-1. Controllable simulation environments with interventions and measurement costs.
-2. Hypothesis generation and parameter fitting, plus reproduction of baselines.
-3. Cost-aware, structure-robust experiment selection with abstention.
-4. Held-out equation-family evaluation with repeated trials and confidence intervals.
-5. Paper.
+Windows PowerShell:
 
-## Portfolio
+```powershell
+py -3.11 -m venv .venv
+.venv/Scripts/python -m pip install -r requirements-dev.txt
+.venv/Scripts/python -m pip install --no-deps -e .
+.venv/Scripts/python -m axiom.demo
+```
 
-[sahilregonda.com/axiom](https://sahilregonda.com/axiom) (planned; this page does not exist yet).
+For a headless machine, use `python -m axiom.demo --no-open` and open the printed HTML path on your own computer. The command prints a progress message while fitting; if the browser does not launch, open that file manually.
+
+Other entry points, using the installed environment's Python:
+
+```sh
+python -m axiom.demo --config smoke --out artifacts/smoke
+python -m axiom.demo --config demo_predator_prey --out artifacts/predator-prey
+python -m axiom.eval smoke --out artifacts/smoke
+python -m axiom.dashboard artifacts/smoke --out artifacts/smoke/dashboard.html
+```
+
+Predator-prey fitting is more expensive than growth fitting. The `full` benchmark covers both domains and additional seeds and budgets; its runtime and resource targets remain unverified. Use separate output directories to retain different runs.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Demo[Demo command] --> Eval[Episode and benchmark runner]
+    Eval --> Select[Experiment selectors]
+    Select --> Fit[Hypothesis fitting and posterior]
+    Fit --> Envs[Seeded environments and law types]
+    Eval --> Envs
+    Eval --> JSON[Report and episode JSON]
+    JSON --> View[Dashboard builder]
+    View --> HTML[Self-contained HTML replay]
+```
+
+The core dependency direction is `eval -> select -> hypotheses -> envs`. Selectors receive candidate experiments and beliefs; they cannot inspect an environment's hidden law. Independent seed streams control truth parameters, measurement noise, candidate pools, and selection. The dashboard sees ground truth only for evaluation and replay.
+
+Episodes spend their budget in whole experiments and refit after every observation. A trace prefix supplies the result at a smaller budget. Episode records are deterministic for equal inputs; report runtime is a separate measured field and naturally varies.
+
+See the [specification](docs/spec.md), [architecture](docs/architecture.md), and [engineering standards](docs/engineering/index.md).
+
+## Results: synthetic simulation
+
+The following values were read from the existing `artifacts/demo/report.json`, generated by this repository's benchmark. They were **not rerun during this polish session**. Reproduce the configuration with `python -m axiom.demo --no-open`; the resulting JSON contains the counts and unrounded intervals.
+
+Simulated configuration: growth domain; seeds 0 through 3; budget 9 cost units; log-noise standard deviation 0.3; decision threshold 0.95. Each selector has 8 development episodes and 4 held-out episodes. All counts, rates, budgets, and intervals below describe synthetic simulation.
+
+| Selector | Development laws identified (simulated) | Identification 95% Wilson interval (simulated) | Held-out abstentions (simulated) | Abstention 95% Wilson interval (simulated) |
+|---|---:|---:|---:|---:|
+| Random | 5/8 (62.5%) | 30.6% to 86.3% | 0/4 (0%) | 0.0% to 49.0% |
+| Space-filling | 4/8 (50.0%) | 21.5% to 78.5% | 0/4 (0%) | 0.0% to 49.0% |
+| Query by committee | 4/8 (50.0%) | 21.5% to 78.5% | 0/4 (0%) | 0.0% to 49.0% |
+| Expected information gain | 5/8 (62.5%) | 30.6% to 86.3% | 0/4 (0%) | 0.0% to 49.0% |
+
+The identification intervals overlap; these runs establish no difference between selectors. Every selector confidently claimed a candidate on all of its held-out episodes. The baseline posterior can therefore be confident under structural misspecification. Reliable abstention when the candidate library is wrong remains an unsolved part of this project.
+
+## Verification
+
+```sh
+./verify --fast
+./verify --full
+```
+
+In Windows PowerShell, use `bash ./verify --fast` with Git Bash installed. Verification checks formatting, lint, types, documentation, hygiene, and tests. The full mode also checks branch/protected-path policy and writes evidence under `artifacts/verify/`.
+
+Optional browser regression checks need Node.js but no npm packages:
+
+```sh
+node scripts/check-dashboard.mjs
+```
+
+Open the printed localhost URL to check cost formatting, mobile overflow, replay links, theme state, filtering, and empty/error states. Fixtures are hand-authored test data, not scientific results. This harness is separate from `verify`; it is not an accessibility audit.
+
+Session verification limits and the remaining work are in [PROGRESS.md](PROGRESS.md). The current machine's Python environment could not start, so no fresh Python test or benchmark result is claimed here.
+
+## Limitations
+
+- Synthetic systems only; no physical experiments or general scientific-discovery claim.
+- Candidate laws use fixed fitting bounds and known observation-noise scale. Posterior confidence is conditional on that library and those assumptions.
+- Baseline costs are flat per experiment and measurement time. Selectors choose initial conditions; measurement times stay fixed.
+- Small demo samples support inspection, not a superiority claim. The full benchmark has not been run in this session.
+- The dashboard is a replay of generated outputs; it does not run simulations in the browser. Its visual layout, contrast, and keyboard behavior still need browser verification in an environment with browser access.
