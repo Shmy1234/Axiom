@@ -377,11 +377,18 @@ noscript { display: block; }
     });
   }
 
+  let skipHash = null;
   function writeRoute() {
     const params = { run: state.file.replace(/\.json$/, ""), filter: state.filter };
     if (state.selector !== "all") params.selector = state.selector;
-    const route = new URLSearchParams(params);
-    if (location.hash !== "#" + route) history.pushState(null, "", "#" + route);
+    const nextHash = "#" + new URLSearchParams(params);
+    if (location.hash === nextHash) return;
+    try {
+      history.pushState(null, "", nextHash);
+    } catch (e) {
+      skipHash = nextHash;
+      location.hash = nextHash;
+    }
   }
 
   function replaySection(d) {
@@ -716,6 +723,11 @@ noscript { display: block; }
   }
   let current = null;
   window.addEventListener("hashchange", () => {
+    if (skipHash && location.hash === skipHash) {
+      skipHash = null;
+      return;
+    }
+    skipHash = null;
     if (!current) return;
     if (!location.hash) {
       state.file = null;
