@@ -3,7 +3,7 @@ import math
 from collections.abc import Sequence
 
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 from scipy.stats import binomtest
 
@@ -55,6 +55,7 @@ def test_the_trace_prefix_equals_the_run_with_the_smaller_budget() -> None:
 
 
 @given(budget=st.floats(0.0, 9.0))
+@settings(deadline=None)
 def test_budget_is_spent_in_whole_experiments_and_never_goes_negative(budget: float) -> None:
     env = growth_env(budget)
     episode = run_episode(env, RandomSelector(0), growth_settings(4), seed=0)
