@@ -12,31 +12,58 @@
 <ol id="results" aria-live="polite"></ol>
 <script type="module">
 const template = await (await fetch("/template")).text();
-const step = {
+const step1 = {
   experiment: { n0: 10, times: [2, 4] },
   observation: { cost: 1.2, values: [20, 40] },
   spent: 1.2,
-  posterior: { logistic: 0.98, gompertz: 0.02 },
+  posterior: { logistic: 0.72, gompertz: 0.28 },
   truth: { times: [2, 4], values: [20, 40] },
+};
+const step2 = {
+  experiment: { n0: 30, times: [2, 4] },
+  observation: { cost: 1.2, values: [48, 72] },
+  spent: 2.4,
+  posterior: { logistic: 0.98, gompertz: 0.02 },
+  truth: { times: [2, 4], values: [48, 72] },
+};
+const ppStep = {
+  experiment: { prey0: 30, predator0: 10, times: [2, 4] },
+  observation: { cost: 1.2, prey: [25, 18], predator: [12, 15] },
+  spent: 1.2,
+  posterior: { lotka_volterra: 0.96, holling_ii: 0.04 },
+  truth: { times: [2, 4], prey: [25, 18], predator: [12, 15] },
 };
 const episode = {
   file: "growth-random-logistic-0.json", domain: "growth", selector: "random", seed: 0,
   truth: "logistic", truth_kind: "development", truth_parameters: { rate: 1, capacity: 100 },
-  library: ["logistic", "gompertz"], threshold: 0.95, decision: "logistic", steps: [step],
+  library: ["logistic", "gompertz"], threshold: 0.95, decision: "logistic", steps: [step1, step2],
+};
+const eigEpisode = {
+  file: "growth-expected_information_gain-richards-0.json", domain: "growth", selector: "expected_information_gain", seed: 0,
+  truth: "richards", truth_kind: "held_out", truth_parameters: { rate: 1, capacity: 100, shape: 4 },
+  library: ["logistic", "gompertz"], threshold: 0.95, decision: "logistic", steps: [step1, step2],
+};
+const ppEpisode = {
+  file: "predator_prey-query_by_committee-lotka_volterra-0.json", domain: "predator_prey", selector: "query_by_committee", seed: 0,
+  truth: "lotka_volterra", truth_kind: "development", truth_parameters: { prey_growth: 1, predation: 0.05, conversion: 0.02, predator_death: 0.8 },
+  library: ["lotka_volterra", "holling_ii"], threshold: 0.95, decision: "lotka_volterra", steps: [ppStep],
 };
 const fixture = {
   label: "synthetic simulation", config: "browser-test-fixture",
-  settings: { noise_std: 0.3, seeds: [0], episode_budget: 1.2 },
+  settings: { noise_std: 0.3, seeds: [0], episode_budget: 2.4, threshold: 0.95 },
   runtime_seconds: { value: 1, label: "measured" },
-  identification_cost: [{ domain: "growth", selector: "random", identified: 1, mean: null, ci_low: null, ci_high: null }],
-  rows: [
-    { domain: "growth", selector: "random", truth_kind: "development", budget: 1.2, episodes: 1, correct: 1, rate: 1, ci_low: 0.2, ci_high: 1 },
-    { domain: "growth", selector: "random", truth_kind: "held_out", budget: 1.2, episodes: 1, correct: 0, rate: 0, ci_low: 0, ci_high: 0.8 },
+  identification_cost: [
+    { domain: "growth", selector: "random", identified: 1, mean: null, ci_low: null, ci_high: null },
+    { domain: "growth", selector: "expected_information_gain", identified: 2, mean: 2.1, ci_low: 1.5, ci_high: 2.7 },
   ],
-  episodes: [episode, { ...episode, file: "growth-random-richards-0.json", truth: "richards", truth_kind: "held_out", truth_parameters: { rate: 1, capacity: 100, shape: 4 } }],
+  rows: [
+    { domain: "growth", selector: "random", truth_kind: "development", budget: 2.4, episodes: 1, correct: 1, rate: 1, ci_low: 0.2, ci_high: 1 },
+    { domain: "growth", selector: "expected_information_gain", truth_kind: "held_out", budget: 2.4, episodes: 1, correct: 0, rate: 0, ci_low: 0, ci_high: 0.8 },
+  ],
+  episodes: [episode, eigEpisode, ppEpisode],
 };
 let frame;
-async function mount(payload, width = 1200) {
+async function mount(payload, width = 1280) {
   if (frame) frame.remove();
   frame = document.createElement("iframe");
   frame.title = "Dashboard under test";
@@ -63,49 +90,111 @@ async function check(name, run) {
   }
   document.getElementById("results").append(item);
 }
-await check("Single identified episode shows unavailable cost, never zero", async () => {
+await check("Single identified episode shows unavailable cost while two or more show interval", async () => {
   const doc = await mount(fixture);
   const heading = [...doc.querySelectorAll("h3")].find((node) => node.textContent === "Identification cost");
-  const cells = heading.parentElement.querySelectorAll("tbody td");
-  assert(cells[3].textContent === "n/a", "Mean cost was " + cells[3].textContent);
-  assert(cells[4].textContent === "n/a", "Interval was " + cells[4].textContent);
+  const rows = heading.parentElement.querySelectorAll("tbody tr");
+  const firstCells = rows[0].querySelectorAll("td");
+  assert(firstCells[3].textContent === "n/a", "Mean cost was " + firstCells[3].textContent);
+  assert(firstCells[4].textContent === "n/a", "Interval was " + firstCells[4].textContent);
+  const secondCells = rows[1].querySelectorAll("td");
+  assert(secondCells[3].textContent === "2.10", "Mean cost was " + secondCells[3].textContent);
+  assert(secondCells[4].textContent === "1.50 to 2.70", "Interval was " + secondCells[4].textContent);
 });
-await check("Mobile dashboard keeps tables inside horizontal scroll regions", async () => {
-  const doc = await mount(fixture, 360);
-  assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth + 1, "Page overflows its viewport");
-  const heading = [...doc.querySelectorAll("h3")].find((node) => node.textContent === "Identification cost");
-  assert(heading.parentElement.querySelector(".scroll table"), "Cost table has no scroll region");
+await check("Mobile 375px and desktop 1280px layouts have zero horizontal overflow", async () => {
+  for (const width of [375, 1280]) {
+    const doc = await mount(fixture, width);
+    assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth + 1, "Overflow at " + width + "px");
+    const heading = [...doc.querySelectorAll("h3")].find((node) => node.textContent === "Identification cost");
+    assert(heading.parentElement.querySelector(".scroll table"), "Cost table has no scroll region");
+  }
 });
-await check("Filters and selected episodes survive reloadable replay links", async () => {
+await check("Outcome filters, selector filters, and runs survive URL-fragment roundtrip", async () => {
   const doc = await mount(fixture);
-  [...doc.querySelectorAll("button")].find((node) => node.textContent === "Wrong claims").click();
-  assert(frame.contentWindow.location.hash.includes("filter=wrong"), "Filter is absent from URL");
-  frame.contentWindow.location.hash = "run=growth-random-richards-0&filter=held_out";
+  doc.querySelector('[data-f="wrong"]').click();
+  doc.querySelector('[data-s="expected_information_gain"]').click();
+  assert(frame.contentWindow.location.hash.includes("filter=wrong"), "Outcome filter is absent from URL");
+  assert(frame.contentWindow.location.hash.includes("selector=expected_information_gain"), "Selector filter is absent from URL");
+  assert(doc.querySelectorAll("#cases ~ .panel tbody tr[data-file]").length === 1, "Combined filters did not narrow table");
+  frame.contentWindow.location.hash = "run=growth-expected_information_gain-richards-0&filter=held_out&selector=expected_information_gain";
   await new Promise((resolve) => frame.contentWindow.addEventListener("hashchange", resolve, { once: true }));
   assert(doc.querySelector("#pick-truth").value === "richards", "Linked episode did not open");
-  assert(doc.querySelector('[data-f="held_out"]').getAttribute("aria-pressed") === "true", "Linked filter did not open");
+  assert(doc.querySelector('[data-f="held_out"]').getAttribute("aria-pressed") === "true", "Linked outcome filter did not open");
+  assert(doc.querySelector('[data-s="expected_information_gain"]').getAttribute("aria-pressed") === "true", "Linked selector filter did not open");
 });
-await check("Theme toggle preserves selected run and keyboard focus", async () => {
+await check("Theme toggle preserves selected run, filters, and keyboard focus", async () => {
   const doc = await mount(fixture);
+  doc.querySelector('[data-s="random"]').click();
   const theme = doc.querySelector("#theme");
   theme.focus();
   theme.click();
+  assert(doc.documentElement.dataset.theme === "light", "Theme did not switch to light");
+  assert(theme.getAttribute("aria-pressed") === "true", "Theme aria-pressed did not update");
+  assert(theme.getAttribute("aria-label") === "Switch to dark theme", "Theme aria-label did not update");
   assert(doc.activeElement === theme, "Theme button lost focus");
   assert(doc.querySelector("#pick-truth").value === "logistic", "Theme changed the selected run");
+  assert(doc.querySelector('[data-s="random"]').getAttribute("aria-pressed") === "true", "Theme dropped selector filter");
 });
-await check("Returning to the unfiltered URL clears the outcome filter", async () => {
+await check("Returning to the unfiltered URL clears outcome and selector filters", async () => {
   const doc = await mount(fixture);
-  [...doc.querySelectorAll("button")].find((node) => node.textContent === "Wrong claims").click();
+  doc.querySelector('[data-f="wrong"]').click();
+  doc.querySelector('[data-s="random"]').click();
   frame.contentWindow.location.hash = "";
   await new Promise((resolve) => frame.contentWindow.addEventListener("hashchange", resolve, { once: true }));
-  assert(doc.querySelector('[data-f="all"]').getAttribute("aria-pressed") === "true", "Previous filter was retained");
+  assert(doc.querySelector('[data-f="all"]').getAttribute("aria-pressed") === "true", "Previous outcome filter was retained");
+  assert(doc.querySelector('[data-s="all"]').getAttribute("aria-pressed") === "true", "Previous selector filter was retained");
 });
-await check("Episode replay uses a labeled native button and moves focus to the replay", async () => {
+await check("Episode replay buttons, step controls, and focus handoff work properly", async () => {
   const doc = await mount(fixture);
-  const button = doc.querySelector('#cases').parentElement.querySelector('tbody button');
-  assert(button && button.getAttribute('aria-label').includes('Replay'), "Replay button is missing a label");
+  const button = doc.querySelector("#cases").parentElement.querySelector("tbody button");
+  assert(button && button.getAttribute("aria-label").includes("Replay"), "Replay button is missing a label");
   button.click();
-  assert(doc.activeElement === doc.querySelector('#pick-domain'), "Focus did not reach the replay controls");
+  assert(doc.activeElement === doc.querySelector("#pick-domain"), "Focus did not reach the replay controls");
+  assert(doc.querySelector("#step-pos").textContent.includes("Showing all 2"), "Step status did not default to all steps");
+  doc.querySelector("#step-prev").click();
+  assert(doc.querySelector("#step-pos").textContent.includes("Step 1 of 2"), "Step prev did not step back");
+  assert(doc.querySelector("#step-prev").disabled === true, "Step prev should disable at step 1");
+  doc.querySelector("#step-all").click();
+  assert(doc.querySelector("#step-all").getAttribute("aria-pressed") === "true", "All steps toggle did not activate");
+  doc.querySelector("#next-run").click();
+  assert(doc.querySelector("#pick-truth").value === "richards", "Next run button did not advance episode");
+  doc.querySelector("#next-run").click();
+  assert(doc.querySelector("#pick-domain").value === "predator_prey", "Next run did not advance to predator-prey");
+  assert(doc.querySelectorAll("#replay ~ div svg").length >= 3, "Predator-prey replay should render posterior plus prey and predator charts");
+});
+await check("Keyboard arrow navigation moves focus in filters and outcomes rows", async () => {
+  const doc = await mount(fixture);
+  const allChip = doc.querySelector('[data-f="all"]');
+  allChip.focus();
+  allChip.dispatchEvent(new frame.contentWindow.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  assert(doc.activeElement === doc.querySelector('[data-f="abstained"]'), "ArrowRight did not move to next outcome chip");
+  doc.activeElement.dispatchEvent(new frame.contentWindow.KeyboardEvent("keydown", { key: "End", bubbles: true }));
+  assert(doc.activeElement === doc.querySelector('[data-f="held_out"]'), "End did not move to last outcome chip");
+  const allSelChip = doc.querySelector('[data-s="all"]');
+  allSelChip.focus();
+  allSelChip.dispatchEvent(new frame.contentWindow.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  assert(doc.activeElement === doc.querySelector('[data-s="random"]'), "ArrowRight did not move to next selector chip");
+  const rowButtons = [...doc.querySelectorAll("#cases ~ .panel tbody button")];
+  rowButtons[0].focus();
+  rowButtons[0].dispatchEvent(new frame.contentWindow.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  assert(doc.activeElement === rowButtons[1], "ArrowDown did not move to next outcome row button");
+});
+await check("Accessibility semantics cover tables, regions, decision list, and live status", async () => {
+  const doc = await mount(fixture);
+  const tables = [...doc.querySelectorAll("table")];
+  assert(tables.length >= 3, "Expected at least three tables");
+  for (const table of tables) {
+    assert(table.querySelector("caption"), "Table missing caption");
+    for (const th of table.querySelectorAll("th")) {
+      assert(th.getAttribute("scope") === "col", "Table header missing scope=col");
+    }
+  }
+  assert(!doc.querySelector("tr[aria-selected]"), "Plain table row should not use aria-selected");
+  assert(doc.querySelector("dl.decision dt"), "Decision panel should use definition list");
+  for (const region of doc.querySelectorAll(".scroll")) {
+    assert(region.getAttribute("role") === "region" && region.getAttribute("tabindex") === "0" && region.getAttribute("aria-label"), "Scroll region missing accessible attributes");
+  }
+  assert(doc.querySelectorAll('[aria-live="polite"]').length >= 2, "Expected polite live regions for replay and filter status");
 });
 await check("Empty runs explain how to generate episodes", async () => {
   const doc = await mount({ ...fixture, episodes: [] });
@@ -117,7 +206,7 @@ await check("Malformed run data offers a recovery command", async () => {
 });
 await check("Outcome filtering explains a result with no matches", async () => {
   const doc = await mount(fixture);
-  [...doc.querySelectorAll("button")].find((node) => node.textContent === "Abstentions").click();
+  doc.querySelector('[data-f="abstained"]').click();
   assert(doc.querySelector("#cases").parentElement.textContent.includes("No episodes match"), "Empty filter state missing");
 });
 document.title = document.querySelector(".fail") ? "FAIL: Axiom dashboard checks" : "PASS: Axiom dashboard checks";
