@@ -6,8 +6,8 @@
 <title>Axiom: experiment selection results</title>
 <style>
 :root {
-  --bg: #0b0d10; --panel: #12151a; --panel-2: #181c22; --line: #262b33; --grid: #1f242b;
-  --text: #e6e8eb; --muted: #9aa3ae; --faint: #6b7480;
+  --bg: #0b0d10; --panel: #12151a; --panel-2: #181c22; --line: #262b33; --grid: #1f242b; --control-line: #64748b;
+  --text: #e6e8eb; --muted: #9aa3ae; --faint: #9aa3ae;
   --accent: #fbbf24; --accent-text: #fbbf24; --accent-ink: #1a1300;
   --ok: #34d399; --warn: #fbbf24; --bad: #f87171; --info: #60a5fa;
   --s-random: #94a3b8; --s-space: #a78bfa; --s-qbc: #60a5fa; --s-eig: #fbbf24;
@@ -18,8 +18,8 @@
 }
 [data-theme="light"] {
   --bg: #f7f8fa; --panel: #ffffff; --panel-2: #f1f3f6; --line: #d9dee5; --grid: #e8ebef;
-  --text: #14181d; --muted: #4f5966; --faint: #6b7480;
-  --accent: #d97706; --accent-text: #92400e; --accent-ink: #ffffff;
+  --text: #14181d; --muted: #4f5966; --faint: #4f5966;
+  --accent: #b45309; --accent-text: #92400e; --accent-ink: #ffffff;
   --ok: #047857; --warn: #b45309; --bad: #b91c1c; --info: #1d4ed8;
   --s-random: #64748b; --s-space: #7c3aed; --s-qbc: #2563eb; --s-eig: #d97706;
   --h-a: #0f766e; --h-b: #be185d;
@@ -29,16 +29,19 @@ html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.
 body { font-variant-numeric: tabular-nums; }
 a { color: var(--accent-text); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skip { position: absolute; left: 20px; top: -100px; padding: 12px; background: var(--panel); z-index: 2; }
+.skip:focus { top: 12px; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px; }
 header.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .mark { width: 36px; height: 36px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font: 700 20px/1 var(--mono); }
+.brand { flex: 1 1 360px; min-width: 0; }
 .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
 .brand p { margin: 0; color: var(--muted); font-size: 13px; }
 .spacer { flex: 1; }
 .badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font: 12px/1.4 var(--mono); color: var(--muted); background: var(--panel); }
 .badge b { color: var(--text); font-weight: 600; }
 .badge.sim { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
-button, select { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; min-height: 30px; padding: 4px 10px; }
+button, select { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--control-line); border-radius: 6px; min-height: 36px; padding: 6px 10px; max-width: 100%; }
 button { cursor: pointer; }
 button:hover, select:hover { border-color: var(--faint); }
 button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -47,9 +50,9 @@ h2 { font-size: 15px; margin: 28px 0 4px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 18px; }
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
 .tile .k { color: var(--muted); font-size: 12px; }
-.tile .v { font: 600 24px/1.25 var(--mono); margin: 4px 0 2px; }
+.tile .v { font: 600 22px/1.3 var(--mono); margin: 6px 0; overflow-wrap: anywhere; }
 .tile .n { color: var(--faint); font-size: 12px; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 12px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
 .panel h3 { margin: 0 0 2px; font-size: 13px; }
 .panel .cap { color: var(--faint); font-size: 12px; margin: 0 0 8px; }
@@ -73,20 +76,34 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 12
 .pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid currentColor; }
 .pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.abs { color: var(--info); }
 .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 8px 0 12px; }
-.controls label { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+.controls label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); max-width: 100%; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-.decision { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: baseline; }
+.decision { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; align-items: baseline; overflow-wrap: anywhere; }
 .decision .big { font: 600 18px/1.3 var(--mono); }
 .state { padding: 48px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--r); margin-top: 24px; }
 .state.error { color: var(--bad); border-color: var(--bad); }
 .state code { font-family: var(--mono); color: var(--text); }
 footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.intro { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 24px 0 4px; }
+.intro p { flex: 1 1 440px; margin: 0; color: var(--muted); max-width: 760px; }
+.intro strong { color: var(--text); }
+.intro nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.intro a { padding: 8px 0; }
+section { scroll-margin-top: 20px; }
+noscript { display: block; }
 @media (prefers-reduced-motion: no-preference) { .panel, .tile { transition: border-color 120ms ease; } }
-@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .wrap { padding: 16px 12px 40px; }
+  .tiles { grid-template-columns: 1fr; gap: 8px; }
+  .controls label { flex: 1 1 140px; }
+  .panel { padding: 12px; }
+  .brand { flex-basis: calc(100% - 50px); }
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to results</a>
 <div class="wrap">
   <header class="top">
     <div class="mark" aria-hidden="true">A</div>
@@ -98,11 +115,16 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
     <div id="meta" class="badges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
     <button id="theme" type="button" aria-label="Toggle light and dark theme">Light</button>
   </header>
-  <main id="main" aria-live="polite">
-    <div class="state" id="loading">Loading run data...</div>
+  <div class="intro">
+    <p><strong>Which experiment should come next?</strong> Compare four selection strategies under the same budget, then replay the measurements behind a decision. Held-out laws reveal where a confident fit can still be wrong.</p>
+    <nav aria-label="Results sections"><a href="#cmp">Compare selectors</a><a href="#replay">Replay a run</a><a href="#cases">Inspect outcomes</a></nav>
+  </div>
+  <noscript><div class="state error">JavaScript is required for interactive replay. The benchmark's report.json and episodes directory contain the same results as plain JSON.</div></noscript>
+  <main id="main" tabindex="-1">
+    <div class="state" id="loading" role="status">Loading run data...</div>
   </main>
   <footer>
-    Every number on this page is a <b>synthetic simulation</b> result produced by <code>python -m axiom.eval</code> in this repository, except runtime, which is measured. Intervals are 95% Wilson intervals over episodes. Nothing here is a claim about real-world systems.
+    Results are <b>synthetic simulation</b>; runtime is measured on the machine that generated this report. Settings describe the simulation. Rate intervals are 95% Wilson intervals; cost intervals use Student-t over identified episodes only. No difference between selectors is established where rate intervals overlap.
   </footer>
 </div>
 <script id="axiom-data" type="application/json">__AXIOM_DATA__</script>
@@ -139,7 +161,7 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
   }
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const pct = (x) => (100 * x).toFixed(0) + "%";
-  const fmt = (x, d) => Number(x).toFixed(d == null ? 2 : d);
+  const fmt = (x, d) => x == null ? "n/a" : Number(x).toFixed(d == null ? 2 : d);
   const sig = (x) => Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 1 ? x.toFixed(2) : x.toPrecision(3);
   const law = (name) => LAW_LABEL[name] || name;
 
@@ -276,15 +298,15 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
       el("td", {}, [legendItem(SEL_LABEL[r.selector], css(SEL_VAR[r.selector]), { shape: SEL_SHAPE[r.selector] })]),
       el("td", { class: "num", text: String(r.identified) }),
       el("td", { class: "num", text: fmt(r.mean, 2) }),
-      el("td", { class: "num", text: `${fmt(r.ci_low, 2)} to ${fmt(r.ci_high, 2)}` }),
+      el("td", { class: "num", text: r.ci_low == null || r.ci_high == null ? "n/a" : `${fmt(r.ci_low, 2)} to ${fmt(r.ci_high, 2)}` }),
     ])) : [el("tr", {}, [el("td", { colspan: 5, text: "No development episode reached the decision threshold within its budget." })])];
     return el("div", { class: "panel", style: "margin-top:12px" }, [
       el("h3", { text: "Identification cost" }),
-      el("p", { class: "cap", text: "Budget spent until the posterior on the true law stayed above the threshold, over identified development episodes only. Simulated; lower is better." }),
-      el("table", {}, [
+      el("p", { class: "cap", text: "Cost units until the true law's posterior stayed above the threshold, over identified development episodes only. Simulated; lower is better. Means and Student-t 95% intervals need at least two identified episodes; n/a means insufficient data." }),
+      el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Identification cost results" }, el("table", {}, [
         el("thead", {}, el("tr", {}, [el("th", { text: "Domain" }), el("th", { text: "Selector" }), el("th", { class: "num", text: "Identified" }), el("th", { class: "num", text: "Mean cost" }), el("th", { class: "num", text: "95% interval" })])),
         el("tbody", {}, body),
-      ]),
+      ])),
     ]);
   }
 
@@ -304,13 +326,19 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
     return el("div", { class: "tiles" }, [
       tile("Episodes", String(eps.length), `${Array.from(new Set(eps.map((e) => e.domain))).map((x) => DOMAIN_LABEL[x] || x).join(" and ")}; ${SELECTORS.length} selectors; seeds ${(d.settings.seeds || []).join(", ")}`),
       tile("Development laws identified", dev.length ? pct(count((e) => e.truth_kind === "development" && outcome(e) === "correct") / dev.length) : "n/a", `at the full episode budget of ${d.settings.episode_budget}; simulated`),
-      tile("Best selector (identification)", top ? SEL_LABEL[top[0]] : "n/a", top ? `${pct(top[1])} of its development episodes; simulated` : "no development episodes"),
+      tile("Highest observed identification", top ? SEL_LABEL[top[0]] : "n/a", top ? `${pct(top[1])} of its development episodes; simulated, ties use display order; compare intervals below` : "no development episodes"),
       tile("Held-out laws abstained on", held.length ? pct(count((e) => e.truth_kind === "held_out" && e.decision == null) / held.length) : "n/a", "correct behaviour when no candidate is true; simulated"),
       tile("Wrong law claimed", `${wrong} / ${eps.length}`, `posterior threshold ${d.settings.threshold}; simulated`),
     ]);
   }
 
   const state = { file: null, filter: "all" };
+  const FILTERS = ["all", "abstained", "wrong", "held_out"];
+
+  function writeRoute() {
+    const route = new URLSearchParams({ run: state.file.replace(/\.json$/, ""), filter: state.filter });
+    if (location.hash !== "#" + route) history.pushState(null, "", "#" + route);
+  }
 
   function replaySection(d) {
     const section = el("section", { "aria-labelledby": "replay" }, [
@@ -355,8 +383,12 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
       state.file = ep.file;
       sync(ep);
       body.replaceChildren(episodeView(ep));
-      if (push) history.replaceState(null, "", "#run=" + encodeURIComponent(ep.file.replace(/\.json$/, "")));
-      document.querySelectorAll("tr[data-file]").forEach((tr) => tr.setAttribute("aria-selected", String(tr.dataset.file === ep.file)));
+      if (push) writeRoute();
+      document.querySelectorAll("tr[data-file]").forEach((tr) => {
+        const selected = String(tr.dataset.file === ep.file);
+        tr.setAttribute("aria-selected", selected);
+        tr.querySelector("button").setAttribute("aria-current", selected);
+      });
     }
     section.show = show;
     return section;
@@ -426,7 +458,7 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
       }
       const pos = all.filter((v) => v > 0);
       const lo = pos.length ? Math.min(...pos) : 1, hi = pos.length ? Math.max(...pos) : 10;
-      const f = frame({ x: [0, tmax || 1], y: [lo * 0.8, hi * 1.25], logY: true, xLabel: "Time", yLabel: label + " (log)", label: `${label} observations for ${ep.file}` });
+      const f = frame({ x: [0, tmax || 1], y: [lo * 0.8, hi * 1.25], logY: true, xLabel: "Time (simulation units)", yLabel: label + " (individuals, log)", label: `${label} observations for ${ep.file}` });
       ep.steps.forEach((s, k) => {
         const color = stepColor(k, ep.steps.length);
         const curve = s.truth.times.map((t, i) => [f.sx(t), f.sy(Math.max(s.truth[key][i], lo * 0.8))]);
@@ -448,8 +480,8 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
 
   function experimentTable(ep) {
     const pp = ep.domain === "predator_prey";
-    const head = ["#", pp ? "Prey0, predator0" : "N0", "Cost", "Spent"].concat(ep.library.map((n) => "P(" + law(n) + ")"));
-    return el("div", { class: "scroll" }, el("table", {}, [
+    const head = ["#", pp ? "Prey0, predator0" : "N0", "Cost (units)", "Spent (units)"].concat(ep.library.map((n) => "P(" + law(n) + ")"));
+    return el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Experiments chosen" }, el("table", {}, [
       el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { class: i === 1 ? "" : "num", text: h })))),
       el("tbody", {}, ep.steps.map((s, k) => el("tr", {}, [
         el("td", { class: "num", text: String(k + 1) }),
@@ -478,9 +510,13 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
       tbody.replaceChildren(...(rows.length ? rows.map((e) => {
         const last = e.steps[e.steps.length - 1];
         const top = last ? Math.max(...Object.values(last.posterior)) : 0;
-        const pick = () => { replay.show(e.file, true); document.getElementById("replay").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
-        return el("tr", { class: "pick", tabindex: "0", "data-file": e.file, "aria-selected": String(e.file === state.file), on: { click: pick, keydown: (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } } } }, [
-          el("td", { text: DOMAIN_LABEL[e.domain] || e.domain }),
+        const pick = () => {
+          replay.show(e.file, true);
+          document.getElementById("replay").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          document.getElementById("pick-domain").focus({ preventScroll: true });
+        };
+        return el("tr", { class: "pick", "data-file": e.file, "aria-selected": String(e.file === state.file), on: { click: pick } }, [
+          el("td", {}, el("button", { type: "button", text: DOMAIN_LABEL[e.domain] || e.domain, "aria-current": String(e.file === state.file), "aria-label": `Replay ${law(e.truth)}, ${SEL_LABEL[e.selector]}, seed ${e.seed}` })),
           el("td", { text: law(e.truth) + (e.truth_kind === "held_out" ? " (held out)" : "") }),
           el("td", { text: SEL_LABEL[e.selector] }),
           el("td", { class: "num", text: String(e.seed) }),
@@ -491,13 +527,13 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
         ]);
       }) : [el("tr", {}, el("td", { colspan: 8, text: "No episodes match this filter." }))]));
     }
-    for (const [f, label] of filters) chips.append(el("button", { type: "button", "data-f": f, on: { click: () => { state.filter = f; draw(); } }, text: label }));
+    for (const [f, label] of filters) chips.append(el("button", { type: "button", "data-f": f, on: { click: () => { state.filter = f; draw(); writeRoute(); } }, text: label }));
     draw();
     return el("section", { "aria-labelledby": "cases" }, [
       el("h2", { id: "cases", text: "Discovered laws vs ground truth" }),
       el("p", { class: "lede", text: "Every episode, its hidden law and what the agent concluded at the end of its budget. Abstaining is correct when the hidden law is held out. Select a row to replay it. Simulated." }),
-      el("div", { class: "panel" }, [chips, count, el("div", { class: "scroll" }, el("table", {}, [
-        el("thead", {}, el("tr", {}, ["Environment", "Hidden law", "Selector", "Seed", "Decision", "Outcome", "Top posterior", "Spent"].map((h, i) => el("th", { class: i === 3 || i >= 6 ? "num" : "", text: h })))),
+      el("div", { class: "panel" }, [chips, count, el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Episode outcomes" }, el("table", {}, [
+        el("thead", {}, el("tr", {}, ["Replay environment", "Hidden law", "Selector", "Seed", "Decision", "Outcome", "Top posterior", "Spent (units)"].map((h, i) => el("th", { class: i === 3 || i >= 6 ? "num" : "", text: h })))),
         tbody,
       ]))]),
     ]);
@@ -519,10 +555,12 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
       main.replaceChildren(el("div", { class: "state", text: "This run has no episodes. Run a benchmark configuration with at least one seed, then rebuild the dashboard." }));
       return;
     }
+    const route = new URLSearchParams(location.hash.slice(1));
+    if (route.has("filter")) state.filter = FILTERS.includes(route.get("filter")) ? route.get("filter") : "all";
     const replay = replaySection(d);
     main.replaceChildren(tiles(d), comparison(d), replay, casesSection(d, replay));
-    const hash = decodeURIComponent((location.hash.match(/run=([^&]+)/) || [])[1] || "");
-    const initial = d.episodes.find((e) => e.file === hash + ".json") || d.episodes.find((e) => e.truth_kind === "development" && e.selector === "expected_information_gain" && outcome(e) === "correct") || d.episodes[0];
+    const file = route.has("run") ? route.get("run") + ".json" : state.file;
+    const initial = d.episodes.find((e) => e.file === file) || d.episodes.find((e) => e.truth_kind === "development" && e.selector === "expected_information_gain" && outcome(e) === "correct") || d.episodes[0];
     replay.show(initial.file, false);
   }
 
@@ -541,6 +579,17 @@ footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px
     theme.setAttribute("aria-pressed", String(t === "light"));
   }
   let current = null;
+  window.addEventListener("hashchange", () => {
+    if (!current) return;
+    if (!location.hash) {
+      state.file = null;
+      state.filter = "all";
+      render(current);
+    } else if (/(?:^#|&)(?:run|filter)=/.test(location.hash)) {
+      state.filter = "all";
+      render(current);
+    }
+  });
   applyTheme(stored || "dark");
   theme.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
