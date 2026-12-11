@@ -359,6 +359,24 @@ noscript { display: block; }
   const FILTERS = ["all", "abstained", "wrong", "held_out"];
   const SELECTOR_FILTERS = ["all"].concat(SELECTORS);
 
+  function arrowGroup(container, itemSelector, orientation) {
+    const prevKey = orientation === "vertical" ? "ArrowUp" : "ArrowLeft";
+    const nextKey = orientation === "vertical" ? "ArrowDown" : "ArrowRight";
+    container.addEventListener("keydown", (ev) => {
+      if (![prevKey, nextKey, "Home", "End"].includes(ev.key)) return;
+      const items = [...container.querySelectorAll(itemSelector)].filter((node) => !node.disabled);
+      const index = items.indexOf(ev.target);
+      if (index < 0 || !items.length) return;
+      ev.preventDefault();
+      let next = index;
+      if (ev.key === nextKey) next = (index + 1) % items.length;
+      else if (ev.key === prevKey) next = (index - 1 + items.length) % items.length;
+      else if (ev.key === "Home") next = 0;
+      else if (ev.key === "End") next = items.length - 1;
+      items[next].focus();
+    });
+  }
+
   function writeRoute() {
     const params = { run: state.file.replace(/\.json$/, ""), filter: state.filter };
     if (state.selector !== "all") params.selector = state.selector;
@@ -379,8 +397,22 @@ noscript { display: block; }
       pickers[key] = el("select", { id, on: { change: () => onPick(key) } });
       controls.append(el("label", { for: id }, [label, pickers[key]]));
     }
+    const prevBtn = el("button", { id: "prev-run", type: "button", text: "Previous run", "aria-label": "Previous episode", on: { click: () => stepEpisode(-1) } });
+    const nextBtn = el("button", { id: "next-run", type: "button", text: "Next run", "aria-label": "Next episode", on: { click: () => stepEpisode(1) } });
+    const runStatus = el("span", { id: "run-pos", class: "status", role: "status", "aria-live": "polite" });
+    const navRow = el("div", { class: "nav-row", role: "toolbar", "aria-label": "Episode navigation" }, [prevBtn, nextBtn, runStatus]);
+    arrowGroup(navRow, "button", "horizontal");
     const body = el("div");
-    section.append(controls, body);
+    section.append(controls, navRow, body);
+
+    function stepEpisode(delta) {
+      const currentIndex = Math.max(0, d.episodes.findIndex((e) => e.file === state.file));
+      const targetIndex = Math.min(d.episodes.length - 1, Math.max(0, currentIndex + delta));
+      if (targetIndex === currentIndex) return;
+      show(d.episodes[targetIndex].file, true);
+      if (delta < 0 && prevBtn.disabled && !nextBtn.disabled) nextBtn.focus();
+      if (delta > 0 && nextBtn.disabled && !prevBtn.disabled) prevBtn.focus();
+    }
 
     function values(key, fixed) {
       const pool = d.episodes.filter((e) => Object.entries(fixed).every(([k, v]) => String(e[k]) === String(v)));
@@ -405,9 +437,13 @@ noscript { display: block; }
       if (match) show(match.file, true);
     }
     function show(file, push) {
-      const ep = d.episodes.find((e) => e.file === file) || d.episodes[0];
+      const idx = Math.max(0, d.episodes.findIndex((e) => e.file === file));
+      const ep = d.episodes[idx] || d.episodes[0];
       state.file = ep.file;
       sync(ep);
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx >= d.episodes.length - 1;
+      runStatus.textContent = `Episode ${idx + 1} of ${d.episodes.length}: ${law(ep.truth)}, ${SEL_LABEL[ep.selector]}, seed ${ep.seed}`;
       body.replaceChildren(episodeView(ep));
       if (push) writeRoute();
       document.querySelectorAll("tr[data-file]").forEach((tr) => {
@@ -569,6 +605,9 @@ noscript { display: block; }
     }
     for (const [f, label] of filters) chips.append(el("button", { type: "button", "data-f": f, on: { click: () => { state.filter = f; draw(); writeRoute(); } }, text: label }));
     for (const [s, label] of selFilters) selChips.append(el("button", { type: "button", "data-s": s, on: { click: () => { state.selector = s; draw(); writeRoute(); } }, text: label }));
+    arrowGroup(chips, "button", "horizontal");
+    arrowGroup(selChips, "button", "horizontal");
+    arrowGroup(tbody, "button", "vertical");
     draw();
     const filterBar = el("div", { class: "filter-bar" }, [
       el("div", { class: "filter-row" }, [el("span", { class: "filter-label", text: "Outcome" }), chips]),
