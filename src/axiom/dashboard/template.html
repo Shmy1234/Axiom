@@ -135,7 +135,7 @@ noscript { display: block; }
     </div>
     <div class="spacer"></div>
     <div id="meta" class="badges"></div>
-    <button id="theme" type="button" aria-label="Toggle light and dark theme">Light</button>
+    <button id="theme" type="button" aria-label="Switch to light theme" aria-pressed="false">Light</button>
   </header>
   <div class="intro">
     <p><strong>Which experiment should come next?</strong> Compare four selection strategies under the same budget, then replay the measurements behind a decision. Held-out laws reveal where a confident fit can still be wrong.</p>
@@ -153,7 +153,7 @@ noscript { display: block; }
 <script>
 (function () {
   "use strict";
-  const NS = "http:" + "//www.w3.org/2000/svg";
+  const NS = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
   const SELECTORS = ["random", "space_filling", "query_by_committee", "expected_information_gain"];
   const SEL_LABEL = { random: "Random", space_filling: "Space-filling", query_by_committee: "Query by committee", expected_information_gain: "Expected information gain" };
   const SEL_VAR = { random: "--s-random", space_filling: "--s-space", query_by_committee: "--s-qbc", expected_information_gain: "--s-eig" };
@@ -168,7 +168,7 @@ noscript { display: block; }
     for (const [k, v] of Object.entries(attrs || {})) {
       if (k === "text") node.textContent = v;
       else if (k === "on") for (const [ev, fn] of Object.entries(v)) node.addEventListener(ev, fn);
-      else node.setAttribute(k, v);
+      else if (v != null && v !== false) node.setAttribute(k, String(v));
     }
     for (const c of [].concat(children || [])) if (c != null) node.append(c);
     return node;
@@ -326,7 +326,8 @@ noscript { display: block; }
       el("h3", { text: "Identification cost" }),
       el("p", { class: "cap", text: "Cost units until the true law's posterior stayed above the threshold, over identified development episodes only. Simulated; lower is better. Means and Student-t 95% intervals need at least two identified episodes; n/a means insufficient data." }),
       el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Identification cost results" }, el("table", {}, [
-        el("thead", {}, el("tr", {}, [el("th", { text: "Domain" }), el("th", { text: "Selector" }), el("th", { class: "num", text: "Identified" }), el("th", { class: "num", text: "Mean cost" }), el("th", { class: "num", text: "95% interval" })])),
+        el("caption", { class: "sr", text: "Identification cost by domain and selector" }),
+        el("thead", {}, el("tr", {}, [el("th", { scope: "col", text: "Domain" }), el("th", { scope: "col", text: "Selector" }), el("th", { scope: "col", class: "num", text: "Identified" }), el("th", { scope: "col", class: "num", text: "Mean cost" }), el("th", { scope: "col", class: "num", text: "95% interval" })])),
         el("tbody", {}, body),
       ])),
     ]);
@@ -345,7 +346,7 @@ noscript { display: block; }
     }
     const top = Object.entries(best).sort((a, b) => b[1] - a[1])[0];
     const tile = (k, v, n) => el("div", { class: "tile" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), el("div", { class: "n", text: n })]);
-    return el("div", { class: "tiles" }, [
+    return el("section", { class: "tiles", "aria-label": "Run summary" }, [
       tile("Episodes", String(eps.length), `${Array.from(new Set(eps.map((e) => e.domain))).map((x) => DOMAIN_LABEL[x] || x).join(" and ")}; ${SELECTORS.length} selectors; seeds ${(d.settings.seeds || []).join(", ")}`),
       tile("Development laws identified", dev.length ? pct(count((e) => e.truth_kind === "development" && outcome(e) === "correct") / dev.length) : "n/a", `at the full episode budget of ${d.settings.episode_budget}; simulated`),
       tile("Highest observed identification", top ? SEL_LABEL[top[0]] : "n/a", top ? `${pct(top[1])} of its development episodes; simulated, ties use display order; compare intervals below` : "no development episodes"),
@@ -407,9 +408,13 @@ noscript { display: block; }
       body.replaceChildren(episodeView(ep));
       if (push) writeRoute();
       document.querySelectorAll("tr[data-file]").forEach((tr) => {
-        const selected = String(tr.dataset.file === ep.file);
-        tr.setAttribute("aria-selected", selected);
-        tr.querySelector("button").setAttribute("aria-current", selected);
+        const active = tr.dataset.file === ep.file;
+        tr.dataset.selected = String(active);
+        const btn = tr.querySelector("button");
+        if (btn) {
+          if (active) btn.setAttribute("aria-current", "true");
+          else btn.removeAttribute("aria-current");
+        }
       });
     }
     section.show = show;
@@ -423,14 +428,14 @@ noscript { display: block; }
     const decision = el("div", { class: "panel" }, [
       el("h3", { text: "Decision vs ground truth" }),
       el("p", { class: "cap", text: `Threshold ${ep.threshold} posterior probability. Simulated.` }),
-      el("div", { class: "decision" }, [
-        el("span", { class: "k", text: "Hidden law" }), el("span", { class: "big", text: law(ep.truth) }),
-        el("span", { class: "k", text: "Role" }), el("span", { text: ep.truth_kind === "held_out" ? "held out (not in the candidate library)" : "development (in the candidate library)" }),
-        el("span", { class: "k", text: "Parameters" }), el("span", { class: "mono", text: params }),
-        el("span", { class: "k", text: "Candidates" }), el("span", { text: ep.library.map(law).join(", ") }),
-        el("span", { class: "k", text: "Agent said" }), el("span", { class: "big", text: ep.decision == null ? "abstain" : law(ep.decision) }),
-        el("span", { class: "k", text: "Outcome" }), el("span", {}, pill(kind, ep)),
-        el("span", { class: "k", text: "Spent" }), el("span", { class: "mono", text: `${fmt(spent, 1)} cost units over ${ep.steps.length} experiments` }),
+      el("dl", { class: "decision" }, [
+        el("dt", { text: "Hidden law" }), el("dd", { class: "big", text: law(ep.truth) }),
+        el("dt", { text: "Role" }), el("dd", { text: ep.truth_kind === "held_out" ? "held out (not in the candidate library)" : "development (in the candidate library)" }),
+        el("dt", { text: "Parameters" }), el("dd", { class: "mono", text: params }),
+        el("dt", { text: "Candidates" }), el("dd", { text: ep.library.map(law).join(", ") }),
+        el("dt", { text: "Agent said" }), el("dd", { class: "big", text: ep.decision == null ? "abstain" : law(ep.decision) }),
+        el("dt", { text: "Outcome" }), el("dd", {}, pill(kind, ep)),
+        el("dt", { text: "Spent" }), el("dd", { class: "mono", text: `${fmt(spent, 1)} cost units over ${ep.steps.length} experiments` }),
       ]),
     ]);
     return el("div", {}, [
@@ -504,7 +509,8 @@ noscript { display: block; }
     const pp = ep.domain === "predator_prey";
     const head = ["#", pp ? "Prey0, predator0" : "N0", "Cost (units)", "Spent (units)"].concat(ep.library.map((n) => "P(" + law(n) + ")"));
     return el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Experiments chosen" }, el("table", {}, [
-      el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { class: i === 1 ? "" : "num", text: h })))),
+      el("caption", { class: "sr", text: "Experiments chosen in order for this episode" }),
+      el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { scope: "col", class: i === 1 ? "" : "num", text: h })))),
       el("tbody", {}, ep.steps.map((s, k) => el("tr", {}, [
         el("td", { class: "num", text: String(k + 1) }),
         el("td", { class: "mono", text: pp ? `${sig(s.experiment.prey0)}, ${sig(s.experiment.predator0)}` : sig(s.experiment.n0) }),
@@ -537,8 +543,13 @@ noscript { display: block; }
           document.getElementById("replay").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           document.getElementById("pick-domain").focus({ preventScroll: true });
         };
-        return el("tr", { class: "pick", "data-file": e.file, "aria-selected": String(e.file === state.file), on: { click: pick } }, [
-          el("td", {}, el("button", { type: "button", text: DOMAIN_LABEL[e.domain] || e.domain, "aria-current": String(e.file === state.file), "aria-label": `Replay ${law(e.truth)}, ${SEL_LABEL[e.selector]}, seed ${e.seed}` })),
+        const active = e.file === state.file;
+        const onRowClick = (ev) => {
+          if (ev.target && ev.target.closest && ev.target.closest("button")) return;
+          pick();
+        };
+        return el("tr", { class: "pick", "data-file": e.file, "data-selected": String(active), on: { click: onRowClick } }, [
+          el("td", {}, el("button", { type: "button", text: DOMAIN_LABEL[e.domain] || e.domain, "aria-current": active ? "true" : null, "aria-label": `Replay ${law(e.truth)}, ${SEL_LABEL[e.selector]}, seed ${e.seed}`, on: { click: pick } })),
           el("td", { text: law(e.truth) + (e.truth_kind === "held_out" ? " (held out)" : "") }),
           el("td", { text: SEL_LABEL[e.selector] }),
           el("td", { class: "num", text: String(e.seed) }),
@@ -555,7 +566,8 @@ noscript { display: block; }
       el("h2", { id: "cases", text: "Discovered laws vs ground truth" }),
       el("p", { class: "lede", text: "Every episode, its hidden law and what the agent concluded at the end of its budget. Abstaining is correct when the hidden law is held out. Select a row to replay it. Simulated." }),
       el("div", { class: "panel" }, [chips, count, el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Episode outcomes" }, el("table", {}, [
-        el("thead", {}, el("tr", {}, ["Replay environment", "Hidden law", "Selector", "Seed", "Decision", "Outcome", "Top posterior", "Spent (units)"].map((h, i) => el("th", { class: i === 3 || i >= 6 ? "num" : "", text: h })))),
+        el("caption", { class: "sr", text: "Episode outcomes and final decisions" }),
+        el("thead", {}, el("tr", {}, ["Replay environment", "Hidden law", "Selector", "Seed", "Decision", "Outcome", "Top posterior", "Spent (units)"].map((h, i) => el("th", { scope: "col", class: i === 3 || i >= 6 ? "num" : "", text: h })))),
         tbody,
       ]))]),
     ]);
@@ -598,6 +610,7 @@ noscript { display: block; }
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     theme.textContent = t === "dark" ? "Light" : "Dark";
+    theme.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
     theme.setAttribute("aria-pressed", String(t === "light"));
   }
   let current = null;
