@@ -7,120 +7,206 @@
 <style>
 :root {
   color-scheme: dark;
-  --bg: #0b0d10; --panel: #12151a; --panel-2: #181c22; --line: #262b33; --grid: #1f242b; --control-line: #64748b;
-  --text: #e6e8eb; --muted: #9aa3ae; --faint: #9aa3ae;
-  --accent: #fbbf24; --accent-text: #fbbf24; --accent-ink: #1a1300; --accent-soft: rgba(251, 191, 36, 0.14);
-  --ok: #34d399; --warn: #fbbf24; --bad: #f87171; --info: #60a5fa;
-  --s-random: #94a3b8; --s-space: #a78bfa; --s-qbc: #60a5fa; --s-eig: #fbbf24;
-  --h-a: #2dd4bf; --h-b: #f472b6;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-  --r: 8px;
+  --bg: #131720;
+  --panel: #1b202b;
+  --panel-2: #232a37;
+  --line: #3b4557;
+  --grid: #343e4e;
+  --control-line: #768399;
+  --text: #f4f1e9;
+  --muted: #c1c9d7;
+  --faint: #a9b4c6;
+  --accent: #a6baff;
+  --accent-text: #b4c5ff;
+  --accent-ink: #142044;
+  --accent-soft: #2a3655;
+  --ok: #83d8c3;
+  --warn: #eeb098;
+  --bad: #f0a99c;
+  --info: #b4c5ff;
+  --s-random: #abb8c9;
+  --s-space: #65c7b4;
+  --s-qbc: #e9a487;
+  --s-eig: #a6baff;
+  --h-a: #a6baff;
+  --h-b: #e9a487;
+  --sans: "Segoe UI", system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --radius: 8px;
+  --gutter: clamp(20px, 4vw, 56px);
 }
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f7f8fa; --panel: #ffffff; --panel-2: #f1f3f6; --line: #d4dae2; --grid: #e5e9ef; --control-line: #5b6778;
-  --text: #14181d; --muted: #4b5563; --faint: #4b5563;
-  --accent: #b45309; --accent-text: #92400e; --accent-ink: #ffffff; --accent-soft: rgba(180, 83, 9, 0.11);
-  --ok: #047857; --warn: #b45309; --bad: #b91c1c; --info: #1d4ed8;
-  --s-random: #475569; --s-space: #6d28d9; --s-qbc: #1d4ed8; --s-eig: #b45309;
-  --h-a: #0f766e; --h-b: #be185d;
+  --bg: #f6f4ef;
+  --panel: #fffdf8;
+  --panel-2: #efede6;
+  --line: #d4d1c7;
+  --grid: #e5e0d6;
+  --control-line: #747369;
+  --text: #192438;
+  --muted: #45536a;
+  --faint: #546176;
+  --accent: #3458bf;
+  --accent-text: #2d4da9;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8ecfa;
+  --ok: #22675b;
+  --warn: #974728;
+  --bad: #a13429;
+  --info: #2d4da9;
+  --s-random: #556478;
+  --s-space: #24786a;
+  --s-qbc: #a75530;
+  --s-eig: #3458bf;
+  --h-a: #3458bf;
+  --h-b: #a75530;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); }
+main:has(noscript .state) #loading, [hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--sans); }
 body { font-variant-numeric: tabular-nums; }
-a { color: var(--accent-text); text-underline-offset: 3px; }
+a { color: var(--accent-text); text-underline-offset: 4px; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.skip { position: absolute; left: 20px; top: -100px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--accent); border-radius: 6px; z-index: 10; font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.skip { position: absolute; left: 20px; top: -100px; padding: 10px 14px; background: var(--panel); z-index: 5; }
 .skip:focus { top: 12px; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px; }
-header.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-.mark { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font: 700 20px/1 var(--mono); }
-.brand { flex: 1 1 320px; min-width: 0; }
-.brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
-.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-.spacer { flex: 1; }
-.badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font: 12px/1.4 var(--mono); color: var(--muted); background: var(--panel); max-width: 100%; }
+.wrap { max-width: 1488px; margin: 0 auto; padding: 0 var(--gutter) 64px; }
+.top { border-bottom: 1px solid var(--line); }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-bottom: 1px solid var(--line); }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 650; color: var(--text); }
+.wordmark svg { width: 26px; height: 26px; color: var(--accent-text); }
+.topline nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-left: auto; }
+.topline nav a { display: inline-flex; align-items: center; min-height: 36px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.topline nav a:hover { color: var(--accent-text); text-decoration: underline; }
+.brand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 12px 32px; padding: 26px 0 24px; }
+.brand h1 { font: 400 clamp(46px, 5vw, 76px)/1.02 var(--serif); letter-spacing: -.055em; margin: 0; }
+.brand p { max-width: 52ch; margin: 0 0 4px; color: var(--muted); font-size: clamp(15px, 1.3vw, 18px); }
+.badges { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 22px; padding: 11px 0; }
+.badge { color: var(--faint); font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 .badge b { color: var(--text); font-weight: 600; }
-.badge.sim { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: var(--accent-soft); }
 .badge.sim b { color: var(--accent-text); }
-button, select { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--control-line); border-radius: 6px; min-height: 36px; padding: 6px 10px; max-width: 100%; }
-button { cursor: pointer; }
-button:hover, select:hover { border-color: var(--accent); }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-button:disabled:hover { border-color: var(--control-line); }
-button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-h2 { font-size: 16px; margin: 28px 0 4px; letter-spacing: 0.1px; }
-.lede { color: var(--muted); margin: 0 0 12px; max-width: 900px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 18px; }
-.tile { background: var(--panel); border: 1px solid var(--line); border-top: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
-.tile .k { color: var(--muted); font-size: 12px; }
-.tile .v { font: 600 22px/1.3 var(--mono); margin: 6px 0; overflow-wrap: anywhere; }
-.tile .n { color: var(--faint); font-size: 12px; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 12px; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; min-width: 0; }
-.panel h3 { margin: 0 0 2px; font-size: 14px; }
-.panel .cap { color: var(--faint); font-size: 12px; margin: 0 0 8px; }
-svg { display: block; width: 100%; height: auto; max-width: 100%; overflow: hidden; }
-svg text { fill: var(--muted); font: 11px var(--mono); }
-svg .axis line, svg .axis path { stroke: var(--line); }
-svg .gridline { stroke: var(--grid); }
-svg .ylabel, svg .xlabel { fill: var(--faint); font: 11px var(--sans); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 6px; font-size: 12px; color: var(--muted); }
+.badge.sim::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: var(--accent); vertical-align: .08em; }
+button, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--control-line); border-radius: 6px; min-height: 40px; padding: 6px 12px; max-width: 100%; }
+button, summary { cursor: pointer; }
+button:hover, select:hover { border-color: var(--accent); background: var(--panel-2); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button:disabled:hover { background: var(--panel); border-color: var(--control-line); }
+button[aria-pressed="true"], button[aria-current="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+#theme { background: var(--panel); color: var(--text); flex: 0 0 auto; }
+h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; }
+h2 { font-size: clamp(32px, 3vw, 45px); line-height: 1.08; margin: 0 0 8px; }
+h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.14; margin: 0 0 6px; }
+h2[id] { scroll-margin-top: 24px; }
+.lede { color: var(--muted); margin: 0 0 20px; max-width: 78ch; }
+main > section { margin-top: 42px; }
+main > section + section { border-top: 1px solid var(--line); padding-top: 30px; }
+main > section:first-child { margin-top: 28px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 16px 0 22px; }
+.tile { padding: 15px 16px; min-width: 0; }
+.tile + .tile { border-left: 1px solid var(--line); }
+.tile .k { color: var(--muted); font-size: 13px; }
+.tile .v { font: 400 clamp(22px, 2.5vw, 32px)/1.15 var(--serif); margin: 6px 0; overflow-wrap: anywhere; }
+.tile .n { color: var(--faint); font-size: 13px; }
+.grid2, .replay-grid { display: grid; gap: 14px; min-width: 0; }
+.grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.replay-grid { grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr); }
+.replay-plots, .replay-notes { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(14px, 1.7vw, 24px); min-width: 0; }
+.panel .cap, .cap { color: var(--faint); font-size: 13px; margin: 0 0 12px; }
+.plot { background: var(--panel); border-top: 2px solid var(--accent); }
+.evidence { background: var(--panel-2); }
+.chart-set, .cost-panel { margin-top: 14px; }
+svg { display: block; width: 100%; height: auto; max-width: 100%; }
+svg text { fill: var(--muted); font: 12px var(--mono); }
+svg .axis line { stroke: var(--control-line); }
+svg .axis .gridline { stroke: var(--grid); }
+svg .ylabel, svg .xlabel { fill: var(--faint); font: 12px var(--sans); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 12px; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend svg, svg.key { width: 22px; height: 12px; display: inline; vertical-align: middle; margin-right: 6px; flex: 0 0 auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { color: var(--muted); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: var(--panel); z-index: 1; }
-td.num, th.num { text-align: right; font-family: var(--mono); }
-td.mono { font-family: var(--mono); }
+svg.key { width: 24px; height: 14px; display: inline; vertical-align: middle; margin-right: 4px; flex: 0 0 auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); background: var(--panel-2); font-weight: 600; font-size: 13px; }
+td.num, th.num, .mono { text-align: right; font-family: var(--mono); }
+td.mono, dd.mono { text-align: left; }
+td[colspan] { white-space: normal; }
 tbody tr.pick { cursor: pointer; }
 tbody tr.pick:hover { background: var(--panel-2); }
 tbody tr[data-selected="true"] { background: var(--accent-soft); }
-.scroll { max-height: 420px; overflow: auto; max-width: 100%; border-radius: 4px; }
-.pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+td button { margin: 3px; }
+.scroll { max-height: 420px; overflow: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 5px; }
+.pill { display: inline-block; padding: 1px 7px; border: 1px solid currentColor; border-radius: 4px; font-size: 13px; font-weight: 600; }
 .pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.abs { color: var(--info); }
-.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 8px 0 12px; }
-.controls label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); max-width: 100%; min-width: 0; }
+.controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; margin: 0 0 10px; }
+.controls label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; }
+.controls select { width: 100%; }
 .nav-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
-.nav-row .status { color: var(--muted); font: 12px/1.4 var(--mono); }
-.filter-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.filter-label { color: var(--muted); font-size: 12px; font-weight: 600; min-width: 68px; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-dl.decision { margin: 0; display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr); gap: 8px 14px; align-items: baseline; overflow-wrap: anywhere; }
-dl.decision dt { color: var(--muted); font-size: 12px; }
+.status { color: var(--muted); font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
+.step-strip { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+.step-strip .status { margin-left: auto; }
+.step-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.step-options button { min-width: 40px; }
+.replay-transport { margin-bottom: 14px; }
+.truth-control { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; width: fit-content; cursor: pointer; }
+.truth-control input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.truth-control, .measurements { margin-top: -8px; }
+.candidate-head .legend, .candidate-head span { display: inline-flex; align-items: center; }
+.filter-bar { display: grid; gap: 10px; margin-bottom: 12px; }
+.filter-row, .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter-label { color: var(--muted); font-size: 13px; font-weight: 600; min-width: 64px; }
+dl.decision { margin: 0; display: grid; grid-template-columns: minmax(86px, auto) minmax(0, 1fr); gap: 8px 13px; align-items: baseline; overflow-wrap: anywhere; }
+dl.decision dt { color: var(--muted); font-size: 13px; }
 dl.decision dd { margin: 0; }
-dl.decision .big { font: 600 18px/1.3 var(--mono); }
-.state { padding: 48px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--r); margin-top: 24px; }
+dl.decision .big { font: 400 23px/1.15 var(--serif); }
+.candidate-list { list-style: none; padding: 0; margin: 0; }
+.candidate-list li { border-top: 1px solid var(--line); padding: 10px 0; min-width: 0; }
+.candidate-head { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; align-items: baseline; }
+.candidate-head strong { color: var(--text); }
+.candidate-head .mono { color: var(--accent-text); }
+.equation { font: 17px/1.4 var(--serif); margin: 4px 0; overflow-wrap: anywhere; }
+.candidate-list .cap { margin: 2px 0; overflow-wrap: anywhere; }
+details > summary { font-weight: 600; color: var(--accent-text); min-height: 34px; padding: 5px 0; }
+details[open] > summary { margin-bottom: 8px; }
+.state { padding: 25px 19px; color: var(--muted); border: 1px dashed var(--control-line); border-radius: var(--radius); margin: 14px 0; }
+.state p:first-child { margin-top: 0; }
+.state p:last-child { margin-bottom: 0; }
 .state.error { color: var(--bad); border-color: var(--bad); }
-.state code { font-family: var(--mono); color: var(--text); }
-footer { margin-top: 36px; color: var(--faint); font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.state code { color: var(--text); overflow-wrap: anywhere; }
+footer { border-top: 1px solid var(--line); margin-top: 42px; padding-top: 24px; color: var(--muted); }
+footer p { max-width: 78ch; margin: 0 0 12px; }
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.intro { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px 0 4px; }
-.intro p { flex: 1 1 440px; margin: 0; color: var(--muted); max-width: 760px; }
-.intro strong { color: var(--text); }
-.intro nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.intro a { padding: 6px 0; font-weight: 500; }
-section { scroll-margin-top: 20px; }
-noscript { display: block; }
-@media (prefers-reduced-motion: no-preference) { .panel, .tile, button { transition: border-color 120ms ease, background-color 120ms ease; } }
-@media (max-width: 640px) {
-  .spacer { display: none; }
-  .badges { width: 100%; }
+@keyframes observation { from { opacity: .2; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .new-observation { animation: observation 220ms ease-out; }
 }
-@media (max-width: 520px) {
-  .wrap { padding: 14px 12px 40px; }
-  header.top { gap: 10px; }
-  .tiles { grid-template-columns: 1fr; gap: 8px; }
-  .controls label { flex: 1 1 140px; }
-  .controls select { width: 100%; }
-  .panel { padding: 12px; }
-  .brand { flex: 1 1 calc(100% - 50px); }
-  .filter-label { width: 100%; }
-  dl.decision { grid-template-columns: minmax(86px, auto) minmax(0, 1fr); gap: 6px 10px; }
+@media (max-width: 980px) {
+  .replay-grid { grid-template-columns: minmax(0, 1.45fr) minmax(15rem, 1fr); }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile:nth-child(4) { border-left: 0; }
+  .tile:nth-child(n+4) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 720px) {
+  .topline { flex-wrap: wrap; padding: 10px 0; gap: 4px 12px; }
+  .topline nav { order: 1; flex-basis: 100%; margin: 0; gap: 0 17px; }
+  .brand, .grid2, .replay-grid { grid-template-columns: minmax(0, 1fr); }
+  .brand { gap: 8px; }
+  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .step-strip .status { margin-left: 0; flex: 1 0 100%; }
+  button, select, .step-options button { min-height: 44px; }
+  .truth-control { min-height: 44px; }
+  svg text, svg .xlabel, svg .ylabel { font-size: 15px; }
+}
+@media (max-width: 460px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tile + .tile { border-top: 1px solid var(--line); border-left: 0; }
+  .badge { font-size: 11px; }
+  .nav-row .status { flex-basis: 100%; }
+  .filter-label { flex-basis: 100%; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  button[aria-pressed="true"], button[aria-current="true"] { border: 2px solid Highlight; }
 }
 </style>
 </head>
@@ -128,25 +214,37 @@ noscript { display: block; }
 <a class="skip" href="#main">Skip to results</a>
 <div class="wrap">
   <header class="top">
-    <div class="mark" aria-hidden="true">A</div>
-    <div class="brand">
-      <h1>Axiom</h1>
-      <p>Budget-constrained law discovery: choose the experiment that best separates competing laws, or abstain.</p>
+    <div class="topline">
+      <div class="wordmark">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 3v21h21M7 21C12 21 11 8 24 7M7 20C13 11 16 16 24 13" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="15" cy="13" r="2.4" fill="currentColor"/>
+        </svg>
+        Axiom
+      </div>
+      <nav aria-label="Results sections">
+        <a href="#replay">Run replay</a>
+        <a href="#cmp">Selectors</a>
+        <a href="#cases">Outcomes</a>
+        <a href="#methodology">Methodology</a>
+      </nav>
+      <button id="theme" type="button" aria-label="Switch to light theme" aria-pressed="false">Light theme</button>
     </div>
-    <div class="spacer"></div>
-    <div id="meta" class="badges"></div>
-    <button id="theme" type="button" aria-label="Switch to light theme" aria-pressed="false">Light</button>
+    <div class="brand">
+      <h1>Discovery notebook</h1>
+      <p>Replay budgeted experiments on seeded simulators. See how each measurement shifts the evidence for competing laws.</p>
+    </div>
+    <div id="meta" class="badges" aria-label="Simulation settings"></div>
   </header>
-  <div class="intro">
-    <p><strong>Which experiment should come next?</strong> Compare four selection strategies under the same budget, then replay the measurements behind a decision. Held-out laws reveal where a confident fit can still be wrong.</p>
-    <nav aria-label="Results sections"><a href="#cmp">Compare selectors</a><a href="#replay">Replay a run</a><a href="#cases">Inspect outcomes</a></nav>
-  </div>
-  <noscript><div class="state error">JavaScript is required for interactive replay. The benchmark's report.json and episodes directory contain the same results as plain JSON.</div></noscript>
   <main id="main" tabindex="-1">
+    <noscript><div class="state error">Interactive replay requires JavaScript. Read the benchmark's report.json and episodes directory for the same recorded results.</div></noscript>
     <div class="state" id="loading" role="status">Loading run data...</div>
   </main>
-  <footer>
-    Results are <b>synthetic simulation</b>; runtime is measured on the machine that generated this report. Settings describe the simulation. Rate intervals are 95% Wilson intervals; cost intervals use Student-t over identified episodes only. No difference between selectors is established where rate intervals overlap.
+  <footer aria-labelledby="methodology">
+    <h2 id="methodology">Methodology</h2>
+    <p>Results are <strong>synthetic simulation</strong>. Runtime is measured on the machine that generated the report. Episodes use seeded noise, a fixed candidate library and an experiment budget.</p>
+    <p>Posterior weights come from the BIC of candidate fits. A high weight identifies the strongest fit <em>within the library</em>. An omitted law can still generate the observations, so a confident claim can be wrong. For a held-out law, abstention is the correct outcome.</p>
+    <p>Rate intervals are 95% Wilson intervals. Cost intervals use Student-t over identified episodes only. Where rate intervals overlap, these runs establish no difference between selectors.</p>
   </footer>
 </div>
 <script id="axiom-data" type="application/json">__AXIOM_DATA__</script>
@@ -160,6 +258,12 @@ noscript { display: block; }
   const SEL_SHAPE = { random: "triangle", space_filling: "diamond", query_by_committee: "square", expected_information_gain: "circle" };
   const DOMAIN_LABEL = { growth: "Population growth", predator_prey: "Predator-prey" };
   const LAW_LABEL = { logistic: "Logistic", gompertz: "Gompertz", richards: "Richards", lotka_volterra: "Lotka-Volterra", holling_ii: "Holling II", holling_iii: "Holling III" };
+  const EQUATIONS = {
+    logistic: ["N′ = rN(1 − N/K)"],
+    gompertz: ["N′ = rN ln(K/N)"],
+    lotka_volterra: ["x′ = ax − bxy", "y′ = dxy − gy"],
+    holling_ii: ["x′ = ax − bxy/(1 + bhx)", "y′ = dxy/(1 + bhx) − gy"],
+  };
   const PARAM_LABEL = { rate: "r", capacity: "K", shape: "theta", prey_growth: "a", predation: "b", conversion: "d", predator_death: "g", handling: "h" };
   const main = document.getElementById("main");
 
@@ -181,10 +285,10 @@ noscript { display: block; }
     for (const c of [].concat(children || [])) if (c != null) node.append(c);
     return node;
   }
-  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const css = (name) => `var(${name})`;
   const pct = (x) => (100 * x).toFixed(0) + "%";
   const fmt = (x, d) => x == null ? "n/a" : Number(x).toFixed(d == null ? 2 : d);
-  const sig = (x) => Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 1 ? x.toFixed(2) : x.toPrecision(3);
+  const sig = (x) => Math.abs(x) >= 10000 ? x.toExponential(2) : Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 1 ? x.toFixed(2) : x.toPrecision(3);
   const law = (name) => LAW_LABEL[name] || name;
 
   function outcome(ep) {
@@ -288,7 +392,8 @@ noscript { display: block; }
   function comparison(d) {
     const section = el("section", { "aria-labelledby": "cmp" }, [
       el("h2", { id: "cmp", text: "Selector comparison" }),
-      el("p", { class: "lede", text: "Each episode hides one law. Development laws are in the candidate library, so the right answer is to identify them; held-out laws are not, so the right answer is to abstain. Points are rates over episodes at each budget, whiskers are 95% Wilson intervals. Simulated." }),
+      el("p", { class: "lede", text: "Compare correct identification on development laws and correct abstention on held-out laws. Points show simulated rates at each budget. Whiskers show 95% Wilson intervals." }),
+      tiles(d),
       selectorLegend(),
     ]);
     const budgets = [...new Set(d.rows.map((r) => r.budget))].sort((a, b) => a - b);
@@ -296,7 +401,7 @@ noscript { display: block; }
       const rows = d.rows.filter((r) => r.domain === domain);
       const dev = rows.filter((r) => r.truth_kind === "development");
       const held = rows.filter((r) => r.truth_kind === "held_out");
-      section.append(el("div", { class: "grid2", style: "margin-top:10px" }, [
+      section.append(el("div", { class: "grid2 chart-set" }, [
         el("div", { class: "panel" }, [
           el("h3", { text: `${DOMAIN_LABEL[domain] || domain}: correct identification` }),
           el("p", { class: "cap", text: `Development truth, ${dev.length ? dev[0].episodes : 0} episodes per point. Simulated.` }),
@@ -308,9 +413,29 @@ noscript { display: block; }
           rateChart(held, budgets, `${domain} held-out abstention rate by budget and selector`, "Abstained correctly"),
         ]),
       ]));
+      if (rows.length) section.append(rateTable(rows, DOMAIN_LABEL[domain] || domain));
     }
     section.append(costTable(d));
     return section;
+  }
+
+  function dataTable(label, headers, rows, numeric) {
+    return el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": label }, el("table", {}, [
+      el("caption", { class: "sr", text: label }),
+      el("thead", {}, el("tr", {}, headers.map((h, i) => el("th", { scope: "col", class: numeric.includes(i) ? "num" : null, text: h })))),
+      el("tbody", {}, rows.map((row) => el("tr", {}, row.map((value, i) => el("td", { class: numeric.includes(i) ? "num" : null, text: value }))))),
+    ]));
+  }
+
+  function rateTable(rows, domain) {
+    const values = rows.map((r) => [
+      r.truth_kind === "held_out" ? "Held out" : "Development", SEL_LABEL[r.selector],
+      fmt(r.budget, 1), `${r.correct}/${r.episodes}`, pct(r.rate), `${pct(r.ci_low)} to ${pct(r.ci_high)}`,
+    ]);
+    return el("details", { class: "chart-set" }, [
+      el("summary", { text: `Rate data for ${domain}` }),
+      dataTable(`${domain} simulated rates and intervals`, ["Truth", "Selector", "Budget", "Correct / total", "Rate", "95% interval"], values, [2, 3, 4, 5]),
+    ]);
   }
 
   function costTable(d) {
@@ -322,7 +447,7 @@ noscript { display: block; }
       el("td", { class: "num", text: fmt(r.mean, 2) }),
       el("td", { class: "num", text: r.ci_low == null || r.ci_high == null ? "n/a" : `${fmt(r.ci_low, 2)} to ${fmt(r.ci_high, 2)}` }),
     ])) : [el("tr", {}, [el("td", { colspan: 5, text: "No development episode reached the decision threshold within its budget." })])];
-    return el("div", { class: "panel", style: "margin-top:12px" }, [
+    return el("div", { class: "panel cost-panel" }, [
       el("h3", { text: "Identification cost" }),
       el("p", { class: "cap", text: "Cost units until the true law's posterior stayed above the threshold, over identified development episodes only. Simulated; lower is better. Means and Student-t 95% intervals need at least two identified episodes; n/a means insufficient data." }),
       el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Identification cost results" }, el("table", {}, [
@@ -346,7 +471,7 @@ noscript { display: block; }
     }
     const top = Object.entries(best).sort((a, b) => b[1] - a[1])[0];
     const tile = (k, v, n) => el("div", { class: "tile" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), el("div", { class: "n", text: n })]);
-    return el("section", { class: "tiles", "aria-label": "Run summary" }, [
+    return el("div", { class: "tiles", role: "group", "aria-label": "Run summary" }, [
       tile("Episodes", String(eps.length), `${Array.from(new Set(eps.map((e) => e.domain))).map((x) => DOMAIN_LABEL[x] || x).join(" and ")}; ${SELECTORS.length} selectors; seeds ${(d.settings.seeds || []).join(", ")}`),
       tile("Development laws identified", dev.length ? pct(count((e) => e.truth_kind === "development" && outcome(e) === "correct") / dev.length) : "n/a", `at the full episode budget of ${d.settings.episode_budget}; simulated`),
       tile("Highest observed identification", top ? SEL_LABEL[top[0]] : "n/a", top ? `${pct(top[1])} of its development episodes; simulated, ties use display order; compare intervals below` : "no development episodes"),
@@ -394,7 +519,7 @@ noscript { display: block; }
   function replaySection(d) {
     const section = el("section", { "aria-labelledby": "replay" }, [
       el("h2", { id: "replay", text: "Run replay" }),
-      el("p", { class: "lede", text: "Pick an episode to watch the agent choose experiments, update its posterior over candidate laws and decide. The faint curves are the hidden ground truth for each chosen experiment; dots are the noisy observations. Simulated." }),
+      el("p", { class: "lede", text: "Choose a recorded episode, then step through the observations, candidate fits and final decision. All experiments are simulated." }),
     ]);
     const pickers = {};
     const keys = [["domain", "Environment"], ["truth", "Hidden law"], ["selector", "Selector"], ["seed", "Seed"]];
@@ -404,12 +529,13 @@ noscript { display: block; }
       pickers[key] = el("select", { id, on: { change: () => onPick(key) } });
       controls.append(el("label", { for: id }, [label, pickers[key]]));
     }
-    const prevBtn = el("button", { id: "prev-run", type: "button", text: "Previous run", "aria-label": "Previous episode", on: { click: () => stepEpisode(-1) } });
-    const nextBtn = el("button", { id: "next-run", type: "button", text: "Next run", "aria-label": "Next episode", on: { click: () => stepEpisode(1) } });
+    const prevBtn = el("button", { id: "prev-run", type: "button", text: "Previous run", on: { click: () => stepEpisode(-1) } });
+    const nextBtn = el("button", { id: "next-run", type: "button", text: "Next run", on: { click: () => stepEpisode(1) } });
     const runStatus = el("span", { id: "run-pos", class: "status", role: "status", "aria-live": "polite" });
     const navRow = el("div", { class: "nav-row", role: "toolbar", "aria-label": "Episode navigation" }, [prevBtn, nextBtn, runStatus]);
     arrowGroup(navRow, "button", "horizontal");
     const body = el("div");
+    let view = null;
     section.append(controls, navRow, body);
 
     function stepEpisode(delta) {
@@ -451,7 +577,9 @@ noscript { display: block; }
       prevBtn.disabled = idx <= 0;
       nextBtn.disabled = idx >= d.episodes.length - 1;
       runStatus.textContent = `Episode ${idx + 1} of ${d.episodes.length}: ${law(ep.truth)}, ${SEL_LABEL[ep.selector]}, seed ${ep.seed}`;
-      body.replaceChildren(episodeView(ep));
+      if (view) view.pause();
+      view = episodeView(ep, d.settings.episode_budget);
+      body.replaceChildren(view);
       if (push) writeRoute();
       document.querySelectorAll("tr[data-file]").forEach((tr) => {
         const active = tr.dataset.file === ep.file;
@@ -464,63 +592,179 @@ noscript { display: block; }
       });
     }
     section.show = show;
+    section.pause = () => { if (view) view.pause(); };
     return section;
   }
 
-  function episodeView(ep) {
-    const kind = outcome(ep);
-    const totalSteps = ep.steps.length;
-    const params = Object.entries(ep.truth_parameters).map(([k, v]) => `${PARAM_LABEL[k] || k} = ${sig(v)}`).join(", ");
-    const spent = totalSteps ? ep.steps[totalSteps - 1].spent : 0;
-    const decision = el("div", { class: "panel" }, [
+  function parameters(values) {
+    return Object.entries(values).map(([name, value]) => `${PARAM_LABEL[name] || name} = ${sig(value)}`).join(", ");
+  }
+
+  function decisionPanel(ep, budget) {
+    const count = ep.steps.length;
+    const spent = count ? ep.steps[count - 1].spent : 0;
+    return el("div", { class: "panel evidence" }, [
       el("h3", { text: "Decision vs ground truth" }),
-      el("p", { class: "cap", text: `Threshold ${ep.threshold} posterior probability. Simulated.` }),
+      el("p", { class: "cap", text: `Final decision at posterior threshold ${ep.threshold}. Simulated.` }),
       el("dl", { class: "decision" }, [
         el("dt", { text: "Hidden law" }), el("dd", { class: "big", text: law(ep.truth) }),
-        el("dt", { text: "Role" }), el("dd", { text: ep.truth_kind === "held_out" ? "held out (not in the candidate library)" : "development (in the candidate library)" }),
-        el("dt", { text: "Parameters" }), el("dd", { class: "mono", text: params }),
+        el("dt", { text: "Role" }), el("dd", { text: ep.truth_kind === "held_out" ? "held out (outside the library)" : "development (in the library)" }),
+        el("dt", { text: "Parameters" }), el("dd", { class: "mono", text: parameters(ep.truth_parameters) }),
         el("dt", { text: "Candidates" }), el("dd", { text: ep.library.map(law).join(", ") }),
         el("dt", { text: "Agent said" }), el("dd", { class: "big", text: ep.decision == null ? "abstain" : law(ep.decision) }),
-        el("dt", { text: "Outcome" }), el("dd", {}, pill(kind, ep)),
-        el("dt", { text: "Spent" }), el("dd", { class: "mono", text: `${fmt(spent, 1)} cost units over ${totalSteps} experiments` }),
+        el("dt", { text: "Outcome" }), el("dd", {}, pill(outcome(ep), ep)),
+        el("dt", { text: "Spent" }), el("dd", { class: "mono", text: `${fmt(spent, 1)} of ${fmt(budget, 1)} cost units over ${count} experiments` }),
       ]),
     ]);
-    let shown = totalSteps;
-    const stepPrev = el("button", { id: "step-prev", type: "button", text: "Prev step", "aria-label": "Previous experiment step" });
-    const stepNext = el("button", { id: "step-next", type: "button", text: "Next step", "aria-label": "Next experiment step" });
-    const stepAll = el("button", { id: "step-all", type: "button", text: "All steps", "aria-label": "Show all experiment steps" });
-    const stepStatus = el("span", { id: "step-pos", class: "status", role: "status", "aria-live": "polite" });
-    const stepBar = el("div", { class: "nav-row", role: "toolbar", "aria-label": "Step replay controls" }, [stepPrev, stepNext, stepAll, stepStatus]);
-    arrowGroup(stepBar, "button", "horizontal");
-    const stage = el("div");
-
-    function setStep(nextStep) {
-      shown = totalSteps ? Math.min(totalSteps, Math.max(1, nextStep)) : 0;
-      const isAll = shown === totalSteps;
-      stepPrev.disabled = shown <= 1;
-      stepNext.disabled = shown >= totalSteps;
-      stepAll.setAttribute("aria-pressed", String(isAll));
-      if (!totalSteps) stepStatus.textContent = "No experiments run";
-      else if (isAll) stepStatus.textContent = `Showing all ${totalSteps} experiments`;
-      else stepStatus.textContent = `Step ${shown} of ${totalSteps} (spent ${fmt(ep.steps[shown - 1].spent, 1)} units)`;
-      stage.replaceChildren(
-        el("div", { class: "grid2" }, [posteriorChart(ep, shown), decision]),
-        el("div", { class: "grid2", style: "margin-top:12px" }, observationCharts(ep, shown)),
-        el("div", { class: "panel", style: "margin-top:12px" }, [el("h3", { text: "Experiments chosen" }), el("p", { class: "cap", text: "In the order the selector chose them. Select a step number to inspect the trajectory up to that point. Simulated." }), experimentTable(ep, shown, setStep)]),
-      );
-    }
-    stepPrev.addEventListener("click", () => {
-      setStep(shown - 1);
-      if (stepPrev.disabled && !stepNext.disabled) stepNext.focus();
-    });
-    stepNext.addEventListener("click", () => {
-      setStep(shown + 1);
-      if (stepNext.disabled && !stepPrev.disabled) stepPrev.focus();
-    });
-    stepAll.addEventListener("click", () => setStep(totalSteps));
-    setStep(totalSteps);
-    return el("div", {}, totalSteps > 1 ? [stepBar, stage] : [stage]);
   }
+
+  function fitNotes(ep, index) {
+    const step = ep.steps[index];
+    const list = ep.library.map((name, i) => {
+      const fit = step.fits?.[name];
+      return el("li", {}, [
+        el("div", { class: "candidate-head" }, [
+          el("strong", {}, legendItem(law(name), hypoColor(i), { dash: hypoDash(i) })),
+          el("span", { class: "mono", text: `${fmt(step.posterior[name], 3)} posterior` }),
+        ]),
+        ...(EQUATIONS[name] || []).map((equation) => el("p", { class: "equation", text: equation })),
+        el("p", { class: "cap", text: fit ? parameters(fit.parameters) : "Fit curve unavailable for this step." }),
+        fit && el("p", { class: "cap", text: `Log residual sum of squares ${sig(fit.log_rss)}` }),
+      ]);
+    });
+    const next = ep.steps[index + 1]?.experiment;
+    const nextText = next
+      ? `Next recorded experiment starts at ${"n0" in next ? "N0 = " + sig(next.n0) : "prey " + sig(next.prey0) + ", predator " + sig(next.predator0)}.`
+      : "End of the recorded episode.";
+    return [
+      el("p", { class: "cap", text: `Fit from observations through step ${index + 1}. Weights are from the recorded run.` }),
+      el("ul", { class: "candidate-list" }, list),
+      el("p", { class: "cap", text: nextText }),
+    ];
+  }
+
+  function episodeView(ep, budget) {
+    const total = ep.steps.length;
+    const decision = decisionPanel(ep, budget);
+    const view = el("div");
+    view.pause = () => {};
+    if (!DOMAIN_LABEL[ep.domain] || !total) {
+      view.append(decision, el("p", { class: "state", text: total ? "This environment has no supported replay plot. Recorded experiments are available below." : "No experiments were recorded for this episode." }));
+      if (total) view.append(experimentTable(ep));
+      return view;
+    }
+    const plots = el("div", { class: "replay-plots" });
+    const fits = el("div");
+    const notes = el("details", { class: "panel", open: !matchMedia("(max-width: 720px)").matches }, [
+      el("summary", { text: "Candidate equations and fits" }), fits,
+    ]);
+    const truth = el("input", { id: "show-truth", type: "checkbox", checked: true });
+    const truthControl = el("label", { class: "truth-control", for: "show-truth" }, [truth, "Show hidden truth"]);
+    const samples = el("div");
+    const measurements = el("details", { class: "measurements" }, [el("summary", { text: "Observation data" }), samples]);
+    const history = el("div", { class: "posterior-view" });
+    const transport = replayTransport(ep, budget, (shown, highlight) => {
+      const limit = shown || total;
+      plots.replaceChildren(...observationCharts(ep, shown, truth.checked, highlight));
+      samples.replaceChildren(observationTable(ep, limit));
+      fits.replaceChildren(...fitNotes(ep, limit - 1));
+      history.replaceChildren(posteriorChart(ep, limit));
+      for (const row of experiments.querySelectorAll("tr[data-step]")) {
+        const active = Number(row.dataset.step) === shown;
+        row.dataset.selected = String(active);
+        const button = row.querySelector("button");
+        if (button && active) button.setAttribute("aria-current", "true");
+        else if (button) button.removeAttribute("aria-current");
+      }
+    });
+    const experiments = experimentTable(ep, total, transport.setStep);
+    truth.addEventListener("change", () => transport.refresh());
+    view.pause = transport.pause;
+    view.append(
+      transport.bar,
+      el("div", { class: "replay-grid" }, [
+        el("div", { class: "replay-plots" }, [plots, truthControl, measurements, history]),
+        el("aside", { class: "replay-notes", "aria-label": "Episode notebook" }, [notes, decision]),
+      ]),
+      el("div", { class: "panel chart-set" }, [
+        el("h3", { text: "Experiments chosen" }),
+        el("p", { class: "cap", text: "Experiments in selection order, with the recorded posterior after each measurement. Select a step to inspect it. Simulated." }),
+        experiments,
+      ]),
+    );
+    transport.setStep(0);
+    return view;
+  }
+
+  function replayTransport(ep, budget, onStep) {
+    const total = ep.steps.length;
+    let shown = 0;
+    let timer = null;
+    const prior = el("button", { id: "step-prev", type: "button", text: "Previous step" });
+    const next = el("button", { id: "step-next", type: "button", text: "Next step" });
+    const all = el("button", { id: "step-all", type: "button", text: "All steps" });
+    const play = el("button", { id: "step-play", type: "button", text: "Play" });
+    const status = el("span", { id: "step-pos", class: "status", role: "status" });
+    const buttons = ep.steps.map((_, i) => el("button", {
+      type: "button", text: String(i + 1), "aria-label": `Experiment step ${i + 1}`,
+      on: { click: (event) => setStep(i + 1, event.detail > 0) },
+    }));
+    const timeline = el("div", { class: "step-options", role: "group", "aria-label": "Experiment timeline" }, buttons);
+    const actions = el("div", { class: "nav-row step-strip", role: "toolbar", "aria-label": "Step replay controls" }, [prior, next, all, play, status]);
+    arrowGroup(actions, "button", "horizontal");
+    arrowGroup(timeline, "button", "horizontal");
+
+    function draw(step, highlight = false) {
+      shown = step;
+      const limit = shown || total;
+      const spent = ep.steps[limit - 1].spent;
+      const progress = shown ? `Step ${shown} of ${total}` : `Showing all ${total} experiments`;
+      status.textContent = `${progress} · ${fmt(spent, 1)} spent · ${fmt(Math.max(0, budget - spent), 1)} left`;
+      prior.disabled = limit <= 1;
+      next.disabled = limit >= total;
+      all.setAttribute("aria-pressed", String(shown === 0));
+      buttons.forEach((button, i) => {
+        if (i + 1 === shown) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+      onStep(shown, highlight);
+    }
+    function pause() {
+      if (timer === null) return;
+      window.clearInterval(timer);
+      timer = null;
+      play.textContent = "Play";
+    }
+    function setStep(step, highlight) {
+      pause();
+      draw(step, highlight);
+    }
+    prior.addEventListener("click", (event) => {
+      setStep((shown || total) - 1, event.detail > 0);
+      if (prior.disabled) (next.disabled ? all : next).focus();
+    });
+    next.addEventListener("click", (event) => {
+      setStep(shown + 1, event.detail > 0);
+      if (next.disabled) (prior.disabled ? all : prior).focus();
+    });
+    all.addEventListener("click", () => setStep(0));
+    play.addEventListener("click", () => {
+      if (timer !== null) {
+        pause();
+        return;
+      }
+      if (!shown || shown === total) draw(1, true);
+      if (shown === total) return;
+      play.textContent = "Pause";
+      timer = window.setInterval(() => {
+        draw(shown + 1, true);
+        if (shown === total) pause();
+      }, 950);
+    });
+    play.disabled = total < 2;
+    return { bar: el("div", { class: "replay-transport" }, [actions, timeline]), pause, setStep, refresh: () => draw(shown) };
+  }
+
 
   function hypoColor(i) { return css(i % 2 ? "--h-b" : "--h-a"); }
   function hypoDash(i) { return i % 2 ? "6 4" : ""; }
@@ -551,56 +795,105 @@ noscript { display: block; }
     ]);
   }
 
-  function stepColor(k, n) {
-    const t = n > 1 ? k / (n - 1) : 1;
-    return `color-mix(in srgb, ${css("--accent")} ${Math.round(35 + 65 * t)}%, ${css("--faint")})`;
+  function populationSeries(ep) {
+    return ep.domain === "predator_prey"
+      ? [["prey", "Prey population"], ["predator", "Predator population"]]
+      : [["values", "Population"]];
   }
 
-  function observationCharts(ep, shown) {
-    const limit = shown == null ? ep.steps.length : shown;
-    const series = ep.domain === "predator_prey" ? [["prey", "Prey population"], ["predator", "Predator population"]] : [["values", "Population"]];
-    return series.map(([key, label]) => {
-      const obsKey = key;
-      const all = [];
-      let tmax = 0;
-      for (const s of ep.steps) {
-        all.push(...s.observation[obsKey], ...s.truth[key]);
-        tmax = Math.max(tmax, ...s.experiment.times);
-      }
-      const pos = all.filter((v) => v > 0);
-      const lo = pos.length ? Math.min(...pos) : 1, hi = pos.length ? Math.max(...pos) : 10;
-      const f = frame({ x: [0, tmax || 1], y: [lo * 0.8, hi * 1.25], logY: true, xLabel: "Time (simulation units)", yLabel: label + " (individuals, log)", label: `${label} observations for ${ep.file}` });
-      ep.steps.slice(0, limit).forEach((s, k) => {
-        const isFocus = limit < ep.steps.length && k === limit - 1;
-        const color = isFocus ? css("--accent") : stepColor(k, ep.steps.length);
-        const curve = s.truth.times.map((t, i) => [f.sx(t), f.sy(Math.max(s.truth[key][i], lo * 0.8))]);
-        f.root.append(svg("path", { d: path(curve), fill: "none", stroke: color, "stroke-width": isFocus ? 2.25 : 1.5, opacity: isFocus ? 0.9 : 0.45 }));
-        s.experiment.times.forEach((t, i) => {
-          const v = s.observation[obsKey][i];
-          const dot = svg("circle", { cx: f.sx(t), cy: f.sy(Math.max(v, lo * 0.8)), r: isFocus ? 4.5 : 3.5, fill: color, stroke: css("--panel"), "stroke-width": 1 });
-          dot.append(svg("title", { text: `Experiment ${k + 1}, t = ${t}: observed ${sig(v)}` }));
-          f.root.append(dot);
+  function observationTable(ep, limit) {
+    const series = populationSeries(ep);
+    const rows = ep.steps.slice(0, limit).flatMap((step, k) => step.experiment.times.map((t, i) => [
+      String(k + 1), String(t), ...series.map(([key]) => String(step.observation[key][i])),
+    ]));
+    const headers = ["Step", "Time (simulation units)", ...series.map(([, label]) => label + " (individuals)")];
+    return dataTable("Recorded measurements", headers, rows, headers.map((_, i) => i));
+  }
+
+  function populationFrame(ep, key, label) {
+    const domain = ep.steps.flatMap((step) => [
+      ...step.observation[key],
+      ...(step.truth?.[key] || []),
+      ...Object.values(step.fits || {}).flatMap((fit) => fit.curve[key]),
+    ]).filter((v) => v > 0 && Number.isFinite(v));
+    const tmax = Math.max(...ep.steps.flatMap((step) => step.experiment.times));
+    const low = domain.length ? Math.min(...domain) : 1;
+    const high = domain.length ? Math.max(...domain) : 10;
+    return frame({
+      width: 480, height: 228, x: [0, tmax], y: [low * .8, high * 1.25], logY: true,
+      xLabel: "Time (simulation units)", yLabel: "Individuals (log scale)",
+      label: label + " trajectories and recorded observations",
+    });
+  }
+
+  function populationCurve(f, key, curve, attrs) {
+    const pairs = curve.times.map((t, i) => [f.sx(t), f.sy(curve[key][i])]);
+    return svg("path", { d: path(pairs), fill: "none", ...attrs });
+  }
+
+  function observationDots(f, steps, key, highlight) {
+    steps.forEach((step, k) => {
+      const newest = k === steps.length - 1;
+      step.experiment.times.forEach((t, i) => {
+        const value = step.observation[key][i];
+        if (!(value > 0)) return;
+        const dot = svg("circle", {
+          cx: f.sx(t), cy: f.sy(value), r: newest ? 4.2 : 3.5,
+          fill: newest ? css("--s-space") : css("--faint"), opacity: newest ? 1 : .65,
+          stroke: css("--panel"), "stroke-width": 1.3,
+          class: newest && highlight ? "new-observation" : "",
         });
+        dot.append(svg("title", { text: "Experiment " + (k + 1) + ", t = " + t + ": observed " + value }));
+        f.root.append(dot);
       });
-      return el("div", { class: "panel" }, [
-        el("h3", { text: `${label}: observations and hidden truth` }),
-        el("p", { class: "cap", text: "Dots: noisy measurements (lognormal noise). Lines: true trajectory from each experiment's initial condition. Later experiments are brighter. Simulated." }),
+    });
+  }
+
+  function observationCharts(ep, shown, showTruth, highlight) {
+    const limit = shown || ep.steps.length;
+    const steps = ep.steps.slice(0, limit);
+    const current = steps[limit - 1];
+    return populationSeries(ep).map(([key, label]) => {
+      const f = populationFrame(ep, key, label);
+      const legend = [legendItem("Measurements", css("--s-space"), { shape: "circle" })];
+      if (showTruth) {
+        for (const step of steps) {
+          f.root.append(populationCurve(f, key, step.truth, {
+            class: "truth-curve", stroke: css("--faint"), "stroke-width": 1.5, "stroke-dasharray": "2 4",
+          }));
+        }
+        legend.push(legendItem("Hidden truth", css("--faint"), { dash: "2 4" }));
+      }
+      ep.library.forEach((name, i) => {
+        const fit = current.fits?.[name];
+        if (!fit) return;
+        f.root.append(populationCurve(f, key, fit.curve, {
+          class: "fit-curve", stroke: hypoColor(i), "stroke-width": 2, "stroke-dasharray": hypoDash(i),
+        }));
+        legend.push(legendItem(law(name) + " fit", hypoColor(i), { dash: hypoDash(i) }));
+      });
+      observationDots(f, steps, key, highlight);
+      return el("div", { class: "panel plot" }, [
+        el("h3", { text: label + " trajectories" }),
+        el("p", { class: "cap", text: "Candidate curves use data through step " + limit + " and that experiment's initial conditions. Brighter dots mark the latest experiment." }),
+        el("div", { class: "legend" }, legend),
         f.root,
       ]);
     });
   }
 
+
   function experimentTable(ep, shown, onSelectStep) {
     const pp = ep.domain === "predator_prey";
     const limit = shown == null ? ep.steps.length : shown;
-    const head = ["#", pp ? "Prey0, predator0" : "N0", "Cost (units)", "Spent (units)"].concat(ep.library.map((n) => "P(" + law(n) + ")"));
+    const head = ["Step", pp ? "Prey0, predator0" : "N0", "Cost (units)", "Spent (units)"].concat(ep.library.map((n) => "P(" + law(n) + ")"));
     const tbody = el("tbody", {}, ep.steps.map((s, k) => {
       const stepNum = k + 1;
       const active = limit < ep.steps.length && stepNum === limit;
-      const stepCell = ep.steps.length > 1 && onSelectStep
+      const stepCell = onSelectStep
         ? el("td", { class: "num" }, el("button", { type: "button", text: String(stepNum), "aria-label": `Inspect through step ${stepNum}`, "aria-current": active ? "true" : null, on: { click: () => onSelectStep(stepNum) } }))
         : el("td", { class: "num", text: String(stepNum) });
-      return el("tr", { "data-selected": String(active) }, [
+      return el("tr", { "data-step": stepNum, "data-selected": String(active) }, [
         stepCell,
         el("td", { class: "mono", text: pp ? `${sig(s.experiment.prey0)}, ${sig(s.experiment.predator0)}` : sig(s.experiment.n0) }),
         el("td", { class: "num", text: fmt(s.observation.cost, 1) }),
@@ -648,7 +941,7 @@ noscript { display: block; }
           pick();
         };
         return el("tr", { class: "pick", "data-file": e.file, "data-selected": String(active), on: { click: onRowClick } }, [
-          el("td", {}, el("button", { type: "button", text: DOMAIN_LABEL[e.domain] || e.domain, "aria-current": active ? "true" : null, "aria-label": `Replay ${law(e.truth)}, ${SEL_LABEL[e.selector]}, seed ${e.seed}`, on: { click: pick } })),
+          el("td", {}, el("button", { type: "button", text: DOMAIN_LABEL[e.domain] || e.domain, "aria-current": active ? "true" : null, "aria-label": `Replay ${DOMAIN_LABEL[e.domain] || e.domain}: ${law(e.truth)}, ${SEL_LABEL[e.selector]}, seed ${e.seed}`, on: { click: pick } })),
           el("td", { text: law(e.truth) + (e.truth_kind === "held_out" ? " (held out)" : "") }),
           el("td", { text: SEL_LABEL[e.selector] }),
           el("td", { class: "num", text: String(e.seed) }),
@@ -671,7 +964,7 @@ noscript { display: block; }
     ]);
     return el("section", { "aria-labelledby": "cases" }, [
       el("h2", { id: "cases", text: "Discovered laws vs ground truth" }),
-      el("p", { class: "lede", text: "Every episode, its hidden law and what the agent concluded at the end of its budget. Abstaining is correct when the hidden law is held out. Select a row to replay it. Simulated." }),
+      el("p", { class: "lede", text: "Inspect the final claim or abstention for each simulated episode. Select a row to open its replay." }),
       el("div", { class: "panel" }, [filterBar, count, el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Episode outcomes" }, el("table", {}, [
         el("caption", { class: "sr", text: "Episode outcomes and final decisions" }),
         el("thead", {}, el("tr", {}, ["Replay environment", "Hidden law", "Selector", "Seed", "Decision", "Outcome", "Top posterior", "Spent (units)"].map((h, i) => el("th", { scope: "col", class: i === 3 || i >= 6 ? "num" : "", text: h })))),
@@ -685,12 +978,14 @@ noscript { display: block; }
     box.replaceChildren(
       el("span", { class: "badge sim" }, [el("b", { text: d.label })]),
       el("span", { class: "badge" }, ["config ", el("b", { text: d.config })]),
-      el("span", { class: "badge" }, ["noise sd ", el("b", { text: String(d.settings.noise_std) })]),
+      el("span", { class: "badge" }, ["noise SD ", el("b", { text: String(d.settings.noise_std) })]),
       el("span", { class: "badge" }, ["runtime ", el("b", { text: fmt(d.runtime_seconds.value, 1) + " s" }), " " + d.runtime_seconds.label]),
     );
   }
 
+  let activeReplay = null;
   function render(d) {
+    if (activeReplay) activeReplay.pause();
     meta(d);
     if (!d.episodes || !d.episodes.length) {
       main.replaceChildren(el("div", { class: "state", text: "This run has no episodes. Run a benchmark configuration with at least one seed, then rebuild the dashboard." }));
@@ -700,7 +995,8 @@ noscript { display: block; }
     if (route.has("filter")) state.filter = FILTERS.includes(route.get("filter")) ? route.get("filter") : "all";
     if (route.has("selector")) state.selector = SELECTOR_FILTERS.includes(route.get("selector")) ? route.get("selector") : "all";
     const replay = replaySection(d);
-    main.replaceChildren(tiles(d), comparison(d), replay, casesSection(d, replay));
+    activeReplay = replay;
+    main.replaceChildren(replay, comparison(d), casesSection(d, replay));
     const file = route.has("run") ? route.get("run") + ".json" : state.file;
     const initial = d.episodes.find((e) => e.file === file) || d.episodes.find((e) => e.truth_kind === "development" && e.selector === "expected_information_gain" && outcome(e) === "correct") || d.episodes[0];
     replay.show(initial.file, false);
@@ -717,7 +1013,7 @@ noscript { display: block; }
   const stored = (() => { try { return localStorage.getItem("axiom-theme"); } catch (e) { return null; } })();
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
-    theme.textContent = t === "dark" ? "Light" : "Dark";
+    theme.textContent = t === "dark" ? "Light theme" : "Dark theme";
     theme.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
     theme.setAttribute("aria-pressed", String(t === "light"));
   }
@@ -740,12 +1036,17 @@ noscript { display: block; }
       render(current);
     }
   });
-  applyTheme(stored || "dark");
+  const lightPreference = matchMedia("(prefers-color-scheme: light)");
+  let chosenTheme = stored === "light" || stored === "dark" ? stored : null;
+  const systemTheme = () => lightPreference.matches ? "light" : "dark";
+  applyTheme(chosenTheme || systemTheme());
+  lightPreference.addEventListener?.("change", () => { if (!chosenTheme) applyTheme(systemTheme()); });
+  document.addEventListener?.("visibilitychange", () => { if (document.hidden && activeReplay) activeReplay.pause(); });
   theme.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    chosenTheme = next;
     applyTheme(next);
     try { localStorage.setItem("axiom-theme", next); } catch (e) { void e; }
-    if (current) render(current);
   });
 
   let data;
