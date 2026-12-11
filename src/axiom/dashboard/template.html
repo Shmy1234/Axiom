@@ -355,11 +355,14 @@ noscript { display: block; }
     ]);
   }
 
-  const state = { file: null, filter: "all" };
+  const state = { file: null, filter: "all", selector: "all" };
   const FILTERS = ["all", "abstained", "wrong", "held_out"];
+  const SELECTOR_FILTERS = ["all"].concat(SELECTORS);
 
   function writeRoute() {
-    const route = new URLSearchParams({ run: state.file.replace(/\.json$/, ""), filter: state.filter });
+    const params = { run: state.file.replace(/\.json$/, ""), filter: state.filter };
+    if (state.selector !== "all") params.selector = state.selector;
+    const route = new URLSearchParams(params);
     if (location.hash !== "#" + route) history.pushState(null, "", "#" + route);
   }
 
@@ -522,10 +525,13 @@ noscript { display: block; }
 
   function casesSection(d, replay) {
     const filters = [["all", "All"], ["abstained", "Abstentions"], ["wrong", "Wrong claims"], ["held_out", "Held-out truth"]];
-    const chips = el("div", { class: "chips", role: "group", "aria-label": "Filter episodes" });
+    const selFilters = [["all", "All selectors"]].concat(SELECTORS.map((s) => [s, SEL_LABEL[s]]));
+    const chips = el("div", { class: "chips", role: "group", "aria-label": "Filter episodes by outcome" });
+    const selChips = el("div", { class: "chips", role: "group", "aria-label": "Filter episodes by selector" });
     const tbody = el("tbody");
-    const count = el("span", { class: "cap" });
+    const count = el("p", { class: "cap", role: "status", "aria-live": "polite" });
     function match(e) {
+      if (state.selector !== "all" && e.selector !== state.selector) return false;
       if (state.filter === "abstained") return e.decision == null;
       if (state.filter === "wrong") return outcome(e) === "wrong";
       if (state.filter === "held_out") return e.truth_kind === "held_out";
@@ -533,6 +539,7 @@ noscript { display: block; }
     }
     function draw() {
       for (const b of chips.children) b.setAttribute("aria-pressed", String(b.dataset.f === state.filter));
+      for (const b of selChips.children) b.setAttribute("aria-pressed", String(b.dataset.s === state.selector));
       const rows = d.episodes.filter(match);
       count.textContent = `${rows.length} of ${d.episodes.length} episodes`;
       tbody.replaceChildren(...(rows.length ? rows.map((e) => {
@@ -561,11 +568,16 @@ noscript { display: block; }
       }) : [el("tr", {}, el("td", { colspan: 8, text: "No episodes match this filter." }))]));
     }
     for (const [f, label] of filters) chips.append(el("button", { type: "button", "data-f": f, on: { click: () => { state.filter = f; draw(); writeRoute(); } }, text: label }));
+    for (const [s, label] of selFilters) selChips.append(el("button", { type: "button", "data-s": s, on: { click: () => { state.selector = s; draw(); writeRoute(); } }, text: label }));
     draw();
+    const filterBar = el("div", { class: "filter-bar" }, [
+      el("div", { class: "filter-row" }, [el("span", { class: "filter-label", text: "Outcome" }), chips]),
+      el("div", { class: "filter-row" }, [el("span", { class: "filter-label", text: "Selector" }), selChips]),
+    ]);
     return el("section", { "aria-labelledby": "cases" }, [
       el("h2", { id: "cases", text: "Discovered laws vs ground truth" }),
       el("p", { class: "lede", text: "Every episode, its hidden law and what the agent concluded at the end of its budget. Abstaining is correct when the hidden law is held out. Select a row to replay it. Simulated." }),
-      el("div", { class: "panel" }, [chips, count, el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Episode outcomes" }, el("table", {}, [
+      el("div", { class: "panel" }, [filterBar, count, el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Episode outcomes" }, el("table", {}, [
         el("caption", { class: "sr", text: "Episode outcomes and final decisions" }),
         el("thead", {}, el("tr", {}, ["Replay environment", "Hidden law", "Selector", "Seed", "Decision", "Outcome", "Top posterior", "Spent (units)"].map((h, i) => el("th", { scope: "col", class: i === 3 || i >= 6 ? "num" : "", text: h })))),
         tbody,
@@ -591,6 +603,7 @@ noscript { display: block; }
     }
     const route = new URLSearchParams(location.hash.slice(1));
     if (route.has("filter")) state.filter = FILTERS.includes(route.get("filter")) ? route.get("filter") : "all";
+    if (route.has("selector")) state.selector = SELECTOR_FILTERS.includes(route.get("selector")) ? route.get("selector") : "all";
     const replay = replaySection(d);
     main.replaceChildren(tiles(d), comparison(d), replay, casesSection(d, replay));
     const file = route.has("run") ? route.get("run") + ".json" : state.file;
@@ -619,9 +632,11 @@ noscript { display: block; }
     if (!location.hash) {
       state.file = null;
       state.filter = "all";
+      state.selector = "all";
       render(current);
-    } else if (/(?:^#|&)(?:run|filter)=/.test(location.hash)) {
+    } else if (/(?:^#|&)(?:run|filter|selector)=/.test(location.hash)) {
       state.filter = "all";
+      state.selector = "all";
       render(current);
     }
   });
