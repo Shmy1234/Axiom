@@ -10,7 +10,11 @@ def main(argv: list[str]) -> int:
     parser.add_argument("run", type=Path)
     parser.add_argument("--out", required=True, type=Path)
     arguments = parser.parse_args(argv)
-    print(f"wrote {build_dashboard(arguments.run, arguments.out)}")
+    try:
+        page = build_dashboard(arguments.run, arguments.out)
+    except (OSError, ValueError, KeyError) as error:
+        parser.error(f"cannot build dashboard: {error}. Generate a run with python -m axiom.demo")
+    print(f"wrote {page}")
     return 0
 
 

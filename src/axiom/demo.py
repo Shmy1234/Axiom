@@ -29,7 +29,12 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--no-open", action="store_true")
     arguments = parser.parse_args(argv)
     opener = None if arguments.no_open else webbrowser.open
-    print(f"wrote {run_demo(arguments.config, arguments.out, opener)}")
+    print(f"Running {arguments.config} synthetic simulation; fitting candidate laws...", flush=True)
+    try:
+        page = run_demo(arguments.config, arguments.out, opener)
+    except (OSError, ValueError) as error:
+        parser.error(f"cannot generate demo: {error}")
+    print(f"wrote {page.resolve()}")
     return 0
 
 

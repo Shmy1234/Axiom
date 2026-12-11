@@ -3,7 +3,10 @@ import re
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from axiom.dashboard import build_dashboard, load_run, render
+from axiom.dashboard.__main__ import main as dashboard_main
 from axiom.dashboard.page import template
 from axiom.demo import run_demo
 from axiom.eval.benchmark import BenchmarkConfig, run_benchmark
@@ -57,3 +60,14 @@ def test_the_demo_command_builds_the_dashboard_and_opens_it(tmp_path: Path) -> N
     assert page == tmp_path / "dashboard.html"
     assert page.exists()
     assert opened == [page.resolve().as_uri()]
+
+
+def test_dashboard_command_explains_a_missing_report(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as failure:
+        dashboard_main([str(tmp_path / "missing"), "--out", str(tmp_path / "dashboard.html")])
+    assert failure.value.code == 2
+    message = capsys.readouterr().err
+    assert "report.json" in message
+    assert "python -m axiom.demo" in message
