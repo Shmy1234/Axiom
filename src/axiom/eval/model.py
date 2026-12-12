@@ -22,6 +22,7 @@ class Step:
     observation: DomainObservation
     spent: float
     posterior: Mapping[str, float]
+    adequate: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +78,7 @@ def _step(step: Step) -> dict[str, Any]:
         "observation": _observation(step.observation),
         "spent": step.spent,
         "posterior": dict(step.posterior),
+        "adequate": step.adequate,
     }
 
 

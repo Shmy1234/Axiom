@@ -255,10 +255,11 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
 (function () {
   "use strict";
   const NS = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
-  const SELECTORS = ["random", "space_filling", "query_by_committee", "expected_information_gain"];
-  const SEL_LABEL = { random: "Random", space_filling: "Space-filling", query_by_committee: "Query by committee", expected_information_gain: "Expected information gain" };
-  const SEL_VAR = { random: "--s-random", space_filling: "--s-space", query_by_committee: "--s-qbc", expected_information_gain: "--s-eig" };
-  const SEL_SHAPE = { random: "triangle", space_filling: "diamond", query_by_committee: "square", expected_information_gain: "circle" };
+  const ALL_SELECTORS = ["random", "space_filling", "query_by_committee", "expected_information_gain", "residual", "robust"];
+  let SELECTORS = ALL_SELECTORS.slice(0, 4);
+  const SEL_LABEL = { random: "Random", space_filling: "Space-filling", query_by_committee: "Query by committee", expected_information_gain: "Expected information gain", residual: "Residual-driven (opt-in)", robust: "Cost-aware + structure screen" };
+  const SEL_VAR = { random: "--s-random", space_filling: "--s-space", query_by_committee: "--s-qbc", expected_information_gain: "--s-eig", residual: "--s-random", robust: "--s-space" };
+  const SEL_SHAPE = { random: "triangle", space_filling: "diamond", query_by_committee: "square", expected_information_gain: "circle", residual: "triangle", robust: "diamond" };
   const DOMAIN_LABEL = { growth: "Population growth", predator_prey: "Predator-prey" };
   const LAW_LABEL = { logistic: "Logistic", gompertz: "Gompertz", richards: "Richards", lotka_volterra: "Lotka-Volterra", holling_ii: "Holling II", holling_iii: "Holling III" };
   const EQUATIONS = {
@@ -404,7 +405,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const width = budgets.length > 1 ? Math.min(...budgets.slice(1).map((b, i) => b - budgets[i])) : 1;
     SELECTORS.forEach((s, i) => {
       const color = css(SEL_VAR[s]);
-      const off = (i - 1.5) * width * 0.06;
+      const off = (i - (SELECTORS.length - 1) / 2) * width * 0.06;
       const pts = [];
       for (const r of rows.filter((r) => r.selector === s).sort((a, b) => a.budget - b.budget)) {
         const x = f.sx(r.budget + off);
@@ -505,7 +506,6 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
 
   const state = { file: null, filter: "all", selector: "all" };
   const FILTERS = ["all", "abstained", "wrong", "held_out"];
-  const SELECTOR_FILTERS = ["all"].concat(SELECTORS);
 
   function arrowGroup(container, itemSelector, orientation) {
     const prevKey = orientation === "vertical" ? "ArrowUp" : "ArrowLeft";
@@ -638,9 +638,11 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
         el("dt", { text: "Parameters" }), el("dd", { class: "mono", text: parameters(ep.truth_parameters) }),
         el("dt", { text: "Candidates" }), el("dd", { text: ep.library.map(law).join(", ") }),
         el("dt", { text: "Decision" }), el("dd", { class: "big", text: final ? (ep.decision == null ? "abstain" : law(ep.decision)) : "Pending" }),
+        el("dt", { text: "Fit screen" }), el("dd", { text: final && count ? (ep.selector === "robust" ? (ep.steps[count - 1].adequate === false ? "Rejected by pooled fit or time-bias screen" : "Passed pooled fit and time-bias screens") : ep.steps[count - 1].adequate === false ? "rejected: best candidate misfits beyond the noise level (99% chi-square)" : "passed at the noise level (99% chi-square)") : "Pending" }),
         el("dt", { text: "Outcome" }), el("dd", {}, final ? pill(outcome(ep), ep) : "Awaiting final step"),
         el("dt", { text: "Spent" }), el("dd", { class: "mono", text: `${fmt(spent, 1)} of ${fmt(budget, 1)} cost units over ${count} experiments` }),
       ]),
+      ep.selector === "robust" ? el("p", { class: "cap", text: "This policy weighs disagreement and initial-state coverage per cost unit. It can buy fewer measurements. Consistent prediction errors at the same time can veto a confident claim." }) : null,
       heldOutNote,
     ]);
   }
@@ -751,7 +753,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       on: { click: () => setStep(i + 1) },
     }, [
       el("span", { class: "step-order", text: String(i + 1).padStart(2, "0") }),
-      el("span", { text: "n0" in step.experiment ? `N0 = ${sig(step.experiment.n0)}` : `Prey ${sig(step.experiment.prey0)}, predator ${sig(step.experiment.predator0)}` }),
+      el("span", { text: "n0" in step.experiment ? `N0 = ${sig(step.experiment.n0)} / ${step.experiment.times.length} samples` : `Prey ${sig(step.experiment.prey0)}, predator ${sig(step.experiment.predator0)}` }),
       el("span", { class: "step-cost", text: `+${fmt(step.observation.cost, 1)}` }),
     ]));
     const timeline = el("div", { class: "step-options experiment-log", role: "group", "aria-label": "Experiment timeline" }, buttons);
@@ -1074,7 +1076,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     }
     const route = new URLSearchParams(location.hash.slice(1));
     if (route.has("filter")) state.filter = FILTERS.includes(route.get("filter")) ? route.get("filter") : "all";
-    if (route.has("selector")) state.selector = SELECTOR_FILTERS.includes(route.get("selector")) ? route.get("selector") : "all";
+    if (route.has("selector")) state.selector = ["all"].concat(SELECTORS).includes(route.get("selector")) ? route.get("selector") : "all";
     const replay = replaySection(d);
     activeReplay = replay;
     main.replaceChildren(replay, comparison(d), casesSection(d, replay));
@@ -1119,6 +1121,8 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     return;
   }
   try {
+    const present = ALL_SELECTORS.filter((s) => (data.rows || []).some((r) => r.selector === s));
+    if (present.length) SELECTORS = present;
     current = data;
     render(data);
   } catch (e) {

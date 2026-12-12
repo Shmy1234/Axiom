@@ -1,4 +1,5 @@
 import math
+from dataclasses import replace
 
 import numpy as np
 
@@ -22,7 +23,7 @@ from axiom.hypotheses import (
     decide,
     fit,
 )
-from axiom.select import Selector
+from axiom.select import RobustSelector, Selector
 
 _BUDGET_TOLERANCE = 1e-9
 
@@ -69,12 +70,21 @@ def run_episode(
     data: list[tuple[DomainExperiment, DomainObservation]] = []
     steps: list[Step] = []
     spent = 0.0
-    while environment.remaining_budget >= cost - _BUDGET_TOLERANCE:
+    while (
+        isinstance(selector, RobustSelector)
+        or environment.remaining_budget >= cost - _BUDGET_TOLERANCE
+    ):
         pool = draw_pool(environment, settings, rng)
+        if isinstance(selector, RobustSelector):
+            pool = selector.affordable(pool, environment.remaining_budget)
+            if not pool:
+                break
         chosen = pool[selector.choose(pool, belief, [e for e, _ in data])]
         observation = _run(environment, chosen)
         data.append((chosen, observation))
         belief = fit(settings.library, data, settings.noise_std)
+        if isinstance(selector, RobustSelector):
+            belief = replace(belief, adequate=selector.screen(belief, data, settings.noise_std))
         spent += observation.cost
-        steps.append(Step(chosen, observation, spent, belief.posterior))
+        steps.append(Step(chosen, observation, spent, belief.posterior, belief.adequate))
     return Episode(tuple(steps), decide(belief, settings.threshold), settings, seed)

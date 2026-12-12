@@ -2,34 +2,58 @@
 
 > **Budget-constrained scientific discovery workbench that selects informative experiments, fits competing differential equations, and exposes overconfidence under structural misspecification.**
 
-`Python 3.11` · `NumPy / SciPy` · `Self-Contained HTML Replay` · `284 pytest tests (measured)` · `13 browser checks (measured)` · `CPU-Only · Zero API Keys`
+`Python 3.11` · `NumPy / SciPy` · `Self-Contained HTML Replay` · `299 pytest tests (measured)` · `14 browser checks (measured)` · `CPU-Only · Zero API Keys`
 
 ![Axiom field notebook replaying a held-out Richards law episode, with the trajectory plot on the left and the experiment log and budget in the right margin](docs/images/dashboard-dark.png)
 
 ## Headline Performance & Verification Results
 
-All scientific benchmark figures below are **simulated** from `artifacts/demo/report.json` (`python -m axiom.demo --no-open`, growth domain, seeds 0–3, budget 9 cost units, log-noise SD 0.3, posterior threshold 0.95; 8 development and 4 held-out episodes per selector). Runtime and test counts are **measured**.
+The default growth results in this table are **simulated** from `artifacts/demo/report.json` (`python -m axiom.demo --no-open`, growth domain, seeds 0–3, budget 9 cost units, log-noise SD 0.3, posterior threshold 0.95; 8 development and 4 held-out episodes per selector). Runtime and test counts are **measured**.
 
 | Metric | Result | Provenance | Source / Command |
 |---|---:|---|---|
-| Growth benchmark runtime (Windows, CPU-only) | **6.2 s** | `measured` | `python -m axiom.demo --no-open` (`artifacts/demo/report.json`) |
+| Growth benchmark runtime (Windows, CPU-only) | **28.7 s** | `measured` | `python -m axiom.demo --no-open` (`artifacts/demo/report.json`) |
 | Predator-prey single-seed demo runtime (seed 0) | **248 s** | `measured` | `python -m axiom.demo --config demo_predator_prey` |
 | Development laws identified (EIG & Random) | **5/8 (62.5%)** *(95% Wilson: 30.6%–86.3%)* | `simulated` | `artifacts/demo/report.json` |
 | Development laws identified (Space-filling & QBC) | **4/8 (50.0%)** *(95% Wilson: 21.5%–78.5%)* | `simulated` | `artifacts/demo/report.json` |
-| Held-out Richards abstentions (all 4 selectors) | **0/4 (0.0%)** *(95% Wilson: 0.0%–49.0%)* | `simulated` | `artifacts/demo/report.json` |
-| Automated Python test suite (`pytest`) | **284 passed** | `measured` | `./verify --full` |
-| Headless Chrome & Node dashboard checks | **13 passed** *(375 px & 1280 px, 0 overflow)* | `measured` | `node scripts/check-dashboard.mjs --browser` |
+| Held-out Richards abstentions (EIG, space-filling, QBC; random 0/4) | **1/4 (25.0%)** *(95% Wilson: 4.6%–69.9%)* | `simulated` | `artifacts/demo/report.json` |
+| Automated Python test suite (`pytest`) | **299 passed** | `measured` | `./verify --full` |
+| Headless Chrome & Node dashboard checks | **14 passed** *(375 px & 1280 px, 0 overflow)* | `measured` | `node scripts/check-dashboard.mjs --browser` |
 
 ### Selector Comparison (Growth Domain, Simulated)
 
 | Selector | Development Identified (`simulated`) | 95% Wilson Interval (`simulated`) | Held-Out Abstentions (`simulated`) | Abstention 95% Wilson (`simulated`) |
 |---|---:|---:|---:|---:|
-| **Expected information gain** | 5/8 (62.5%) | 30.6% to 86.3% | 0/4 (0%) | 0.0% to 49.0% |
+| **Expected information gain** | 5/8 (62.5%) | 30.6% to 86.3% | 1/4 (25%) | 4.6% to 69.9% |
 | **Random** | 5/8 (62.5%) | 30.6% to 86.3% | 0/4 (0%) | 0.0% to 49.0% |
-| **Space-filling** | 4/8 (50.0%) | 21.5% to 78.5% | 0/4 (0%) | 0.0% to 49.0% |
-| **Query by committee** | 4/8 (50.0%) | 21.5% to 78.5% | 0/4 (0%) | 0.0% to 49.0% |
+| **Space-filling** | 4/8 (50.0%) | 21.5% to 78.5% | 1/4 (25%) | 4.6% to 69.9% |
+| **Query by committee** | 4/8 (50.0%) | 21.5% to 78.5% | 1/4 (25%) | 4.6% to 69.9% |
 
-> **Key scientific takeaway:** Confidence intervals overlap at the 4-seed demo scale, establishing no superiority claim among selectors — and **every** baseline selector confidently claimed a candidate law (`1.000` BIC posterior) on all 4 held-out Richards episodes. Demonstrating overconfidence under structural misspecification is a central finding of the benchmark.
+> **Key scientific takeaway:** Confidence intervals overlap at the 4-seed demo scale, establishing no superiority claim among selectors — BIC posteriors alone claimed a candidate law on all 4 held-out Richards episodes. A 99% chi-square fit screen (`docs/fit-screen.md`) now turns some of those claims into abstentions (1/4 for three selectors, 0/4 for random at budget 9); most Richards curves still fit a library law within the 0.3 log-noise level, so misspecification remains only partly detectable.
+
+### Cost-aware comparison (simulated)
+
+Run `python -m axiom.demo --config demo_robust --out artifacts/demo_robust --no-open` to replay 48 growth episodes. The new policy trades off disagreement and coverage against measurement cost and checks for consistent errors at each observation time. It abstains if removing one experiment can erase the leading law?s fit advantage over a rival. See [the method](docs/fit-screen.md).
+
+| Budget | Development identified | Held-out Richards abstentions |
+|---|---:|---:|
+| 3 | 1/8 | 4/4 |
+| 6 | 4/8 | 0/4 |
+| 9 | 4/8 | 0/4 |
+
+At budget 9 the 95% Wilson intervals were 21.5% to 78.5% for identification and 0% to 49.0% for held-out abstention. Each paired baseline below abstained on 1/4. The early abstentions disappeared as evidence accumulated. These four seeds give no evidence of improved structural robustness.
+
+### Opt-in Residual-Driven Selector (Negative Result, Simulated)
+
+`python -m axiom.demo --config demo_residual` reruns the `demo` seeds and random streams with query by committee, expected information gain and an opt-in selector that replicates the experiment whose best-law misfit exceeds the 99% chi-square level (`docs/fit-screen.md`). Budget 9:
+
+| Selector | Development Identified (`simulated`) | Held-Out Abstentions (`simulated`) |
+|---|---:|---:|
+| **Residual-driven (opt-in)** | 4/8 (50.0%) | 1/4 (25%) |
+| **Query by committee** | 4/8 (50.0%) | 1/4 (25%) |
+| **Expected information gain** | 5/8 (62.5%) | 1/4 (25%) |
+
+The residual rule fired in 1 of 12 episodes and matched query by committee on every budget row. At 0.3 log-noise it shows no benefit; it was not tuned to change this.
 
 ## Key Engineering Highlights & Design Tradeoffs
 
@@ -114,7 +138,7 @@ python -m axiom.dashboard artifacts/smoke --out artifacts/smoke/dashboard.html
 node scripts/check-dashboard.mjs --browser
 ```
 
-- `./verify --fast` / `--full` runs Ruff format & lint, strict Mypy, documentation/hygiene/diff/commit guards, and the full 284-test Pytest suite (use `bash ./verify --fast` on Windows PowerShell).
+- `./verify --fast` / `--full` runs Ruff format & lint, strict Mypy, documentation/hygiene/diff/commit guards, and the full 299-test Pytest suite (use `bash ./verify --fast` on Windows PowerShell).
 - `node scripts/check-dashboard.mjs --browser` verifies embedded JS syntax, WCAG AA palette contrast, replay controls, filters, URL-fragment roundtrip, and 375 px / 1280 px overflow in headless Chrome.
 - Full verification status is tracked in [PROGRESS.md](PROGRESS.md).
 

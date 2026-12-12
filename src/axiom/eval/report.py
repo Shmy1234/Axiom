@@ -20,19 +20,19 @@ class Outcome:
 
 
 def decision_at_budget(episode: Episode, budget: float, threshold: float) -> str | None:
-    posterior = None
+    last = None
     for step in episode.steps:
         if step.spent <= budget + _BUDGET_TOLERANCE:
-            posterior = step.posterior
-    if posterior is None:
+            last = step
+    if last is None:
         return None
-    return decide(Belief(posterior, {}), threshold)
+    return decide(Belief(last.posterior, {}, last.adequate), threshold)
 
 
 def identification_cost(episode: Episode, truth: str, threshold: float) -> float | None:
     cost = None
     for step in reversed(episode.steps):
-        if step.posterior.get(truth, 0.0) < threshold:
+        if not step.adequate or step.posterior.get(truth, 0.0) < threshold:
             break
         cost = step.spent
     return cost
