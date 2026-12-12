@@ -49,10 +49,20 @@ class RobustSelector:
         data: Sequence[tuple[DomainExperiment, DomainObservation]],
         noise: float,
     ) -> bool:
-        if not belief.adequate or not belief.posterior:
+        if not belief.adequate or not belief.posterior or not data:
             return False
         leader = max(belief.posterior, key=lambda name: belief.posterior[name])
         predictions = predict_logs(belief.laws[leader], [e for e, _ in data])
+        for name, law in belief.laws.items():
+            if name == leader:
+                continue
+            rival = predict_logs(law, [e for e, _ in data])
+            margins = []
+            for (_, obs), best, other in zip(data, predictions, rival, strict=True):
+                actual = observed_log(obs)
+                margins.append(float(np.sum((actual - other) ** 2 - (actual - best) ** 2)))
+            if sum(margins) - max(margins) <= 0:
+                return False
         groups: dict[tuple[int, float], list[float]] = defaultdict(list)
         for (e, observation), prediction in zip(data, predictions, strict=True):
             for i, error in enumerate((observed_log(observation) - prediction) / noise):

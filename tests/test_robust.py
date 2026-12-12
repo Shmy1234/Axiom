@@ -52,3 +52,23 @@ def test_comparison_changes_only_name_and_selectors() -> None:
     assert CONFIGS["demo_robust"] == replace(
         original, name="demo_robust", selectors=(*original.selectors, "robust")
     )
+
+
+def test_ambiguous_richards_requires_independent_support() -> None:
+    from axiom.envs import Gompertz
+
+    leader = Logistic(0.5, 200.0)
+    alternative = Gompertz(0.5, 200.0)
+    belief = Belief(
+        {"logistic": 0.999, "gompertz": 0.001}, {"logistic": leader, "gompertz": alternative}
+    )
+    times = (2.0, 4.0, 6.0)
+    equilibrium = GrowthExperiment(200.0, times)
+    probe = GrowthExperiment(100.0, times)
+    env = PopulationGrowth(Richards(0.5, 200.0, 3.0), 0.3, 9.0, 8)
+    ambiguous = (equilibrium, env.run(equilibrium))
+    policy = RobustSelector()
+    assert not policy.screen(belief, [ambiguous, (probe, env.run(probe))], 0.3)
+    probe = GrowthExperiment(10.0, times)
+    control = PopulationGrowth(leader, 0.3, 9.0, 8)
+    assert policy.screen(belief, [(probe, control.run(probe)) for _ in range(2)], 0.3)

@@ -33,7 +33,7 @@ The default growth results in this table are **simulated** from `artifacts/demo/
 
 ### Cost-aware comparison (simulated)
 
-Run `python -m axiom.demo --config demo_robust --out artifacts/demo_robust --no-open` to replay 48 growth episodes. The new policy trades off disagreement and coverage against measurement cost and checks for consistent errors at each observation time. See [the method](docs/fit-screen.md).
+Run `python -m axiom.demo --config demo_robust --out artifacts/demo_robust --no-open` to replay 48 growth episodes. The new policy trades off disagreement and coverage against measurement cost and checks for consistent errors at each observation time. It abstains if removing one experiment can erase the leading law?s fit advantage over a rival. See [the method](docs/fit-screen.md).
 
 | Budget | Development identified | Held-out Richards abstentions |
 |---|---:|---:|

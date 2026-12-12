@@ -64,6 +64,13 @@ any absolute score exceeds the standard normal quantile at 1 - 0.01/(2m)
 for m groups. This is a heuristic. Fitting on the same data, adaptive selection
 and repeated looks prevent a calibrated episode-level false-alarm claim.
 
+For each rival, subtract the leader's squared log error from the rival's
+squared log error for each experiment, summing over its observations.
+Remove the largest margin. The remaining sum must be positive for every
+rival. This checks whether one experiment alone can determine the winner.
+Fits stay fixed, so the check cannot detect every influential observation
+or distinguish an omitted family that consistently resembles the leader.
+
 The comparison holds truth, initial-state pool and noise seeds fixed. Shorter
 schedules consume fewer noise draws, so individual observations can differ.
 Budget rows are prefixes of one run to budget 9. The comparison measures the
