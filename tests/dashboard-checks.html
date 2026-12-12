@@ -231,6 +231,16 @@ await check("Outcome filtering explains a result with no matches", async () => {
   doc.querySelector('[data-f="abstained"]').click();
   assert(doc.querySelector("#cases").parentElement.textContent.includes("No episodes match"), "Empty filter state missing");
 });
+await check("Replay reset shows the first observation and the verdict appears at the final step", async () => {
+  const doc = await mount(fixture);
+  assert(doc.querySelector(".evidence .pill")?.textContent === "identified", "The recorded verdict is missing from the overview");
+  doc.querySelector("#step-reset").click();
+  assert(doc.querySelector("#step-pos").textContent.includes("Step 1 of 2"), "Reset did not show the first observation");
+  assert(doc.querySelector(".evidence").textContent.includes("Final decision at step 2"), "The verdict was revealed before the last step");
+  assert(doc.querySelectorAll(".posterior-view svg[role=img] circle").length === 4, "The chart showed posterior points past the current step");
+  doc.querySelector("#step-next").click();
+  assert(doc.querySelector(".evidence .pill")?.textContent === "identified", "The final step omitted the recorded verdict");
+});
 await check("Candidate curves, equations, and hidden truth toggle update the replay view", async () => {
   const doc = await mount(fixture);
   assert(doc.querySelectorAll(".fit-curve").length === 2, "Expected two fitted candidate curves");
