@@ -38,3 +38,7 @@
 - `node scripts/check-dashboard.mjs --browser`: 8/8 checks pass (including 13 headless Chrome browser checks in `tests/dashboard-checks.html`).
 - Playwright (Chrome) + axe-core (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) audit on `artifacts/demo/dashboard.html`: 0 axe violations, 0 console/page errors, and 0 horizontal overflow across 1440 px dark/light, 375 px dark/light, 320 px dark, 200% zoom, held-out replay, and reduced-motion views; verified Reset, manual stepping, playback observation highlight, and offscreen IntersectionObserver pause.
 - Full verification (`GUARD_BASE=origin/main bash ./verify --full`): format, lint, types, docs, hygiene, 284 pytest tests, guard diff, and guard commits.
+
+## 2026-12-12 - Targeted design fixes
+
+Kept Experiment notebook as the display heading. Run replay remains a linked second-level heading with smaller body typography. Refreshed desktop and mobile replay captures.

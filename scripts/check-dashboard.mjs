@@ -525,6 +525,13 @@ async function runAutomatedChecks(withBrowser) {
     assert.ok(!/href="http/.test(templateHtml), "External stylesheet or link href forbidden");
   });
 
+  await test("Replay stays a linked section beneath the notebook heading", () => {
+    assert.ok(templateHtml.includes("<h1>Experiment notebook</h1>"));
+    assert.ok(templateHtml.includes('<a href="#replay">Run replay</a>'));
+    assert.ok(templateHtml.includes('el("h2", { id: "replay", text: "Run replay" })'));
+    assert.match(templateHtml, /#replay \{ font: 700 1\.2rem\/1\.3 var\(--sans\)/);
+  });
+
   await test("Embedded dashboard and browser-check JavaScript syntax", () => {
     new vm.Script(dashboardScript, { filename: "template.html" });
     const browserScriptMatch = browserHtml.match(/<script type="module">([\s\S]*?)<\/script>/);
