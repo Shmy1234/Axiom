@@ -31,6 +31,18 @@ All scientific benchmark figures below are **simulated** from `artifacts/demo/re
 
 > **Key scientific takeaway:** Confidence intervals overlap at the 4-seed demo scale, establishing no superiority claim among selectors — BIC posteriors alone claimed a candidate law on all 4 held-out Richards episodes. A 99% chi-square fit screen (`docs/fit-screen.md`) now turns some of those claims into abstentions (1/4 for three selectors, 0/4 for random at budget 9); most Richards curves still fit a library law within the 0.3 log-noise level, so misspecification remains only partly detectable.
 
+### Opt-in Residual-Driven Selector (Negative Result, Simulated)
+
+`python -m axiom.demo --config demo_residual` reruns the `demo` seeds and random streams with query by committee, expected information gain and an opt-in selector that replicates the experiment whose best-law misfit exceeds the 99% chi-square level (`docs/fit-screen.md`). Budget 9:
+
+| Selector | Development Identified (`simulated`) | Held-Out Abstentions (`simulated`) |
+|---|---:|---:|
+| **Residual-driven (opt-in)** | 4/8 (50.0%) | 1/4 (25%) |
+| **Query by committee** | 4/8 (50.0%) | 1/4 (25%) |
+| **Expected information gain** | 5/8 (62.5%) | 1/4 (25%) |
+
+The residual rule fired in 1 of 12 episodes and matched query by committee on every budget row. At 0.3 log-noise it shows no benefit; it was not tuned to change this.
+
 ## Key Engineering Highlights & Design Tradeoffs
 
 - **Strict one-way information boundary (`eval -> select -> hypotheses -> envs`):** Selectors receive only candidate interventions and fitted beliefs — never the hidden simulator law. Independent RNG streams isolate truth parameters, observation noise, candidate pools, and selector randomness (`src/axiom/eval/domains.py`).
