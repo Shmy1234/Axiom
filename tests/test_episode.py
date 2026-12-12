@@ -107,7 +107,7 @@ def test_the_run_record_carries_settings_steps_and_the_decision() -> None:
     assert record["settings"]["times"] == list(TIMES)
     assert record["settings"]["seed"] == 3
     first = record["steps"][0]
-    assert set(first) == {"experiment", "observation", "spent", "posterior"}
+    assert set(first) == {"experiment", "observation", "spent", "posterior", "adequate"}
     observed = episode.steps[0].observation
     assert isinstance(observed, Observation)
     assert first["observation"]["values"] == list(observed.values)

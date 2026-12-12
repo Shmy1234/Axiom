@@ -1,4 +1,9 @@
 # Axiom: context
+## Delivery contract
+- Web. Open directly in the working tool. No marketing homepage.
+- Release scenario: Select a discriminating experiment within budget and abstain on ambiguous held-out families.
+- Use this repository's own ignored .env. Keep the CPU fixture runnable without paid services.
+- Verify failure handling, clean install, packaging and online CPU execution. Record commands and gaps in PROGRESS.md.
 ## Purpose
 Several equations can explain the same observations, so fitting an equation does not establish a scientific law. Axiom helps scientific researchers select budgeted experiments that distinguish competing hypotheses and abstain when evidence is insufficient.
 ## Required release
@@ -43,3 +48,6 @@ Several equations can explain the same observations, so fitting an equation does
 - What should Milestone 2 cover after DampedOscillator?
 - Which held-out families and measurement budgets should define the first evaluation?
 - Which online environment and fallback support the complete CPU workflow?
+
+## Fit screen
+- A winning law is declared only when its absolute fit passes a 99% chi-square screen at the known noise level; see docs/fit-screen.md.

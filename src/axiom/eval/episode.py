@@ -76,5 +76,5 @@ def run_episode(
         data.append((chosen, observation))
         belief = fit(settings.library, data, settings.noise_std)
         spent += observation.cost
-        steps.append(Step(chosen, observation, spent, belief.posterior))
+        steps.append(Step(chosen, observation, spent, belief.posterior, belief.adequate))
     return Episode(tuple(steps), decide(belief, settings.threshold), settings, seed)

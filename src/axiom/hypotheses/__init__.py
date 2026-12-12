@@ -1,7 +1,7 @@
 import math
 from collections.abc import Sequence
 
-from axiom.hypotheses.belief import Belief, bic_posterior, decide
+from axiom.hypotheses.belief import Belief, bic_posterior, decide, fit_is_adequate
 from axiom.hypotheses.data import DomainExperiment, DomainObservation
 from axiom.hypotheses.fitting import fit_candidate, observed_vector
 from axiom.hypotheses.growth import growth_library
@@ -43,4 +43,5 @@ def fit(
             noise_std,
         ),
         {name: law for name, (law, _) in fits.items()},
+        fit_is_adequate(min(rss for _, rss in fits.values()), observed.size, noise_std),
     )

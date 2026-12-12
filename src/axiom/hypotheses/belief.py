@@ -3,13 +3,18 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from scipy.stats import chi2
+
 from axiom.envs import Law
+
+FIT_SCREEN_LEVEL = 0.99
 
 
 @dataclass(frozen=True, slots=True)
 class Belief:
     posterior: Mapping[str, float]
     laws: Mapping[str, Law]
+    adequate: bool = True
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "posterior", MappingProxyType(dict(self.posterior)))
@@ -19,8 +24,14 @@ class Belief:
 def decide(belief: Belief, threshold: float = 0.95) -> str | None:
     if not belief.posterior:
         return None
+    if not belief.adequate:
+        return None
     name = max(belief.posterior, key=lambda k: belief.posterior[k])
     return name if belief.posterior[name] >= threshold else None
+
+
+def fit_is_adequate(best_rss: float, values: int, noise_std: float) -> bool:
+    return best_rss / noise_std**2 <= float(chi2.ppf(FIT_SCREEN_LEVEL, values))
 
 
 def bic_posterior(
