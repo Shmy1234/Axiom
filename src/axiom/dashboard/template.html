@@ -1,66 +1,40 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Axiom: experiment selection results</title>
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #131720;
-  --panel: #1b202b;
-  --panel-2: #232a37;
-  --line: #3b4557;
-  --grid: #343e4e;
-  --control-line: #768399;
-  --text: #f4f1e9;
-  --muted: #c1c9d7;
-  --faint: #a9b4c6;
-  --accent: #a6baff;
-  --accent-text: #b4c5ff;
-  --accent-ink: #142044;
-  --accent-soft: #2a3655;
-  --ok: #83d8c3;
-  --warn: #eeb098;
-  --bad: #f0a99c;
-  --info: #b4c5ff;
-  --s-random: #abb8c9;
-  --s-space: #65c7b4;
-  --s-qbc: #e9a487;
-  --s-eig: #a6baff;
-  --h-a: #a6baff;
-  --h-b: #e9a487;
-  --sans: "Segoe UI", system-ui, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-  --radius: 8px;
-  --gutter: clamp(20px, 4vw, 56px);
-}
-[data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f4ef;
-  --panel: #fffdf8;
-  --panel-2: #efede6;
-  --line: #d4d1c7;
-  --grid: #e5e0d6;
-  --control-line: #747369;
-  --text: #192438;
-  --muted: #45536a;
-  --faint: #546176;
-  --accent: #3458bf;
-  --accent-text: #2d4da9;
-  --accent-ink: #ffffff;
-  --accent-soft: #e8ecfa;
-  --ok: #22675b;
-  --warn: #974728;
-  --bad: #a13429;
-  --info: #2d4da9;
-  --s-random: #556478;
-  --s-space: #24786a;
-  --s-qbc: #a75530;
-  --s-eig: #3458bf;
-  --h-a: #3458bf;
-  --h-b: #a75530;
+  --bg: #f2ece0;
+  --panel: #faf6ed;
+  --panel-2: #eee3d3;
+  --line: #d9cbba;
+  --grid: #e3d7c7;
+  --control-line: #89735d;
+  --text: #35291d;
+  --muted: #665744;
+  --faint: #70614e;
+  --accent: #9b4229;
+  --accent-text: #913d27;
+  --accent-ink: #fff9ef;
+  --accent-soft: #f1ded1;
+  --ok: #3d5a3b;
+  --warn: #913d27;
+  --bad: #8a3227;
+  --info: #365767;
+  --s-random: #5e5550;
+  --s-space: #426b58;
+  --s-qbc: #97572a;
+  --s-eig: #355c72;
+  --h-a: #9b4229;
+  --h-b: #355c72;
+  --sans: "Segoe UI", system-ui, sans-serif;
+  --serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --radius: 5px;
+  --gutter: clamp(16px, 4vw, 64px);
 }
 * { box-sizing: border-box; }
 main:has(noscript .state) #loading, [hidden] { display: none !important; }
@@ -71,30 +45,27 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .skip { position: absolute; left: 20px; top: -100px; padding: 10px 14px; background: var(--panel); z-index: 5; }
 .skip:focus { top: 12px; }
-.wrap { max-width: 1488px; margin: 0 auto; padding: 0 var(--gutter) 64px; }
-.top { border-bottom: 1px solid var(--line); }
-.topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-bottom: 1px solid var(--line); }
-.wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 650; color: var(--text); }
+.wrap { max-width: 1500px; margin: 0 auto; padding: 0 var(--gutter) 64px; }
+.top { border-bottom: 1px solid var(--control-line); }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 62px; border-bottom: 1px solid var(--line); }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; font: 700 24px/1 var(--serif); }
 .wordmark svg { width: 26px; height: 26px; color: var(--accent-text); }
-.topline nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-left: auto; }
-.topline nav a { display: inline-flex; align-items: center; min-height: 36px; color: var(--muted); font-weight: 600; text-decoration: none; }
-.topline nav a:hover { color: var(--accent-text); text-decoration: underline; }
-.brand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 10px 32px; padding: 18px 0 16px; }
-.brand h1 { font: 400 clamp(38px, 4.2vw, 60px)/1.04 var(--serif); letter-spacing: -.04em; margin: 0; }
-.brand p { max-width: 52ch; margin: 0 0 3px; color: var(--muted); font-size: clamp(15px, 1.25vw, 17px); }
-.badges { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding: 9px 0; }
+.topline nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.topline nav a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.topline nav a:first-child { color: var(--accent-text); }
+.topline nav a:hover { text-decoration: underline; }
+.brand { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; padding: 18px 0 10px; }
+.brand h1 { font: 700 clamp(32px, 4vw, 52px)/1.08 var(--serif); letter-spacing: -.05em; margin: 0; }
+.badges { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 0 0 12px; }
 .badge { color: var(--faint); font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 .badge b { color: var(--text); font-weight: 600; }
-.badge.sim b { color: var(--accent-text); }
-.badge.sim::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: var(--accent); vertical-align: .08em; }
+.badge.sim b { color: var(--accent-text); text-transform: uppercase; letter-spacing: .07em; }
 button, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--control-line); border-radius: 6px; min-height: 40px; padding: 6px 12px; max-width: 100%; transition: border-color 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms cubic-bezier(0.23, 1, 0.32, 1), color 140ms cubic-bezier(0.23, 1, 0.32, 1); }
 button, summary { cursor: pointer; }
 button:hover, select:hover { border-color: var(--accent); background: var(--panel-2); }
-button:disabled { opacity: .55; cursor: not-allowed; }
-button:disabled:hover { background: var(--panel); border-color: var(--control-line); }
+button:disabled { color: var(--muted); background: var(--bg); border-color: var(--line); cursor: not-allowed; }
 button[aria-pressed="true"], button[aria-current="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-#theme { background: var(--panel); color: var(--text); flex: 0 0 auto; }
-h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; }
+h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.025em; }
 h2 { font-size: clamp(28px, 2.7vw, 40px); line-height: 1.08; margin: 0 0 6px; }
 h3 { font-size: clamp(20px, 1.8vw, 26px); line-height: 1.14; margin: 0 0 6px; }
 h2[id] { scroll-margin-top: 24px; }
@@ -102,21 +73,33 @@ h2[id] { scroll-margin-top: 24px; }
 main > section { margin-top: 40px; }
 main > section + section { border-top: 1px solid var(--line); padding-top: 28px; }
 main > section:first-child { margin-top: 20px; }
-.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 16px 0 22px; }
-.tile { padding: 15px 16px; min-width: 0; }
-.tile + .tile { border-left: 1px solid var(--line); }
-.tile .k { color: var(--muted); font-size: 13px; }
-.tile .v { font: 400 clamp(22px, 2.5vw, 32px)/1.15 var(--serif); margin: 6px 0; overflow-wrap: anywhere; }
-.tile .n { color: var(--faint); font-size: 13px; }
-.grid2, .replay-grid { display: grid; gap: 14px; min-width: 0; }
+.summary { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 12px 0; border-block: 1px solid var(--line); margin: 16px 0; }
+.summary div { flex: 1 1 15ch; }
+.summary dt { color: var(--muted); font-size: 13px; }
+.summary dd { margin: 2px 0 0; font-weight: 600; }
+.summary small { display: block; font-weight: 400; color: var(--faint); }
+.grid2, .replay-grid { display: grid; gap: 20px; min-width: 0; }
 .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.replay-grid { grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr); }
-.replay-plots, .replay-notes { display: grid; gap: 14px; align-content: start; min-width: 0; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(14px, 1.7vw, 24px); min-width: 0; }
-.panel .cap, .cap { color: var(--faint); font-size: 13px; margin: 0 0 12px; }
-.plot { background: var(--panel); border-top: 2px solid var(--accent); }
-.evidence { background: var(--panel-2); }
+.replay-grid {
+  grid-template-areas: "trajectory margin" "notes margin";
+  grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.trajectory-page { grid-area: trajectory; padding: clamp(14px, 2.3vw, 32px) clamp(14px, 2.3vw, 32px) 0; min-width: 0; }
+.replay-notes { grid-area: notes; display: grid; gap: 20px; align-content: start; padding: clamp(14px, 2.3vw, 32px); min-width: 0; }
+.replay-margin { grid-area: margin; align-self: stretch; border-left: 1px solid var(--line); padding: clamp(14px, 2vw, 28px); background: #f6eee1; min-width: 0; }
+.replay-margin h3 { margin-top: 22px; }
+.replay-plots { display: grid; gap: 18px; }
+.panel { padding: 13px 0; min-width: 0; }
+.panel .cap, .cap { color: var(--faint); font-size: 13px; margin: 0 0 10px; }
+.plot { padding: 0; }
+.plot + .plot, .posterior-view { border-top: 1px solid var(--line); padding-top: 16px; }
+.plot > svg { background: #f8f0e3; border: 1px solid var(--line); }
+.evidence { border-top: 1px solid var(--line); margin-top: 20px; }
 .chart-set, .cost-panel { margin-top: 14px; }
+.chart-set > .panel { border-top: 2px solid var(--line); }
 svg { display: block; width: 100%; height: auto; max-width: 100%; }
 svg text { fill: var(--muted); font: 12px var(--mono); }
 svg .axis line { stroke: var(--control-line); }
@@ -144,12 +127,27 @@ td button { margin: 3px; }
 .nav-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
 .status { color: var(--muted); font: 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 .step-strip { margin: 0; }
-.step-options { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.step-options button { min-width: 38px; padding: 6px 10px; }
-.replay-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0 12px; border-top: 1px solid var(--line); }
-.replay-transport .status { margin-left: auto; }
-.plot-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 18px; }
-.plot-tools .measurements { flex: 1 1 260px; }
+.replay-transport { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 0 0 14px; }
+.replay-transport #step-pos { min-width: 0; }
+#step-play { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 650; min-width: 82px; }
+#step-play:hover:not(:disabled) { background: var(--accent-text); }
+#step-all[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+#step-play:disabled { color: var(--muted); background: var(--bg); border-color: var(--line); }
+.budget-label { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+.budget-label strong { font: 700 22px/1.18 var(--serif); }
+.budget-meter { display: block; width: 100%; height: 12px; margin-top: 6px; }
+.budget-meter::-webkit-meter-bar { background: var(--panel-2); border: 0; border-radius: 0; }
+.budget-meter::-webkit-meter-optimum-value { background: var(--accent); }
+.budget-meter::-moz-meter-bar { background: var(--accent); }
+.step-options { display: grid; gap: 0; margin: 0 0 10px; max-height: 19rem; overflow: auto; }
+.step-options button { display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 8px; align-items: baseline; min-width: 0; padding: 8px 10px; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+.step-options button:hover { background: var(--panel-2); }
+.step-options button:focus-visible { outline-offset: -3px; }
+.step-options button[aria-current="true"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 3px 0 var(--accent); }
+.step-order, .step-cost { font: 12px/1.5 var(--mono); }
+.step-cost { text-align: right; }
+.plot-tools { display: grid; justify-items: start; gap: 0; margin-top: 8px; }
+.plot-tools .measurements { max-width: 100%; }
 .truth-control { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; width: fit-content; cursor: pointer; font-size: 14px; color: var(--text); }
 .truth-control input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .candidate-head .legend, .candidate-head span { display: inline-flex; align-items: center; }
@@ -181,39 +179,35 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @keyframes observation { from { opacity: .2; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  .new-observation { animation: observation 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .new-observation { animation: observation 140ms cubic-bezier(0.23, 1, 0.32, 1); }
 }
 @media (prefers-reduced-motion: reduce) {
   button, select { transition: none; }
 }
-@media (max-width: 980px) {
-  .replay-grid { grid-template-columns: minmax(0, 1.45fr) minmax(15rem, 1fr); }
-  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tile:nth-child(4) { border-left: 0; }
-  .tile:nth-child(n+4) { border-top: 1px solid var(--line); }
+@media (max-width: 1024px) {
+  .replay-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .replay-transport { justify-content: flex-start; }
 }
 @media (max-width: 720px) {
-  .topline { flex-wrap: wrap; padding: 10px 0; gap: 4px 12px; }
-  .topline nav { order: 1; flex-basis: 100%; margin: 0; gap: 0 17px; }
-  .brand, .grid2, .replay-grid { grid-template-columns: minmax(0, 1fr); }
-  .brand { gap: 8px; }
+  .topline { flex-wrap: wrap; padding: 10px 0 2px; gap: 4px 12px; }
+  .topline nav { flex-basis: 100%; gap: 0 14px; }
+  .topline nav a { min-height: 44px; font-size: 13px; }
+  .grid2, .replay-grid { grid-template-columns: minmax(0, 1fr); }
+  .replay-grid { grid-template-areas: "trajectory" "margin" "notes"; }
+  .trajectory-page { padding-bottom: 10px; }
+  .replay-margin { border: 0; border-block: 1px solid var(--line); }
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .replay-transport .status { margin-left: 0; flex: 1 0 100%; }
-  button, select, .step-options button { min-height: 44px; }
-  .truth-control { min-height: 44px; }
+  .nav-row .status { flex-basis: 100%; }
+  button, select, .step-options button, .truth-control { min-height: 44px; }
+  .filter-label { flex-basis: 100%; }
 }
 @media (max-width: 520px) {
   .controls { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .controls label:nth-child(1), .controls label:nth-child(2) { grid-column: span 3; }
+  .controls label:nth-child(-n+2) { grid-column: span 3; }
   .controls label:nth-child(3) { grid-column: span 4; }
   .controls label:nth-child(4) { grid-column: span 2; }
-}
-@media (max-width: 460px) {
-  .tiles { grid-template-columns: minmax(0, 1fr); }
-  .tile + .tile { border-top: 1px solid var(--line); border-left: 0; }
-  .badge { font-size: 11px; }
-  .nav-row .status { flex-basis: 100%; }
-  .filter-label { flex-basis: 100%; }
+  .replay-transport .step-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  #step-play { grid-column: span 2; }
 }
 @media (forced-colors: active) {
   :focus-visible { outline-color: Highlight; }
@@ -239,11 +233,9 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
         <a href="#cases">Outcomes</a>
         <a href="#methodology">Methodology</a>
       </nav>
-      <button id="theme" type="button" aria-label="Switch to light theme" aria-pressed="false">Light theme</button>
     </div>
     <div class="brand">
-      <h1>Discovery notebook</h1>
-      <p>Replay budgeted experiments on seeded simulators. See how each measurement shifts the evidence for competing laws.</p>
+      <h1>Experiment notebook</h1>
     </div>
     <div id="meta" class="badges" aria-label="Simulation settings"></div>
   </header>
@@ -433,7 +425,6 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const section = el("section", { "aria-labelledby": "cmp" }, [
       el("h2", { id: "cmp", text: "Selector comparison" }),
       el("p", { class: "lede", text: "Compare correct identification on development laws and correct abstention on held-out laws. Points show simulated rates at each budget. Whiskers show 95% Wilson intervals." }),
-      tiles(d),
       selectorLegend(),
     ]);
     const budgets = [...new Set(d.rows.map((r) => r.budget))].sort((a, b) => a - b);
@@ -455,7 +446,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       ]));
       if (rows.length) section.append(rateTable(rows, DOMAIN_LABEL[domain] || domain));
     }
-    section.append(costTable(d));
+    section.append(costTable(d), summary(d));
     return section;
   }
 
@@ -498,25 +489,17 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     ]);
   }
 
-  function tiles(d) {
+  function summary(d) {
     const eps = d.episodes;
-    const count = (pred) => eps.filter(pred).length;
     const dev = eps.filter((e) => e.truth_kind === "development");
     const held = eps.filter((e) => e.truth_kind === "held_out");
-    const wrong = count((e) => outcome(e) === "wrong");
-    const best = {};
-    for (const s of SELECTORS) {
-      const mine = dev.filter((e) => e.selector === s);
-      if (mine.length) best[s] = mine.filter((e) => outcome(e) === "correct").length / mine.length;
-    }
-    const top = Object.entries(best).sort((a, b) => b[1] - a[1])[0];
-    const tile = (k, v, n) => el("div", { class: "tile" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), el("div", { class: "n", text: n })]);
-    return el("div", { class: "tiles", role: "group", "aria-label": "Run summary" }, [
-      tile("Episodes", String(eps.length), `${Array.from(new Set(eps.map((e) => e.domain))).map((x) => DOMAIN_LABEL[x] || x).join(" and ")}; ${SELECTORS.length} selectors; seeds ${(d.settings.seeds || []).join(", ")}`),
-      tile("Development laws identified", dev.length ? pct(count((e) => e.truth_kind === "development" && outcome(e) === "correct") / dev.length) : "n/a", `at the full episode budget of ${d.settings.episode_budget}; simulated`),
-      tile("Highest observed identification", top ? SEL_LABEL[top[0]] : "n/a", top ? `${pct(top[1])} of its development episodes; simulated, ties use display order; compare intervals below` : "no development episodes"),
-      tile("Held-out laws abstained on", held.length ? pct(count((e) => e.truth_kind === "held_out" && e.decision == null) / held.length) : "n/a", "correct behaviour when no candidate is true; simulated"),
-      tile("Wrong law claimed", `${wrong} / ${eps.length}`, `posterior threshold ${d.settings.threshold}; simulated`),
+    const wrong = eps.filter((e) => outcome(e) === "wrong").length;
+    const stat = (label, value, note) => el("div", {}, [el("dt", { text: label }), el("dd", {}, [value, el("small", { text: note })])]);
+    return el("dl", { class: "summary", "aria-label": "Simulated run summary" }, [
+      stat("Episodes", String(eps.length), `${new Set(eps.map((e) => e.selector)).size} selectors, seeds ${(d.settings.seeds || []).join(", ")}`),
+      stat("Development laws identified", dev.length ? pct(dev.filter((e) => outcome(e) === "correct").length / dev.length) : "n/a", "At full episode budget, simulated"),
+      stat("Held-out laws abstained on", held.length ? pct(held.filter((e) => e.decision == null).length / held.length) : "n/a", "Correct for held-out truth, simulated"),
+      stat("Wrong law claimed", `${wrong} / ${eps.length}`, `Posterior threshold ${d.settings.threshold}, simulated`),
     ]);
   }
 
@@ -559,7 +542,6 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   function replaySection(d) {
     const section = el("section", { "aria-labelledby": "replay" }, [
       el("h2", { id: "replay", text: "Run replay" }),
-      el("p", { class: "lede", text: "Choose a recorded episode, then step through the observations, candidate fits and final decision. All experiments are simulated." }),
     ]);
     const pickers = {};
     const keys = [["domain", "Environment"], ["truth", "Hidden law"], ["selector", "Selector"], ["seed", "Seed"]];
@@ -699,7 +681,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     }
     const plots = el("div", { class: "replay-plots" });
     const fits = el("div");
-    const notes = el("details", { class: "panel", open: !matchMedia("(max-width: 720px)").matches }, [
+    const notes = el("details", { open: true }, [
       el("summary", { text: "Candidate equations and fits" }), fits,
     ]);
     const truth = el("input", { id: "show-truth", type: "checkbox", checked: true });
@@ -727,18 +709,21 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     truth.addEventListener("change", () => transport.refresh());
     view.pause = transport.pause;
     view.syncMotion = transport.syncMotion;
-    view.append(
-      transport.bar,
-      el("div", { class: "replay-grid" }, [
-        el("div", { class: "replay-plots" }, [plots, el("div", { class: "plot-tools" }, [truthControl, measurements]), history]),
-        el("aside", { class: "replay-notes", "aria-label": "Episode notebook" }, [notes, decision]),
+    view.append(transport.bar, el("div", { class: "replay-grid" }, [
+      el("div", { class: "trajectory-page" }, [plots, el("div", { class: "plot-tools" }, [truthControl, measurements])]),
+      el("aside", { class: "replay-margin", "aria-label": "Experiment log and budget" }, [
+        transport.budget,
+        el("h3", { text: "Experiment log" }),
+        transport.timeline,
+        el("details", {}, [
+          el("summary", { text: "Full log and posterior weights" }),
+          el("p", { class: "cap", text: "Complete simulated episode, including steps beyond the current replay frame." }),
+          experiments,
+        ]),
+        decision,
       ]),
-      el("div", { class: "panel chart-set" }, [
-        el("h3", { text: "Experiments chosen" }),
-        el("p", { class: "cap", text: "Complete episode log with recorded posterior weights, including steps beyond the current replay frame. Select a step to inspect it. Simulated." }),
-        experiments,
-      ]),
-    );
+      el("div", { class: "replay-notes" }, [notes, history]),
+    ]));
     transport.setStep(0);
     return view;
   }
@@ -755,14 +740,24 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const play = el("button", { id: "step-play", type: "button", text: "Play", "aria-pressed": "false" });
     const status = el("span", { id: "step-pos", class: "status", role: "status" });
     const motionNote = el("span", { class: "status", text: "Reduced motion: use step controls to replay." });
-    const buttons = ep.steps.map((_, i) => el("button", {
-      type: "button", text: String(i + 1), "aria-label": `Experiment step ${i + 1}`,
+    const spentLabel = el("span", { class: "status" });
+    const meter = el("meter", { class: "budget-meter", min: 0, max: Math.max(0, budget), "aria-label": "Experiment budget spent" });
+    const budgetBlock = el("div", {}, [
+      el("div", { class: "budget-label" }, [el("strong", { text: "Experiment budget" }), spentLabel]),
+      meter,
+    ]);
+    const buttons = ep.steps.map((step, i) => el("button", {
+      type: "button", "aria-label": `Experiment step ${i + 1}`,
       on: { click: () => setStep(i + 1) },
-    }));
-    const timeline = el("div", { class: "step-options", role: "group", "aria-label": "Experiment timeline" }, buttons);
-    const actions = el("div", { class: "nav-row step-strip", role: "toolbar", "aria-label": "Step replay controls" }, [prior, next, all, reset, play]);
+    }, [
+      el("span", { class: "step-order", text: String(i + 1).padStart(2, "0") }),
+      el("span", { text: "n0" in step.experiment ? `N0 = ${sig(step.experiment.n0)}` : `Prey ${sig(step.experiment.prey0)}, predator ${sig(step.experiment.predator0)}` }),
+      el("span", { class: "step-cost", text: `+${fmt(step.observation.cost, 1)}` }),
+    ]));
+    const timeline = el("div", { class: "step-options experiment-log", role: "group", "aria-label": "Experiment timeline" }, buttons);
+    const actions = el("div", { class: "nav-row step-strip", role: "toolbar", "aria-label": "Step replay controls" }, [play, reset, prior, next, all]);
     arrowGroup(actions, "button", "horizontal");
-    arrowGroup(timeline, "button", "horizontal");
+    arrowGroup(timeline, "button", "vertical");
 
     function draw(step, highlight = false) {
       shown = step;
@@ -771,6 +766,8 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       const progress = shown ? `Step ${shown} of ${total}` : `Showing all ${total} experiments`;
       const resolution = shown === total ? (ep.decision == null ? " · Final decision: abstain" : ` · Final decision: ${law(ep.decision)}`) : "";
       status.textContent = `${progress} · ${fmt(spent, 1)} spent · ${fmt(Math.max(0, budget - spent), 1)} left${resolution}`;
+      meter.setAttribute("value", String(spent));
+      spentLabel.textContent = `${fmt(spent, 1)} / ${fmt(budget, 1)} cost units`;
       prior.disabled = limit <= 1;
       next.disabled = limit >= total;
       all.setAttribute("aria-pressed", String(shown === 0));
@@ -831,7 +828,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       }
     });
     syncMotion();
-    return { bar: el("div", { class: "replay-transport" }, [actions, timeline, status, motionNote]), pause, syncMotion, setStep, refresh: () => draw(shown) };
+    return { bar: el("div", { class: "replay-transport" }, [actions, status, motionNote]), budget: budgetBlock, timeline, pause, syncMotion, setStep, refresh: () => draw(shown) };
   }
 
 
@@ -886,8 +883,9 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const tmax = Math.max(...ep.steps.flatMap((step) => step.experiment.times));
     const low = domain.length ? Math.min(...domain) : 1;
     const high = domain.length ? Math.max(...domain) : 10;
+    const wide = matchMedia("(min-width: 1100px)").matches;
     return frame({
-      width: 488, height: 236, x: [0, tmax], y: [low * .8, high * 1.25], logY: true,
+      width: wide ? 760 : 488, height: wide ? 320 : 236, x: [0, tmax], y: [low * .8, high * 1.25], logY: true,
       xLabel: "Time (simulation units)", yLabel: "Individuals (log scale)",
       label: label + " trajectories and recorded observations",
     });
@@ -920,6 +918,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const limit = shown || ep.steps.length;
     const steps = ep.steps.slice(0, limit);
     const current = steps[limit - 1];
+    const previous = shown > 1 ? steps[limit - 2] : null;
     const init = "n0" in current.experiment
       ? `N0 = ${sig(current.experiment.n0)}`
       : `prey ${sig(current.experiment.prey0)}, predator ${sig(current.experiment.predator0)}`;
@@ -935,6 +934,15 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
           }));
         });
         legend.push(legendItem("Hidden truth", css("--faint"), { dash: "3 4" }));
+      }
+      if (previous?.fits && ep.library.some((name) => previous.fits[name])) {
+        ep.library.forEach((name, i) => {
+          const fit = previous.fits[name];
+          if (fit) f.root.append(populationCurve(f, key, fit.curve, {
+            class: "previous-fit", stroke: hypoColor(i), opacity: .55, "stroke-width": 1.5, "stroke-dasharray": "2 5",
+          }));
+        });
+        legend.push(legendItem("Previous step fits", css("--muted"), { dash: "2 5" }));
       }
       ep.library.forEach((name, i) => {
         const fit = current.fits?.[name];
@@ -1082,14 +1090,6 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     ]));
   }
 
-  const theme = document.getElementById("theme");
-  const stored = (() => { try { return localStorage.getItem("axiom-theme"); } catch (e) { return null; } })();
-  function applyTheme(t) {
-    document.documentElement.dataset.theme = t;
-    theme.textContent = t === "dark" ? "Light theme" : "Dark theme";
-    theme.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
-    theme.setAttribute("aria-pressed", String(t === "light"));
-  }
   let current = null;
   window.addEventListener("hashchange", () => {
     if (skipHash && location.hash === skipHash) {
@@ -1109,20 +1109,8 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       render(current);
     }
   });
-  const lightPreference = matchMedia("(prefers-color-scheme: light)");
-  let chosenTheme = stored === "light" || stored === "dark" ? stored : null;
-  const systemTheme = () => lightPreference.matches ? "light" : "dark";
-  applyTheme(chosenTheme || systemTheme());
-  lightPreference.addEventListener?.("change", () => { if (!chosenTheme) applyTheme(systemTheme()); });
   reducedMotion.addEventListener?.("change", () => activeReplay?.syncMotion());
   document.addEventListener?.("visibilitychange", () => { if (document.hidden && activeReplay) activeReplay.pause(); });
-  theme.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    chosenTheme = next;
-    applyTheme(next);
-    try { localStorage.setItem("axiom-theme", next); } catch (e) { void e; }
-  });
-
   let data;
   try {
     data = JSON.parse(document.getElementById("axiom-data").textContent);
