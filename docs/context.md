@@ -51,3 +51,4 @@ Several equations can explain the same observations, so fitting an equation does
 
 ## Fit screen
 - A winning law is declared only when its absolute fit passes a 99% chi-square screen at the known noise level; see docs/fit-screen.md.
+- Opt-in residual-driven selection (`--config demo_residual`) is compared on identical seeds; it currently matches query by committee.

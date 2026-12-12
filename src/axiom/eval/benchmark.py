@@ -27,6 +27,7 @@ from axiom.select import (
     ExpectedInformationGain,
     QueryByCommittee,
     RandomSelector,
+    ResidualSelector,
     Selector,
     SpaceFillingSelector,
 )
@@ -46,6 +47,7 @@ class BenchmarkConfig:
     pool_size: int
     information_gain_samples: int
     threshold: float
+    selectors: tuple[str, ...] = SELECTOR_NAMES
 
     @property
     def episode_budget(self) -> float:
@@ -68,7 +70,19 @@ DEMO = BenchmarkConfig("demo", (GROWTH,), (0, 1, 2, 3), (3.0, 6.0, 9.0), 0.3, _T
 DEMO_PREDATOR_PREY = BenchmarkConfig(
     "demo_predator_prey", (PREDATOR_PREY,), (0,), (3.0, 6.0, 9.0), 0.3, _TIMES, 32, 64, 0.95
 )
-CONFIGS = {config.name: config for config in (SMOKE, DEMO, DEMO_PREDATOR_PREY, FULL)}
+DEMO_RESIDUAL = BenchmarkConfig(
+    "demo_residual",
+    (GROWTH,),
+    DEMO.seeds,
+    DEMO.budgets,
+    0.3,
+    _TIMES,
+    32,
+    64,
+    0.95,
+    ("query_by_committee", "expected_information_gain", "residual"),
+)
+CONFIGS = {config.name: config for config in (SMOKE, DEMO, DEMO_PREDATOR_PREY, DEMO_RESIDUAL, FULL)}
 
 
 def make_selector(name: str, config: BenchmarkConfig, seed: int) -> Selector:
@@ -78,7 +92,11 @@ def make_selector(name: str, config: BenchmarkConfig, seed: int) -> Selector:
         return SpaceFillingSelector()
     if name == "query_by_committee":
         return QueryByCommittee()
-    return ExpectedInformationGain(config.noise_std, config.information_gain_samples, seed)
+    if name == "residual":
+        return ResidualSelector()
+    if name == "expected_information_gain":
+        return ExpectedInformationGain(config.noise_std, config.information_gain_samples, seed)
+    raise ValueError(f"unknown selector: {name}")
 
 
 Case = tuple[int, DomainSpec, int, LawSpec, str, int]
@@ -143,6 +161,7 @@ def _report(
             "threshold": config.threshold,
             "seeds": list(config.seeds),
             "episode_budget": config.episode_budget,
+            "selectors": list(config.selectors),
         },
         "rows": summarize(outcomes),
         "identification_cost": summarize_identification(costs),
@@ -160,7 +179,7 @@ def run_benchmark(
     index: list[dict[str, Any]] = []
     for domain_index, domain, law_index, spec, kind, seed in _cases(config):
         streams = episode_streams(domain_index, law_index, seed)
-        for selector in SELECTOR_NAMES:
+        for selector in config.selectors:
             episode = _episode(config, domain, spec, streams, selector)
             name = _episode_name(domain.name, selector, spec, seed)
             (out / "episodes" / f"{name}.json").write_text(episode.to_json(), encoding="utf-8")

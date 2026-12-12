@@ -29,3 +29,19 @@ the terminal claim, budget slices and sustained identification. Never read truth
 in the decision path. Replay the recorded rejection only at resolution. Test a
 confident omitted Richards law, supported logistic control, prefix consistency,
 empty budget and serialized evidence. Keep historical records readable.
+
+## Residual-driven selector (opt-in)
+
+`fit` records, per past experiment, the best-posterior law's squared log
+residual over noise variance. `ResidualSelector` divides each by the 99%
+chi-square quantile for that experiment's value count. If any exceeds 1 it
+picks the pool candidate nearest (log initial conditions) the worst
+experiment, replicating the misfit region; otherwise it defers to query by
+committee. Misaligned residuals and empty pools raise. It runs only in
+`python -m axiom.demo --config demo_residual`, paired with QBC and EIG on the
+`demo` seeds and streams; the notebook lists only selectors present in a run.
+
+Result (simulated, 2026-12-12): the rule fired in 1 of 12 episodes and every
+budget row matched QBC (held-out abstention 1/4 at budget 9). At 0.3
+log-noise single-experiment misfit rarely clears the 99% level, so this
+policy shows no benefit at demo scale.

@@ -15,6 +15,7 @@ class Belief:
     posterior: Mapping[str, float]
     laws: Mapping[str, Law]
     adequate: bool = True
+    residuals: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "posterior", MappingProxyType(dict(self.posterior)))
