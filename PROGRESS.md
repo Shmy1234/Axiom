@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Current goal
-Complete the `agent/v4-polish` staged replay choreography, video walkthrough notes, refreshed screenshots, and full verification before merging to `main`.
+Ship the `design/v5` desert field notebook redesign of the generated dashboard (`src/axiom/dashboard/template.html`): one fixed cream and rust palette, no theme switching, two-page replay spread with the experiment log and budget in the right margin.
 
 ## Works (verified this session)
+- design/v5: `./verify --fast` passes and `node scripts/check-dashboard.mjs --browser` passes 8/8; screenshots in `docs/images/` recaptured at 1440x900 and 390x844 with Playwright, 0 horizontal overflow and 0 page errors.
 - `src/axiom/dashboard/template.html`: added the `Reset` replay control, staged playback choreography (decision stays `Pending` / `Awaiting final step` until the final step; posterior chart shows only recorded points through the active step; newest observation dots fade over 220 ms during playback while manual stepping and the final step settle immediately), automatic pause on `visibilitychange` and offscreen `IntersectionObserver`, and `prefers-reduced-motion: reduce` fallback (disables Play, surfaces step-control note, removes CSS transitions/animations).
 - `docs/design/motion.md`: documented the replay choreography sheet (Context, Transformation, Resolution beats, data provenance, interruption rules, reduced-motion fallback, and rejected animations).
 - `docs/video-notes.md`: recorded the one-command demo (`python -m axiom.demo`), 1440 px walkthrough click path, labeled metrics verified against `artifacts/demo/report.json` and `README.md`, and the core design highlight.

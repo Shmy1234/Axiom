@@ -4,7 +4,7 @@
 
 `Python 3.11` · `NumPy / SciPy` · `Self-Contained HTML Replay` · `284 pytest tests (measured)` · `13 browser checks (measured)` · `CPU-Only · Zero API Keys`
 
-![Axiom dark discovery notebook replaying a held-out Richards law episode with fitted candidate curves, equations, and posterior trajectory](docs/images/dashboard-dark.png)
+![Axiom field notebook replaying a held-out Richards law episode, with the trajectory plot on the left and the experiment log and budget in the right margin](docs/images/dashboard-dark.png)
 
 ## Headline Performance & Verification Results
 
@@ -36,7 +36,7 @@ All scientific benchmark figures below are **simulated** from `artifacts/demo/re
 - **Strict one-way information boundary (`eval -> select -> hypotheses -> envs`):** Selectors receive only candidate interventions and fitted beliefs — never the hidden simulator law. Independent RNG streams isolate truth parameters, observation noise, candidate pools, and selector randomness (`src/axiom/eval/domains.py`).
 - **Held-out structural misspecification testing:** Both domains include hidden laws outside the candidate library (`Richards` in population growth, `Holling III` in predator-prey), exposing how BIC posteriors behave when no candidate equation is true.
 - **Deterministic replay with prefix-consistent budgets:** Bounded log-space parameter fitting refits after every whole experiment, producing reproducible episode JSON (`artifacts/demo/report.json`) with Wilson rate intervals and Student-t cost intervals.
-- **Zero-dependency offline discovery notebook:** `python -m axiom.demo` compiles a single self-contained `artifacts/demo/dashboard.html` with dark/light WCAG AA themes, URL-fragment deep links, keyboard navigation, step-by-step posterior replay, and 375 px mobile responsiveness — requiring no server or cloud account.
+- **Zero-dependency offline discovery notebook:** `python -m axiom.demo` compiles a single self-contained `artifacts/demo/dashboard.html` with one fixed WCAG AA paper palette, URL-fragment deep links, keyboard navigation, step-by-step posterior replay, and 375 px mobile responsiveness — requiring no server or cloud account.
 
 ## System Architecture
 
@@ -96,11 +96,13 @@ python -m axiom.dashboard artifacts/smoke --out artifacts/smoke/dashboard.html
 **What to explore:** Open **Run replay**, press **Reset** then **Play** to watch posterior trajectories evolve per experiment, toggle **Show hidden truth**, then switch **Hidden law** to **Richards** under **Held-out truth** to watch a confident wrong claim unfold in real time.
 
 <details>
-<summary>Additional captures: Light theme (1280 px) and Mobile layout (375 px)</summary>
+<summary>Additional captures: Logistic replay (1440 px) and mobile layouts (390 px)</summary>
 
-![Warm ivory light theme discovery notebook replaying a Logistic identification with candidate curve fits, equations, and posterior trajectory](docs/images/dashboard-light.png)
+![Field notebook replaying a Logistic identification with candidate curve fits and the experiment log](docs/images/dashboard-light.png)
 
-![Mobile 375px discovery notebook with single-column layout, trajectory plot, and zero horizontal overflow](docs/images/dashboard-mobile.png)
+![Mobile 390 px notebook with stacked run pickers, replay controls and trajectory plot](docs/images/dashboard-mobile.png)
+
+![Mobile 390 px replay of the held-out Richards episode](docs/images/dashboard-dark-mobile.png)
 
 </details>
 
@@ -113,7 +115,7 @@ node scripts/check-dashboard.mjs --browser
 ```
 
 - `./verify --fast` / `--full` runs Ruff format & lint, strict Mypy, documentation/hygiene/diff/commit guards, and the full 284-test Pytest suite (use `bash ./verify --fast` on Windows PowerShell).
-- `node scripts/check-dashboard.mjs --browser` verifies embedded JS syntax, WCAG AA dark/light contrast, replay controls, filters, URL-fragment roundtrip, and 375 px / 1280 px overflow in headless Chrome.
+- `node scripts/check-dashboard.mjs --browser` verifies embedded JS syntax, WCAG AA palette contrast, replay controls, filters, URL-fragment roundtrip, and 375 px / 1280 px overflow in headless Chrome.
 - Full verification status is tracked in [PROGRESS.md](PROGRESS.md).
 
 ## Scope & Limitations

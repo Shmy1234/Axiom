@@ -142,20 +142,16 @@ await check("Outcome filters, selector filters, and runs survive URL-fragment ro
   assert(doc.querySelector('[data-f="held_out"]').getAttribute("aria-pressed") === "true", "Linked outcome filter did not open");
   assert(doc.querySelector('[data-s="expected_information_gain"]').getAttribute("aria-pressed") === "true", "Linked selector filter did not open");
 });
-await check("Theme toggle preserves selected run, filters, and keyboard focus", async () => {
+await check("The experiment log moves the replay and budget together", async () => {
   const doc = await mount(fixture);
-  doc.querySelector('[data-s="random"]').click();
-  const initial = doc.documentElement.dataset.theme;
-  const expected = initial === "dark" ? "light" : "dark";
-  const theme = doc.querySelector("#theme");
-  theme.focus();
-  theme.click();
-  assert(doc.documentElement.dataset.theme === expected, "Theme did not switch to " + expected);
-  assert(theme.getAttribute("aria-pressed") === String(expected === "light"), "Theme aria-pressed did not update");
-  assert(theme.getAttribute("aria-label") === (expected === "light" ? "Switch to dark theme" : "Switch to light theme"), "Theme aria-label did not update");
-  assert(doc.activeElement === theme, "Theme button lost focus");
-  assert(doc.querySelector("#pick-truth").value === "logistic", "Theme changed the selected run");
-  assert(doc.querySelector('[data-s="random"]').getAttribute("aria-pressed") === "true", "Theme dropped selector filter");
+  const log = doc.querySelector(".experiment-log");
+  const first = log.querySelector("button");
+  first.focus();
+  first.click();
+  assert(doc.activeElement === first, "Log selection lost keyboard focus");
+  assert(first.getAttribute("aria-current") === "true", "Log did not indicate the active step");
+  assert(doc.querySelector("#step-pos").textContent.includes("Step 1 of 2"), "Log did not seek to step 1");
+  assert(doc.querySelector(".budget-meter").value === 1.2, "Budget did not update with the selected step");
 });
 await check("Returning to the unfiltered URL clears outcome and selector filters", async () => {
   const doc = await mount(fixture);
