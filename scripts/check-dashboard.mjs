@@ -75,8 +75,7 @@ function extractDashboardScript(html) {
   return match[1];
 }
 
-function createFakeDom(payloadText, initialHash = "", opts = {}) {
-  const prefersLight = !!opts.prefersLight;
+function createFakeDom(payloadText, initialHash = "") {
   const doc = {
     activeElement: null,
     documentElement: null,
@@ -295,25 +294,18 @@ function createFakeDom(payloadText, initialHash = "", opts = {}) {
   }
 
   const htmlEl = new FakeElement("html", doc);
-  htmlEl.dataset.theme = "dark";
   const bodyEl = new FakeElement("body", doc);
   const metaEl = new FakeElement("div", doc);
   metaEl.id = "meta";
-  const themeEl = new FakeElement("button", doc);
-  themeEl.id = "theme";
-  themeEl.setAttribute("aria-label", "Switch to light theme");
-  themeEl.setAttribute("aria-pressed", "false");
-  themeEl.textContent = "Light";
   const mainEl = new FakeElement("main", doc);
   mainEl.id = "main";
   const dataEl = new FakeElement("script", doc);
   dataEl.id = "axiom-data";
   dataEl.textContent = payloadText;
-  bodyEl.append(metaEl, themeEl, mainEl, dataEl);
+  bodyEl.append(metaEl, mainEl, dataEl);
   htmlEl.append(bodyEl);
   doc.documentElement = htmlEl;
 
-  const storage = new Map();
   const winListeners = new Map();
   const location = { hash: initialHash };
   const history = {
@@ -325,18 +317,10 @@ function createFakeDom(payloadText, initialHash = "", opts = {}) {
     document: doc,
     location,
     history,
-    localStorage: {
-      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
-      setItem: (k, v) => storage.set(k, String(v)),
-    },
     getComputedStyle: () => ({
       getPropertyValue: (name) => (name === "--accent" ? "#fbbf24" : "#9aa3ae"),
     }),
-    matchMedia: (query) => ({
-      matches: query.includes("prefers-color-scheme: light")
-        ? prefersLight
-        : false,
-    }),
+    matchMedia: () => ({ matches: false }),
     setInterval: () => 1,
     clearInterval: () => {},
     URLSearchParams,
@@ -349,7 +333,7 @@ function createFakeDom(payloadText, initialHash = "", opts = {}) {
       for (const fn of winListeners.get("hashchange") || []) fn();
     },
   };
-  return { doc, windowObj, storage };
+  return { doc, windowObj };
 }
 
 function sampleFixture() {
@@ -451,9 +435,9 @@ function sampleFixture() {
   };
 }
 
-function runDashboardInVm(scriptText, payload, initialHash = "", opts = {}) {
+function runDashboardInVm(scriptText, payload, initialHash = "") {
   const payloadText = typeof payload === "string" ? payload : JSON.stringify(payload);
-  const env = createFakeDom(payloadText, initialHash, opts);
+  const env = createFakeDom(payloadText, initialHash);
   const context = vm.createContext({
     window: env.windowObj,
     document: env.doc,
@@ -531,7 +515,7 @@ async function runAutomatedChecks(withBrowser) {
 
   await test("Template HTML structure and self-contained offline invariants", () => {
     assert.ok(templateHtml.startsWith("<!DOCTYPE html>"));
-    assert.ok(templateHtml.includes('<html lang="en" data-theme="dark">'));
+    assert.ok(templateHtml.includes('<html lang="en">'));
     assert.ok(templateHtml.includes('class="skip" href="#main"'));
     assert.ok(templateHtml.includes('<main id="main" tabindex="-1">'));
     assert.ok(templateHtml.includes("<noscript>"));
@@ -548,26 +532,22 @@ async function runAutomatedChecks(withBrowser) {
     new vm.Script(`(async () => {\n${browserScriptMatch[1]}\n})`, { filename: "dashboard-checks.html" });
   });
 
-  await test("Dark and light theme tokens satisfy WCAG AA contrast ratios", () => {
+  await test("Notebook palette tokens satisfy WCAG AA contrast ratios", () => {
     const styleMatch = templateHtml.match(/<style>([\s\S]*?)<\/style>/);
     assert.ok(styleMatch, "Missing style block");
-    const themes = [
-      ["dark", extractThemeVars(styleMatch[1], ":root")],
-      ["light", extractThemeVars(styleMatch[1], '[data-theme="light"]')],
-    ];
-    for (const [label, vars] of themes) {
-      for (const token of ["--text", "--muted", "--faint", "--accent-text", "--ok", "--bad", "--info"]) {
-        const onPanel = contrastRatio(vars[token], vars["--panel"]);
-        const onBg = contrastRatio(vars[token], vars["--bg"]);
-        assert.ok(onPanel >= 4.5, `${label} ${token} on --panel contrast ${onPanel.toFixed(2)} < 4.5`);
-        assert.ok(onBg >= 4.5, `${label} ${token} on --bg contrast ${onBg.toFixed(2)} < 4.5`);
-      }
-      const accentBtn = contrastRatio(vars["--accent-ink"], vars["--accent"]);
-      assert.ok(accentBtn >= 4.5, `${label} --accent-ink on --accent contrast ${accentBtn.toFixed(2)} < 4.5`);
-      for (const token of ["--control-line", "--s-random", "--s-space", "--s-qbc", "--s-eig", "--h-a", "--h-b"]) {
-        const ratio = contrastRatio(vars[token], vars["--panel"]);
-        assert.ok(ratio >= 3.0, `${label} ${token} on --panel contrast ${ratio.toFixed(2)} < 3.0`);
-      }
+    assert.ok(!/prefers-color-scheme|data-theme=/.test(templateHtml));
+    const vars = extractThemeVars(styleMatch[1], ":root");
+    for (const token of ["--text", "--muted", "--faint", "--accent-text", "--ok", "--bad", "--info"]) {
+      const onPanel = contrastRatio(vars[token], vars["--panel"]);
+      const onBg = contrastRatio(vars[token], vars["--bg"]);
+      assert.ok(onPanel >= 4.5, `${token} on --panel contrast ${onPanel.toFixed(2)} < 4.5`);
+      assert.ok(onBg >= 4.5, `${token} on --bg contrast ${onBg.toFixed(2)} < 4.5`);
+    }
+    const accentBtn = contrastRatio(vars["--accent-ink"], vars["--accent"]);
+    assert.ok(accentBtn >= 4.5, `--accent-ink on --accent contrast ${accentBtn.toFixed(2)} < 4.5`);
+    for (const token of ["--control-line", "--s-random", "--s-space", "--s-qbc", "--s-eig", "--h-a", "--h-b"]) {
+      const ratio = contrastRatio(vars[token], vars["--panel"]);
+      assert.ok(ratio >= 3.0, `${token} on --panel contrast ${ratio.toFixed(2)} < 3.0`);
     }
   });
 
@@ -621,8 +601,8 @@ async function runAutomatedChecks(withBrowser) {
     assert.equal(doc.querySelector('[data-s="all"]').getAttribute("aria-pressed"), "true");
   });
 
-  await test("VM keyboard navigation, focus handoff, and theme toggle state", () => {
-    const { doc, storage } = runDashboardInVm(dashboardScript, sampleFixture());
+  await test("VM keyboard navigation, and focus handoff", () => {
+    const { doc } = runDashboardInVm(dashboardScript, sampleFixture());
     const outcomeChip = doc.querySelector('[data-f="all"]');
     outcomeChip.focus();
     outcomeChip.dispatchEvent({ type: "keydown", key: "ArrowRight", bubbles: true });
@@ -637,18 +617,6 @@ async function runAutomatedChecks(withBrowser) {
     rowButtons[1].click();
     assert.equal(doc.activeElement, doc.querySelector("#pick-domain"));
 
-    const themeBtn = doc.querySelector("#theme");
-    themeBtn.focus();
-    themeBtn.click();
-    assert.equal(doc.documentElement.dataset.theme, "light");
-    assert.equal(storage.get("axiom-theme"), "light");
-    assert.equal(themeBtn.getAttribute("aria-pressed"), "true");
-    assert.equal(themeBtn.getAttribute("aria-label"), "Switch to dark theme");
-    assert.equal(doc.activeElement, themeBtn);
-
-    const lightEnv = runDashboardInVm(dashboardScript, sampleFixture(), "", { prefersLight: true });
-    assert.equal(lightEnv.doc.documentElement.dataset.theme, "light");
-    assert.equal(lightEnv.doc.querySelector("#theme").getAttribute("aria-pressed"), "true");
   });
 
   await test("VM empty run, empty filter, malformed JSON, and runtime error states", () => {
