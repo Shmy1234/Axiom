@@ -181,7 +181,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @keyframes observation { from { opacity: .2; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  .new-observation { animation: observation 220ms ease-out; }
+  .new-observation { animation: observation 220ms cubic-bezier(0.23, 1, 0.32, 1); }
 }
 @media (prefers-reduced-motion: reduce) {
   button, select { transition: none; }
@@ -294,6 +294,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   };
   const PARAM_LABEL = { rate: "r", capacity: "K", shape: "theta", prey_growth: "a", predation: "b", conversion: "d", predator_death: "g", handling: "h" };
   const main = document.getElementById("main");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   function equationNode(spec) {
     const visual = el("span", { "aria-hidden": "true" }, spec.parts.map((part) => Array.isArray(part) ? el(part[0], { text: part[1] }) : part));
@@ -632,6 +633,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     }
     section.show = show;
     section.pause = () => { if (view) view.pause(); };
+    section.syncMotion = () => view?.syncMotion?.();
     return section;
   }
 
@@ -639,22 +641,22 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     return Object.entries(values).map(([name, value]) => `${PARAM_LABEL[name] || name} = ${sig(value)}`).join(", ");
   }
 
-  function decisionPanel(ep, budget) {
-    const count = ep.steps.length;
+  function decisionPanel(ep, budget, count = ep.steps.length) {
     const spent = count ? ep.steps[count - 1].spent : 0;
+    const final = count === ep.steps.length;
     const heldOutNote = ep.truth_kind === "held_out"
       ? el("p", { class: "caveat", text: "Held-out law: none of the candidates match the simulator. A high posterior names the closest fit in the library, not a true law; abstention is the correct outcome." })
       : null;
     return el("div", { class: "panel evidence" }, [
       el("h3", { text: "Decision vs ground truth" }),
-      el("p", { class: "cap", text: `Final decision at posterior threshold ${ep.threshold}. Simulated.` }),
+      el("p", { class: "cap", text: final ? `Final decision at posterior threshold ${ep.threshold}. Simulated.` : `Final decision at step ${ep.steps.length}. Replay in progress. Simulated.` }),
       el("dl", { class: "decision" }, [
         el("dt", { text: "Hidden law" }), el("dd", { class: "big", text: law(ep.truth) }),
         el("dt", { text: "Role" }), el("dd", { text: ep.truth_kind === "held_out" ? "held out (outside the library)" : "development (in the library)" }),
         el("dt", { text: "Parameters" }), el("dd", { class: "mono", text: parameters(ep.truth_parameters) }),
         el("dt", { text: "Candidates" }), el("dd", { text: ep.library.map(law).join(", ") }),
-        el("dt", { text: "Agent said" }), el("dd", { class: "big", text: ep.decision == null ? "abstain" : law(ep.decision) }),
-        el("dt", { text: "Outcome" }), el("dd", {}, pill(outcome(ep), ep)),
+        el("dt", { text: "Decision" }), el("dd", { class: "big", text: final ? (ep.decision == null ? "abstain" : law(ep.decision)) : "Pending" }),
+        el("dt", { text: "Outcome" }), el("dd", {}, final ? pill(outcome(ep), ep) : "Awaiting final step"),
         el("dt", { text: "Spent" }), el("dd", { class: "mono", text: `${fmt(spent, 1)} of ${fmt(budget, 1)} cost units over ${count} experiments` }),
       ]),
       heldOutNote,
@@ -688,11 +690,10 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
 
   function episodeView(ep, budget) {
     const total = ep.steps.length;
-    const decision = decisionPanel(ep, budget);
     const view = el("div");
     view.pause = () => {};
     if (!DOMAIN_LABEL[ep.domain] || !total) {
-      view.append(decision, el("p", { class: "state", text: total ? "This environment has no supported replay plot. Recorded experiments are available below." : "No experiments were recorded for this episode." }));
+      view.append(decisionPanel(ep, budget), el("p", { class: "state", text: total ? "This environment has no supported replay plot. Recorded experiments are available below." : "No experiments were recorded for this episode." }));
       if (total) view.append(experimentTable(ep));
       return view;
     }
@@ -706,12 +707,14 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const samples = el("div");
     const measurements = el("details", { class: "measurements" }, [el("summary", { text: "Observation data" }), samples]);
     const history = el("div", { class: "posterior-view" });
-    const transport = replayTransport(ep, budget, (shown, highlight) => {
+    const decision = el("div");
+    const transport = replayTransport(ep, budget, plots, (shown, highlight) => {
       const limit = shown || total;
       plots.replaceChildren(...observationCharts(ep, shown, truth.checked, highlight));
       samples.replaceChildren(observationTable(ep, limit));
       fits.replaceChildren(...fitNotes(ep, limit - 1));
       history.replaceChildren(posteriorChart(ep, limit));
+      decision.replaceChildren(decisionPanel(ep, budget, limit));
       for (const row of experiments.querySelectorAll("tr[data-step]")) {
         const active = Number(row.dataset.step) === shown;
         row.dataset.selected = String(active);
@@ -723,6 +726,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const experiments = experimentTable(ep, total, transport.setStep);
     truth.addEventListener("change", () => transport.refresh());
     view.pause = transport.pause;
+    view.syncMotion = transport.syncMotion;
     view.append(
       transport.bar,
       el("div", { class: "replay-grid" }, [
@@ -731,7 +735,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       ]),
       el("div", { class: "panel chart-set" }, [
         el("h3", { text: "Experiments chosen" }),
-        el("p", { class: "cap", text: "Experiments in selection order, with the recorded posterior after each measurement. Select a step to inspect it. Simulated." }),
+        el("p", { class: "cap", text: "Complete episode log with recorded posterior weights, including steps beyond the current replay frame. Select a step to inspect it. Simulated." }),
         experiments,
       ]),
     );
@@ -739,21 +743,24 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     return view;
   }
 
-  function replayTransport(ep, budget, onStep) {
+  function replayTransport(ep, budget, plots, onStep) {
     const total = ep.steps.length;
     let shown = 0;
     let timer = null;
+    let observer = null;
     const prior = el("button", { id: "step-prev", type: "button", text: "Previous step" });
     const next = el("button", { id: "step-next", type: "button", text: "Next step" });
     const all = el("button", { id: "step-all", type: "button", text: "All steps" });
+    const reset = el("button", { id: "step-reset", type: "button", text: "Reset", "aria-label": "Reset replay to first step" });
     const play = el("button", { id: "step-play", type: "button", text: "Play", "aria-pressed": "false" });
     const status = el("span", { id: "step-pos", class: "status", role: "status" });
+    const motionNote = el("span", { class: "status", text: "Reduced motion: use step controls to replay." });
     const buttons = ep.steps.map((_, i) => el("button", {
       type: "button", text: String(i + 1), "aria-label": `Experiment step ${i + 1}`,
-      on: { click: (event) => setStep(i + 1, event.detail > 0) },
+      on: { click: () => setStep(i + 1) },
     }));
     const timeline = el("div", { class: "step-options", role: "group", "aria-label": "Experiment timeline" }, buttons);
-    const actions = el("div", { class: "nav-row step-strip", role: "toolbar", "aria-label": "Step replay controls" }, [prior, next, all, play]);
+    const actions = el("div", { class: "nav-row step-strip", role: "toolbar", "aria-label": "Step replay controls" }, [prior, next, all, reset, play]);
     arrowGroup(actions, "button", "horizontal");
     arrowGroup(timeline, "button", "horizontal");
 
@@ -762,7 +769,8 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       const limit = shown || total;
       const spent = ep.steps[limit - 1].spent;
       const progress = shown ? `Step ${shown} of ${total}` : `Showing all ${total} experiments`;
-      status.textContent = `${progress} · ${fmt(spent, 1)} spent · ${fmt(Math.max(0, budget - spent), 1)} left`;
+      const resolution = shown === total ? (ep.decision == null ? " · Final decision: abstain" : ` · Final decision: ${law(ep.decision)}`) : "";
+      status.textContent = `${progress} · ${fmt(spent, 1)} spent · ${fmt(Math.max(0, budget - spent), 1)} left${resolution}`;
       prior.disabled = limit <= 1;
       next.disabled = limit >= total;
       all.setAttribute("aria-pressed", String(shown === 0));
@@ -776,38 +784,54 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       if (timer === null) return;
       window.clearInterval(timer);
       timer = null;
+      observer?.disconnect();
+      observer = null;
+      for (const dot of plots.querySelectorAll(".new-observation")) dot.removeAttribute("class");
       play.textContent = "Play";
       play.setAttribute("aria-pressed", "false");
     }
-    function setStep(step, highlight) {
+    function setStep(step) {
       pause();
-      draw(step, highlight);
+      draw(step);
     }
-    prior.addEventListener("click", (event) => {
-      setStep((shown || total) - 1, event.detail > 0);
+    function syncMotion() {
+      if (reducedMotion.matches) pause();
+      play.disabled = total < 2 || reducedMotion.matches;
+      motionNote.hidden = !reducedMotion.matches || total < 2;
+    }
+    prior.addEventListener("click", () => {
+      setStep((shown || total) - 1);
       if (prior.disabled) (next.disabled ? all : next).focus();
     });
-    next.addEventListener("click", (event) => {
-      setStep(shown + 1, event.detail > 0);
+    next.addEventListener("click", () => {
+      setStep(shown + 1);
       if (next.disabled) (prior.disabled ? all : prior).focus();
     });
     all.addEventListener("click", () => setStep(0));
+    reset.addEventListener("click", () => setStep(1));
     play.addEventListener("click", () => {
       if (timer !== null) {
         pause();
         return;
       }
+      if (document.hidden || reducedMotion.matches) return;
       if (!shown || shown === total) draw(1, true);
-      if (shown === total) return;
       play.textContent = "Pause";
       play.setAttribute("aria-pressed", "true");
       timer = window.setInterval(() => {
-        draw(shown + 1, true);
-        if (shown === total) pause();
+        const nextStep = shown + 1;
+        if (nextStep === total) pause();
+        draw(nextStep, nextStep < total);
       }, 950);
+      if (window.IntersectionObserver) {
+        observer = new window.IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) pause();
+        });
+        observer.observe(plots);
+      }
     });
-    play.disabled = total < 2;
-    return { bar: el("div", { class: "replay-transport" }, [actions, timeline, status]), pause, setStep, refresh: () => draw(shown) };
+    syncMotion();
+    return { bar: el("div", { class: "replay-transport" }, [actions, timeline, status, motionNote]), pause, syncMotion, setStep, refresh: () => draw(shown) };
   }
 
 
@@ -826,9 +850,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     }
     ep.library.forEach((name, i) => {
       const prior = 1 / ep.library.length;
-      const allPts = [[f.sx(0), f.sy(prior)]].concat(ep.steps.map((s, k) => [f.sx(k + 1), f.sy(s.posterior[name] || 0)]));
-      const pts = allPts.slice(0, limit + 1);
-      if (limit < n) f.root.append(svg("path", { d: path(allPts), fill: "none", stroke: hypoColor(i), "stroke-width": 1.5, opacity: 0.22, "stroke-dasharray": hypoDash(i) }));
+      const pts = [[f.sx(0), f.sy(prior)]].concat(ep.steps.slice(0, limit).map((s, k) => [f.sx(k + 1), f.sy(s.posterior[name] || 0)]));
       f.root.append(svg("path", { d: path(pts), fill: "none", stroke: hypoColor(i), "stroke-width": 2.25, "stroke-dasharray": hypoDash(i) }));
       pts.forEach((p) => f.root.append(svg("circle", { cx: p[0], cy: p[1], r: 3, fill: hypoColor(i) })));
     });
@@ -925,7 +947,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
       observationDots(f, steps, key, highlight);
       return el("div", { class: "panel plot" }, [
         el("h3", { text: label + " trajectories" }),
-        el("p", { class: "cap", text: `Curves at step ${limit} (${init}) fitted to observations through step ${limit}. Teal dots mark the latest experiment.` }),
+        el("p", { class: "cap", text: `Simulated data · Step ${limit} (${init}). Candidate curves use observations through this step. Larger dots mark its measurements.` }),
         el("div", { class: "legend" }, legend),
         f.root,
       ]);
@@ -1092,6 +1114,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   const systemTheme = () => lightPreference.matches ? "light" : "dark";
   applyTheme(chosenTheme || systemTheme());
   lightPreference.addEventListener?.("change", () => { if (!chosenTheme) applyTheme(systemTheme()); });
+  reducedMotion.addEventListener?.("change", () => activeReplay?.syncMotion());
   document.addEventListener?.("visibilitychange", () => { if (document.hidden && activeReplay) activeReplay.pause(); });
   theme.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";

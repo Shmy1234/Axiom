@@ -335,7 +335,7 @@ function createFakeDom(payloadText, initialHash = "", opts = {}) {
     matchMedia: (query) => ({
       matches: query.includes("prefers-color-scheme: light")
         ? prefersLight
-        : query.includes("prefers-reduced-motion"),
+        : false,
     }),
     setInterval: () => 1,
     clearInterval: () => {},
