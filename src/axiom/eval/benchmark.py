@@ -28,6 +28,7 @@ from axiom.select import (
     QueryByCommittee,
     RandomSelector,
     ResidualSelector,
+    RobustSelector,
     Selector,
     SpaceFillingSelector,
 )
@@ -82,10 +83,27 @@ DEMO_RESIDUAL = BenchmarkConfig(
     0.95,
     ("query_by_committee", "expected_information_gain", "residual"),
 )
-CONFIGS = {config.name: config for config in (SMOKE, DEMO, DEMO_PREDATOR_PREY, DEMO_RESIDUAL, FULL)}
+DEMO_ROBUST = BenchmarkConfig(
+    "demo_robust",
+    (GROWTH,),
+    DEMO.seeds,
+    DEMO.budgets,
+    DEMO.noise_std,
+    DEMO.times,
+    DEMO.pool_size,
+    DEMO.information_gain_samples,
+    DEMO.threshold,
+    (*DEMO_RESIDUAL.selectors, "robust"),
+)
+CONFIGS = {
+    config.name: config
+    for config in (SMOKE, DEMO, DEMO_PREDATOR_PREY, DEMO_RESIDUAL, DEMO_ROBUST, FULL)
+}
 
 
 def make_selector(name: str, config: BenchmarkConfig, seed: int) -> Selector:
+    if name == "robust":
+        return RobustSelector()
     if name == "random":
         return RandomSelector(seed)
     if name == "space_filling":

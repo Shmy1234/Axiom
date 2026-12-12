@@ -1,8 +1,23 @@
-# PROGRESS
+# Axiom local release readiness
 
-## Current goal
-Ship the `design/v5` desert field notebook redesign of the generated dashboard (`src/axiom/dashboard/template.html`): one fixed cream and rust palette, no theme switching, two-page replay spread with the experiment log and budget in the right margin.
+## Current evidence, 2026-12-12
 
+- On work/release-readiness, the opt-in demo_robust comparison reuses demo_residual seeds, noise and budgets. Run python -m axiom.demo --config demo_robust --out artifacts/demo_robust --no-open. At budget 9, development identification was 4/8 and held-out Richards abstention was 0/4 versus 1/4 for each comparator. No improvement demonstrated. See README.md and docs/fit-screen.md. Structural robustness remains a research limitation.
+- The single-core python -m axiom.eval full --out artifacts/full run was interrupted after 131/240 saved episodes. No complete report exists. Only 11/120 predator-prey episodes finished. No inference from that subset.
+- All 120 growth baseline episodes finished at budget 15. The simulated counts below use the saved final decisions for seeds 0 through 9 and axiom.eval.statistics.wilson_interval (95%). Development pools logistic and Gompertz. Held-out counts abstentions on Richards. The opt-in policies are outside this baseline configuration.
+
+| Baseline | Development identified | Held-out abstained |
+|---|---|---|
+| Random | 14/20 (48.1-85.5%) | 1/10 (1.8-40.4%) |
+| Space filling | 12/20 (38.7-78.1%) | 0/10 (0-27.8%) |
+| Query by committee | 14/20 (48.1-85.5%) | 7/10 (39.7-89.2%) |
+| Expected information gain | 15/20 (53.1-88.8%) | 3/10 (10.8-60.3%) |
+
+- GUARD_BASE=origin/main bash ./verify --full passed all checks including 299 pytest tests in 106.41 seconds. Evidence in artifacts/verify/20261212T210856Z. No protected files changed.
+- node scripts/check-dashboard.mjs --browser passed 8/8 including 14 Chrome checks. python scripts/package_release.py rebuilt artifacts/release/axiom-0.0.0-py311-win-amd64.zip with three offline notebooks and reports. Fresh extraction, no-index wheel installation, robust import and isolated smoke dashboard passed. SHA256 f88226c005daadaf849882813b96127219f3c07c04df05b5f807395308b68f58.
+- No hosted checks, publication or manual screen-reader testing in this run.
+
+## Historical work
 ## Works (verified this session)
 - Round 4 (2026-12-12): offline end-user package. `python scripts/package_release.py` builds `artifacts/release/axiom-0.0.0-py311-win-amd64.zip` (axiom, numpy 2.4.6 and scipy 1.17.1 wheels; `notebook/demo.html` and `notebook/residual-comparison.html` with their reports; LICENSE Apache-2.0; README; INSTALL.md from `docs/release-install.md`). Clean unpack verified in a fresh folder outside the repo: `pip install --no-index --find-links wheels axiom` succeeded offline, `axiom.demo --config smoke` wrote a dashboard, invalid `--config` exited 2. README gains the residual comparison table (negative result preserved, no tuning). Screenshots in `docs/images/` recaptured with headless Chrome at 1440x900 and 390x844@2x from the rebuilt demo notebook. Full benchmark not run: estimated over 40 min CPU (predator-prey alone measured 248 s per seed, 10 seeds, 4 selectors) on a shared laptop. Package wheels cover CPython 3.11 on Windows x64 only.
 - Round 3 (2026-12-12): opt-in `ResidualSelector` (`src/axiom/select/residual.py`, `docs/fit-screen.md`) with per-experiment residuals on `Belief`; tests cover misfit targeting, noise-level fallback to QBC, empty-history recovery, misaligned residuals, empty pools, unknown selector names (now raise instead of silently using EIG) and opt-in config pairing. `python -m axiom.demo --config demo_residual` (26.6 s measured, same seeds/streams as `demo`): residual matched QBC on every row; the rule fired in 1/12 episodes; held-out abstention 1/4 at budget 9 for residual, QBC and EIG (simulated). Notebook now lists only selectors present in the run. Negative result: no benefit at 0.3 log-noise. Next gap: pooled misfit across experiments or lower-noise configs; screenshots not recaptured.
@@ -17,18 +32,3 @@ Ship the `design/v5` desert field notebook redesign of the generated dashboard (
 - `node scripts/check-dashboard.mjs --browser`: 8/8 checks pass (including 13 headless Chrome browser checks in `tests/dashboard-checks.html`).
 - Playwright (Chrome) + axe-core (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) audit on `artifacts/demo/dashboard.html`: 0 axe violations, 0 console/page errors, and 0 horizontal overflow across 1440 px dark/light, 375 px dark/light, 320 px dark, 200% zoom, held-out replay, and reduced-motion views; verified Reset, manual stepping, playback observation highlight, and offscreen IntersectionObserver pause.
 - Full verification (`GUARD_BASE=origin/main bash ./verify --full`): format, lint, types, docs, hygiene, 284 pytest tests, guard diff, and guard commits.
-
-## Unverified
-- The `full` benchmark configuration has not been run (long compute).
-- Manual screen-reader walkthrough (NVDA/VoiceOver) remains outside automated browser and axe checks.
-
-## Known issues
-- Synthetic simulation result to preserve honestly: every baseline selector claimed a candidate law on all held-out growth demo episodes at budget 9 (0/4 abstentions); structure-robust abstention remains Milestone 3 research work.
-
-## Next
-1. Merge `agent/v4-polish` once GitHub CI is green.
-2. Run the full benchmark and report intervals.
-3. Milestone 3: cost-aware, structure-robust selector.
-
-## How to verify
-`./verify --fast`; `GUARD_BASE=origin/main ./verify --full`; `node scripts/check-dashboard.mjs --browser`; `.venv/Scripts/python -m pytest --runxfail acceptance/ -q`

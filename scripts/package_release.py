@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RELEASE = ROOT / "artifacts" / "release"
 NOTEBOOKS = {
     "demo": ROOT / "artifacts" / "demo",
+    "robust-comparison": ROOT / "artifacts" / "demo_robust",
     "residual-comparison": ROOT / "artifacts" / "demo_residual",
 }
 RUNTIME = ("numpy==2.4.6", "scipy==1.17.1")

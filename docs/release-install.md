@@ -4,7 +4,7 @@ Synthetic CPU-only simulation. All scientific figures are simulated; runtimes ar
 Licensed under Apache-2.0 (see LICENSE).
 
 ## View without installing
-Open `notebook/demo.html` or `notebook/residual-comparison.html` in a browser.
+Open `notebook/demo.html`, `notebook/residual-comparison.html` or `notebook/robust-comparison.html` in a browser.
 They are self-contained, need no server or network, and replay recorded runs.
 
 ## Install offline
@@ -22,6 +22,7 @@ On Linux or macOS use `.venv/bin/python`; other platforms need numpy and scipy w
 .venv\Scripts\python -m axiom.demo --config smoke --out out --no-open
 .venv\Scripts\python -m axiom.demo --config demo --out out
 .venv\Scripts\python -m axiom.demo --config demo_residual --out out-residual
+.venv\Scripts\python -m axiom.demo --config demo_robust --out out-robust
 ```
 
 `smoke` takes seconds, `demo` about 30 s on a laptop CPU. Each run writes

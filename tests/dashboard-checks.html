@@ -248,6 +248,16 @@ await check("Candidate curves, equations, and hidden truth toggle update the rep
   toggle.click();
   assert(doc.querySelectorAll(".truth-curve").length === 2, "Hidden truth toggle did not restore truth curves");
 });
+await check("Cost-aware replay shows sample counts and screen veto", async () => {
+  const robust = { ...eigEpisode, file: "growth-robust-richards-0.json", selector: "robust",
+    decision: null, steps: [step1, { ...step2, adequate: false }] };
+  const row = { ...fixture.rows[1], selector: "robust", correct: 1, rate: 1, ci_low: 0.2, ci_high: 1 };
+  const doc = await mount({ ...fixture, rows: [row], episodes: [robust], identification_cost: [] }, 375);
+  assert(doc.querySelector('[data-s="robust"]'), "Missing selector filter");
+  assert(doc.body.textContent.includes("2 samples"), "Measurement count missing");
+  assert(doc.body.textContent.includes("Rejected by pooled fit or time-bias screen"), "Missing veto");
+  assert(doc.documentElement.scrollWidth <= 375, "Replay overflows mobile width");
+});
 document.title = document.querySelector(".fail") ? "FAIL: Axiom dashboard checks" : "PASS: Axiom dashboard checks";
 </script>
 </html>

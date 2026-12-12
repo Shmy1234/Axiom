@@ -45,3 +45,28 @@ Result (simulated, 2026-12-12): the rule fired in 1 of 12 episodes and every
 budget row matched QBC (held-out abstention 1/4 at budget 9). At 0.3
 log-noise single-experiment misfit rarely clears the 99% level, so this
 policy shows no benefit at demo scale.
+
+## Cost-aware policy and time-bias screen
+
+For each sampled initial state the robust policy considers the original
+measurement grid and every other point starting at the first. The demo
+therefore offers five measurements for 1.5 units or three for 1.3. Unaffordable
+options are removed before selection. The score adds the distance to the
+nearest earlier log initial state (one before the first observation) to the
+sum of between-law variances in log predictions, then divides by cost.
+All fitted candidates have equal weight so a collapsed posterior cannot
+silence an alternative. Ties follow pool order.
+
+The pooled fit check and posterior threshold still apply. For the posterior
+leader, group signed log errors by series and measurement time. Divide each
+sum by the known log-noise SD times the square root of its count. Reject if
+any absolute score exceeds the standard normal quantile at 1 - 0.01/(2m)
+for m groups. This is a heuristic. Fitting on the same data, adaptive selection
+and repeated looks prevent a calibrated episode-level false-alarm claim.
+
+The comparison holds truth, initial-state pool and noise seeds fixed. Shorter
+schedules consume fewer noise draws, so individual observations can differ.
+Budget rows are prefixes of one run to budget 9. The comparison measures the
+combined policy and screen. It cannot isolate either contribution. The
+low-noise Richards regression test is a controlled stress case separate from
+the 0.3-noise benchmark. No held-out labels enter either selection or screening.

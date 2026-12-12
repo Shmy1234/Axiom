@@ -24,7 +24,7 @@ Several equations can explain the same observations, so fitting an equation does
 ## Stack
 - Python for simulation, hypothesis evaluation and experiment selection.
 - Candidate: NumPy/SciPy for numerical simulation and fitting; SymPy for symbolic verification.
-- TypeScript for the scientific workbench and interactive visualizations.
+- Self-contained HTML, CSS and JavaScript for the interactive notebook.
 - Optional technology: PyTorch for small learned policies.
 - Optional technology: Gymnasium for custom experiment-selection environments.
 ## Engineering constraints
@@ -39,16 +39,11 @@ Several equations can explain the same observations, so fitting an equation does
 - Report recovery, measurement cost, uncertainty and abstention under matched budgets.
 - Use repeated trials, confidence intervals and negative results.
 - Separate measured CPU costs from resource estimates and research targets.
-- Registry records DampedOscillator Milestone 1 with active acceptance tests and green CI; no verified release is registered.
-## Key risks
-- Novelty remains unestablished pending prior-art review.
-- Hypothesis misspecification can create misleading confidence.
-- The registry names Milestone 2 but says it is not yet specified.
-## Open questions for the owner
-- What should Milestone 2 cover after DampedOscillator?
-- Which held-out families and measurement budgets should define the first evaluation?
-- Which online environment and fallback support the complete CPU workflow?
-
+## Current evaluation
+- Growth compares logistic and Gompertz with Richards held out. Predator-prey compares Lotka-Volterra and Holling II with Holling III held out.
+- The full baseline run uses seeds 0 through 9 and budgets 3, 6, 9 and 15. The separate cost-aware growth comparison uses seeds 0 through 3 and budgets 3, 6 and 9.
+- At budget 9 the cost-aware policy claimed a library law on all four held-out growth episodes. See docs/fit-screen.md for details. Reliable structural abstention remains unresolved.
+- Local offline release targets CPython 3.11 on Windows x64. Hosted verification and publication are outside this local run.
 ## Fit screen
 - A winning law is declared only when its absolute fit passes a 99% chi-square screen at the known noise level; see docs/fit-screen.md.
 - Opt-in residual-driven selection (`--config demo_residual`) is compared on identical seeds; it currently matches query by committee.
