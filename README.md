@@ -12,24 +12,24 @@ All scientific benchmark figures below are **simulated** from `artifacts/demo/re
 
 | Metric | Result | Provenance | Source / Command |
 |---|---:|---|---|
-| Growth benchmark runtime (Windows, CPU-only) | **6.2 s** | `measured` | `python -m axiom.demo --no-open` (`artifacts/demo/report.json`) |
+| Growth benchmark runtime (Windows, CPU-only) | **28.7 s** | `measured` | `python -m axiom.demo --no-open` (`artifacts/demo/report.json`) |
 | Predator-prey single-seed demo runtime (seed 0) | **248 s** | `measured` | `python -m axiom.demo --config demo_predator_prey` |
 | Development laws identified (EIG & Random) | **5/8 (62.5%)** *(95% Wilson: 30.6%–86.3%)* | `simulated` | `artifacts/demo/report.json` |
 | Development laws identified (Space-filling & QBC) | **4/8 (50.0%)** *(95% Wilson: 21.5%–78.5%)* | `simulated` | `artifacts/demo/report.json` |
-| Held-out Richards abstentions (all 4 selectors) | **0/4 (0.0%)** *(95% Wilson: 0.0%–49.0%)* | `simulated` | `artifacts/demo/report.json` |
-| Automated Python test suite (`pytest`) | **284 passed** | `measured` | `./verify --full` |
+| Held-out Richards abstentions (EIG, space-filling, QBC; random 0/4) | **1/4 (25.0%)** *(95% Wilson: 4.6%–69.9%)* | `simulated` | `artifacts/demo/report.json` |
+| Automated Python test suite (`pytest`) | **288 passed** | `measured` | `./verify --full` |
 | Headless Chrome & Node dashboard checks | **13 passed** *(375 px & 1280 px, 0 overflow)* | `measured` | `node scripts/check-dashboard.mjs --browser` |
 
 ### Selector Comparison (Growth Domain, Simulated)
 
 | Selector | Development Identified (`simulated`) | 95% Wilson Interval (`simulated`) | Held-Out Abstentions (`simulated`) | Abstention 95% Wilson (`simulated`) |
 |---|---:|---:|---:|---:|
-| **Expected information gain** | 5/8 (62.5%) | 30.6% to 86.3% | 0/4 (0%) | 0.0% to 49.0% |
+| **Expected information gain** | 5/8 (62.5%) | 30.6% to 86.3% | 1/4 (25%) | 4.6% to 69.9% |
 | **Random** | 5/8 (62.5%) | 30.6% to 86.3% | 0/4 (0%) | 0.0% to 49.0% |
-| **Space-filling** | 4/8 (50.0%) | 21.5% to 78.5% | 0/4 (0%) | 0.0% to 49.0% |
-| **Query by committee** | 4/8 (50.0%) | 21.5% to 78.5% | 0/4 (0%) | 0.0% to 49.0% |
+| **Space-filling** | 4/8 (50.0%) | 21.5% to 78.5% | 1/4 (25%) | 4.6% to 69.9% |
+| **Query by committee** | 4/8 (50.0%) | 21.5% to 78.5% | 1/4 (25%) | 4.6% to 69.9% |
 
-> **Key scientific takeaway:** Confidence intervals overlap at the 4-seed demo scale, establishing no superiority claim among selectors — and **every** baseline selector confidently claimed a candidate law (`1.000` BIC posterior) on all 4 held-out Richards episodes. Demonstrating overconfidence under structural misspecification is a central finding of the benchmark.
+> **Key scientific takeaway:** Confidence intervals overlap at the 4-seed demo scale, establishing no superiority claim among selectors — BIC posteriors alone claimed a candidate law on all 4 held-out Richards episodes. A 99% chi-square fit screen (`docs/fit-screen.md`) now turns some of those claims into abstentions (1/4 for three selectors, 0/4 for random at budget 9); most Richards curves still fit a library law within the 0.3 log-noise level, so misspecification remains only partly detectable.
 
 ## Key Engineering Highlights & Design Tradeoffs
 
