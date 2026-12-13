@@ -8,7 +8,7 @@ export default function Download() {
         3.11 or newer with NumPy and SciPy, and no GPU or account.
       </p>
       <h2>macOS and Linux</h2>
-      <pre>
+      <pre tabIndex={0}>
         <code>{`git clone https://github.com/Shmy1234/Axiom.git && cd Axiom
 python3 -m venv .venv && . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
@@ -16,7 +16,7 @@ python -m pip install --no-deps -e .
 python -m axiom.demo`}</code>
       </pre>
       <h2>Windows PowerShell</h2>
-      <pre>
+      <pre tabIndex={0}>
         <code>{`git clone https://github.com/Shmy1234/Axiom.git; cd Axiom
 py -3.11 -m venv .venv
 .venv/Scripts/python -m pip install -r requirements-dev.txt
