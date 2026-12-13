@@ -1,15 +1,20 @@
 import itertools
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import numpy.typing as npt
 
 from axiom.envs import Law
-from axiom.hypotheses.data import DomainExperiment
+from axiom.hypotheses.data import DomainExperiment, DomainObservation
 
 Bounds = tuple[tuple[float, float], ...]
 Predictor = Callable[[npt.NDArray[np.float64], Sequence[DomainExperiment]], npt.NDArray[np.float64]]
+
+
+@dataclass
+class FitHistory:
+    last: tuple[tuple[tuple[DomainExperiment, DomainObservation], ...], Law | None] = ((), None)
 
 
 @dataclass(frozen=True)
@@ -19,6 +24,7 @@ class Candidate:
     starts: tuple[tuple[float, ...], ...]
     build: Callable[[Sequence[float]], Law]
     predict: Predictor
+    history: FitHistory = field(default_factory=FitHistory, init=False, compare=False, repr=False)
 
     @property
     def parameter_count(self) -> int:
