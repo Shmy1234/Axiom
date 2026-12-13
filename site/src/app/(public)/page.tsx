@@ -1,5 +1,6 @@
 import Sky from "@/components/scenery/Sky";
 import Demo from "@/components/ui/Demo";
+import Headline from "@/components/ui/Headline";
 import Carousel from "@/components/scenery/Carousel";
 import a from "../../../data/runs/growth-expected_information_gain-gompertz-0.json";
 import b from "../../../data/runs/growth-expected_information_gain-richards-0.json";
@@ -22,6 +23,9 @@ export default function Home() {
           <Demo />
         </div>
       </section>
+      <div className="wrap">
+        <Headline />
+      </div>
       <Carousel runs={[a, b, c]} />
     </>
   );

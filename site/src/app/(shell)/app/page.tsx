@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/server/auth";
 import { grid, library } from "@/server/runs";
+import Headline from "@/components/ui/Headline";
 import { outcome } from "@/server/runs/model";
 export default async function Page() {
   const user = await requireUser();
@@ -31,6 +32,7 @@ export default async function Page() {
         </Link>
       ))}
       <Link href="/app/library">View library →</Link>
+      <Headline />
     </>
   );
 }
