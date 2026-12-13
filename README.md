@@ -2,7 +2,7 @@
 
 > **Budget-constrained scientific discovery workbench that selects informative experiments, fits competing differential equations, and exposes overconfidence under structural misspecification.**
 
-`Python 3.11` · `NumPy / SciPy` · `Self-Contained HTML Replay` · `299 pytest tests (measured)` · `14 browser checks (measured)` · `CPU-Only · Zero API Keys`
+`Python 3.11` · `NumPy / SciPy` · `Self-Contained HTML Replay` · `pytest` · `14 browser checks (measured)` · `CPU-Only · Zero API Keys`
 
 ![Axiom field notebook replaying a held-out Richards law episode, with the trajectory plot on the left and the experiment log and budget in the right margin](docs/images/dashboard-dark.png)
 
@@ -17,8 +17,27 @@ The default growth results in this table are **simulated** from `artifacts/demo/
 | Development laws identified (EIG & Random) | **5/8 (62.5%)** *(95% Wilson: 30.6%–86.3%)* | `simulated` | `artifacts/demo/report.json` |
 | Development laws identified (Space-filling & QBC) | **4/8 (50.0%)** *(95% Wilson: 21.5%–78.5%)* | `simulated` | `artifacts/demo/report.json` |
 | Held-out Richards abstentions (EIG, space-filling, QBC; random 0/4) | **1/4 (25.0%)** *(95% Wilson: 4.6%–69.9%)* | `simulated` | `artifacts/demo/report.json` |
-| Automated Python test suite (`pytest`) | **299 passed** | `measured` | `./verify --full` |
+| Automated Python test suite (`pytest`) | [Current results](PROGRESS.md) | `measured` | `./verify --full` |
 | Headless Chrome & Node dashboard checks | **14 passed** *(375 px & 1280 px, 0 overflow)* | `measured` | `node scripts/check-dashboard.mjs --browser` |
+
+### Full benchmark (measured)
+
+This synthetic simulation covered 240 episodes across two domains, three laws per domain, four selectors and 10 seeds (0-9). Each episode had a budget of 15, log-noise standard deviation of 0.3 and a decision threshold of 0.95. Each row shows identification on the two development laws and correct abstention on the held-out law, with 95% Wilson intervals.
+
+| Domain | Selector | Identified (95% CI) | Held-out abstention (95% CI) |
+|---|---|---|---|
+| Growth | Random | 14/20, 70% (48.1-85.5%) | 1/10, 10% (1.8-40.4%) |
+| Growth | Space filling | 12/20, 60% (38.7-78.1%) | 0/10, 0% (0-27.8%) |
+| Growth | Query by committee | 14/20, 70% (48.1-85.5%) | 7/10, 70% (39.7-89.2%) |
+| Growth | Expected information gain | 15/20, 75% (53.1-88.8%) | 3/10, 30% (10.8-60.3%) |
+| Predator-prey | Random | 20/20, 100% (83.9-100%) | 9/10, 90% (59.6-98.2%) |
+| Predator-prey | Space filling | 20/20, 100% (83.9-100%) | 10/10, 100% (72.2-100%) |
+| Predator-prey | Query by committee | 20/20, 100% (83.9-100%) | 9/10, 90% (59.6-98.2%) |
+| Predator-prey | Expected information gain | 20/20, 100% (83.9-100%) | 9/10, 90% (59.6-98.2%) |
+
+All selectors tied on predator-prey identification. On growth, expected information gain identified one more law than random, and space filling made a wrong claim on every held-out episode.
+
+The final invocation took **3,550.68 s** to reuse 144 checkpoints and complete 96 episodes. Total runtime across interrupted runs is unknown. Rebuilding the corrected report with `python -m axiom.eval full --out artifacts/full --resume` took **19.24 s** and reused all 240 episodes. The saved fits predate the warm-start change.
 
 ### Selector Comparison (Growth Domain, Simulated)
 
@@ -138,7 +157,7 @@ python -m axiom.dashboard artifacts/smoke --out artifacts/smoke/dashboard.html
 node scripts/check-dashboard.mjs --browser
 ```
 
-- `./verify --fast` / `--full` runs Ruff format & lint, strict Mypy, documentation/hygiene/diff/commit guards, and the full 299-test Pytest suite (use `bash ./verify --fast` on Windows PowerShell).
+- `./verify --fast` / `--full` runs Ruff format & lint, strict Mypy, documentation/hygiene/diff/commit guards, and the Pytest suite (use `bash ./verify --fast` on Windows PowerShell).
 - `node scripts/check-dashboard.mjs --browser` verifies embedded JS syntax, WCAG AA palette contrast, replay controls, filters, URL-fragment roundtrip, and 375 px / 1280 px overflow in headless Chrome.
 - Full verification status is tracked in [PROGRESS.md](PROGRESS.md).
 
@@ -147,5 +166,5 @@ node scripts/check-dashboard.mjs --browser
 - Synthetic simulation only; no physical lab data or general scientific-discovery claim.
 - Candidate libraries use fixed parameter bounds and known observation-noise scale; symbolic law discovery and structure-robust abstention remain future research work.
 - Flat per-experiment cost model with fixed measurement times; selectors choose initial conditions.
-- Small 4-seed demo samples support inspection and replay, not statistical superiority claims; the full multi-seed benchmark remains unrun.
+- The demo uses four seeds. Even the full benchmark has only ten held-out episodes per domain and selector, so the intervals are wide.
 - Dashboard is a static replay of generated artifacts; automated checks verify layout, contrast, keyboard navigation, and ARIA attributes, while manual screen-reader testing remains outside CI.

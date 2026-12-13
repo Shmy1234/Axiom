@@ -8,6 +8,10 @@ Held-out abstentions count only as correct. The rate and Wilson interval still u
 
 Each candidate reuses the last matching prefix and reconstructs missing prefix fits for deterministic cold calls. A refit from two to three experiments (five times, noisy Holling II, seed 7, single-threaded BLAS) took 2.33 s locally and matched a fresh fit. Three covered acceptance cases passed with --runxfail. Noise-free fitted parameters for both candidates and the three trajectory cases passed at 1e-9 relative tolerance. This does not re-evaluate saved benchmark episodes.
 
+## Completed full benchmark (synthetic simulation)
+
+All 240 episodes finished. The final invocation took 3,550.68 s with 144 reused and 96 newly completed. Earlier launch notes below are historical. Rebuilt the report in 19.24 s with 240 validated checkpoints and no refits. All 64 rows balance and all rates and intervals match the original report. README.md gives budget-15 results. The saved baseline predates #11 and does not measure warm-start performance. Full verification passed format, lint, types, docs, hygiene and both guards. Pytest reported 303 passed and one failure in 167.98 s (artifacts/verify/20261213T002303Z). The protected smoke assertion remains outstanding.
+
 ## Current evidence, 2026-12-12
 
 - M3 verification passed ./verify --full with GUARD_BASE=origin/main, 302 tests and both guards (artifacts/verify/20261212T220301Z).
