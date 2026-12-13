@@ -1,0 +1,27 @@
+import { launch } from "chrome-launcher";
+import lighthouse from "lighthouse";
+const chrome = await launch({
+  chromeFlags: ["--headless", "--disable-gpu", "--no-sandbox"],
+});
+try {
+  const result = await lighthouse("http://localhost:3171/", {
+    port: chrome.port,
+    onlyCategories: ["performance", "accessibility"],
+    logLevel: "error",
+  });
+  const { performance, accessibility } = result.lhr.categories;
+  console.log(
+    "Performance",
+    performance.score,
+    "Accessibility",
+    accessibility.score,
+    "LCP",
+    result.lhr.audits["largest-contentful-paint"].numericValue,
+    "CLS",
+    result.lhr.audits["cumulative-layout-shift"].numericValue,
+  );
+  if (Math.min(performance.score, accessibility.score) < 0.9)
+    process.exitCode = 1;
+} finally {
+  await chrome.kill();
+}
