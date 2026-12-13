@@ -18,7 +18,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/ai">AI</Link>
-          <Link href="https://github.com/Shmy1234/Axiom">CLI</Link>
+          <Link href="/download">Download</Link>
         </nav>
       </footer>
     </>

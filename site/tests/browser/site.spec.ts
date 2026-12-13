@@ -38,7 +38,7 @@ test("home, themes and public pages", async ({ page }) => {
       });
     }
   }
-  for (const path of ["sign-in", "sign-up", "terms", "privacy", "ai"]) {
+  for (const path of ["sign-in", "sign-up", "terms", "privacy", "ai", "download"]) {
     await page.goto("/" + path);
     await check(page);
   }
