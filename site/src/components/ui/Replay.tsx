@@ -9,6 +9,11 @@ export default function Replay({ run, start }: { run: Run; start: number }) {
   const step = run.steps[i];
   const last = run.steps.length - 1;
   useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("axiom:step", { detail: { id: run.id, step: i + 1 } }),
+    );
+  }, [run.id, i]);
+  useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => {
       if (i === last) play(false);

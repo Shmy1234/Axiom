@@ -7,17 +7,21 @@ import Challenge from "../ui/Challenge";
 export default function Ask({
   runs,
   initial,
+  initialStep,
   siteKey,
   close,
 }: {
   runs: Summary[];
   initial?: string;
+  initialStep?: number;
   siteKey: string;
   close?: () => void;
 }) {
   const [id, set] = useState(
     runs.find((r) => r.id === initial)?.id ?? examples[2],
   );
+  const selected = runs.find((r) => r.id === id) ?? runs[0];
+  const [step, setStep] = useState(initialStep ?? selected.stepsCount);
   const [answer, write] = useState("");
   const [cite, link] = useState("");
   const [busy, wait] = useState(false);
@@ -67,7 +71,12 @@ export default function Ask({
         <select
           value={id}
           disabled={busy}
-          onChange={(e) => set(e.target.value)}
+          onChange={(e) => {
+            const nextId = e.target.value;
+            set(nextId);
+            const nextRun = runs.find((r) => r.id === nextId);
+            if (nextRun) setStep(nextRun.stepsCount);
+          }}
         >
           {runs.map((r) => (
             <option key={r.id} value={r.id}>
@@ -82,8 +91,9 @@ export default function Ask({
           type="number"
           name="step"
           min="1"
-          max={runs[0].stepsCount}
-          defaultValue={runs[0].stepsCount}
+          max={selected.stepsCount}
+          value={step}
+          onChange={(e) => setStep(Number(e.target.value))}
           required
         />
       </label>

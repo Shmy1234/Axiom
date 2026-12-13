@@ -31,8 +31,20 @@ export default function Shell({
   const path = usePathname();
   const [collapsed, toggle] = useState(false);
   const [query, search] = useState("");
+  const [replayStep, setReplayStep] = useState<{
+    id: string;
+    step: number;
+  } | null>(null);
   const palette = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    function onStep(e: Event) {
+      const detail = (e as CustomEvent<{ id: string; step: number }>).detail;
+      if (detail?.id && typeof detail.step === "number") setReplayStep(detail);
+    }
+    window.addEventListener("axiom:step", onStep);
+    return () => window.removeEventListener("axiom:step", onStep);
+  }, []);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
       if (!e.ctrlKey && !e.metaKey) return;
@@ -133,9 +145,20 @@ export default function Shell({
         </button>
         <h2>Ask AI</h2>
         <Ask
-          key={path}
+          key={
+            path +
+            ":" +
+            (replayStep && replayStep.id === path.split("/")[3]
+              ? replayStep.step
+              : "")
+          }
           runs={runs}
           initial={path.split("/")[3]}
+          initialStep={
+            replayStep && replayStep.id === path.split("/")[3]
+              ? replayStep.step
+              : undefined
+          }
           siteKey={siteKey}
           close={() => panel.current?.close()}
         />

@@ -6,6 +6,26 @@ on:
 jobs:
   site:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: axiom
+          POSTGRES_PASSWORD: axiom-ci-password
+          POSTGRES_DB: axiom_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://axiom:axiom-ci-password@localhost:5432/axiom_test
+      BETTER_AUTH_SECRET: ci-test-secret-0123456789abcdef0123456789
+      BETTER_AUTH_URL: http://localhost:3171
+      GUEST_DAILY_AI_LIMIT: "2"
+      NEXT_TELEMETRY_DISABLED: "1"
     defaults:
       run:
         working-directory: site
@@ -17,6 +37,11 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      - run: npx playwright install chromium
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run migrate
+      - run: npm run seed
+      - run: npm run build
+      - run: npm run e2e

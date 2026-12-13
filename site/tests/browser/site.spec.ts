@@ -55,7 +55,12 @@ test("deep link, replay, guest library and copilot cap", async ({ page }) => {
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByText(/Step 2 of/)).toBeVisible();
   await page.keyboard.press("Control+j");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const askDialog = page.getByRole("dialog", { name: "Ask AI" });
+  await expect(askDialog).toBeVisible();
+  await expect(askDialog.getByLabel("Experiment step")).toHaveValue("2");
+  await askDialog.getByText("Explain step").click();
+  await expect(askDialog.getByText(/Live AI is unavailable/)).toBeVisible();
+  await expect(askDialog.getByText(/Source · .* · Step 2/)).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+k");
   await expect(page.getByPlaceholder("Find a page")).toBeVisible();
@@ -81,12 +86,14 @@ test("deep link, replay, guest library and copilot cap", async ({ page }) => {
     await page.goto("/app" + path);
     await check(page);
   }
-  for (let n = 0; n < 2; n++) {
-    await page.locator("main").getByText("Explain step").click();
-    await expect(page.getByText(/Live AI is unavailable/)).toBeVisible();
-  }
   await page.locator("main").getByText("Explain step").click();
-  await expect(page.getByText(/Daily limit reached/)).toBeVisible();
+  await expect(
+    page.locator("main").getByText(/Live AI is unavailable/),
+  ).toBeVisible();
+  await page.locator("main").getByText("Explain step").click();
+  await expect(
+    page.locator("main").getByText(/Daily limit reached/),
+  ).toBeVisible();
   await page.locator("main").getByText(/Source ·/).first().click();
   await expect(page).toHaveURL(/step=/);
   for (const [size, width, height] of [
@@ -123,6 +130,11 @@ test("guest entry, sign-up, nested folders, rename, move, star and sign-in", asy
   await page.getByLabel("Folder name").fill("Archive");
   await page.getByText("New folder").click();
   await expect(page.getByRole("link", { name: "Archive" })).toBeVisible();
+  const archiveHref = await page
+    .getByRole("link", { name: "Archive" })
+    .getAttribute("href");
+  const archiveId = archiveHref?.split(/[=/]/).at(-1) ?? "";
+  expect(archiveId).toBeTruthy();
   const item = page.locator(".item").filter({ hasText: "Gompertz" }).first();
   await item.getByRole("button", { name: /Star/ }).click();
   await item.locator("summary").click();
@@ -143,6 +155,22 @@ test("guest entry, sign-up, nested folders, rename, move, star and sign-in", asy
   await page.getByLabel("Password").fill("Sample-password-17");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/app$/);
+  await page.getByText("Sign out").first().click();
+  await page.waitForURL("/");
+  await page.goto("/sign-up");
+  const emailB = "other" + Date.now() + "@example.org";
+  await page.getByLabel("Name", { exact: true }).fill("Colleague");
+  await page.getByLabel("Email").fill(emailB);
+  await page.getByLabel("Password").fill("Sample-password-19");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/app$/);
+  await page.goto("/app/library");
+  await expect(page.getByText("Archive")).toHaveCount(0);
+  await expect(page.getByText("Field trial")).toHaveCount(0);
+  const crossWrite = await page.request.post("/api/library", {
+    data: { id: archiveId, name: "Stolen", parent: null, star: false },
+  });
+  expect(crossWrite.status()).toBe(400);
 });
 test("mobile Lighthouse", async () => {
   execFileSync(process.execPath, ["scripts/audit.mjs"], { stdio: "inherit" });
