@@ -1,56 +1,13 @@
-# Axiom local release readiness
+# Axiom progress
 
-## Benchmark row accounting (#15)
+## Current state, 13 December 2026
 
-Held-out abstentions count only as correct. The rate and Wilson interval still use correct / episodes. All 13 benchmark tests passed. The protected smoke test took 4.95 s and failed at acceptance/test_m2_evaluation.py:165 because it requires the old overlapping counts (2 correct, 2 abstained). The owner needs to update that assertion and the held-out total to use the same identity as development. No full-run files were changed by this fix.
+- Released v0.1.1. CI is green on `main`, with no open issues or pull requests.
+- Run `./verify --fast` before each commit and `./verify --full` before a pull request.
+- Measured results and known limits are in README.md.
+- The full 240-episode benchmark is complete and README.md reports it. The structural robustness of the opt-in robust selector is still an open research limit.
+- Older session notes were removed to keep this file short. Read them with `git log -p -- PROGRESS.md`.
 
-## Predator-prey refits (#11)
+## Next
 
-Each candidate reuses the last matching prefix and reconstructs missing prefix fits for deterministic cold calls. A refit from two to three experiments (five times, noisy Holling II, seed 7, single-threaded BLAS) took 2.33 s locally and matched a fresh fit. Three covered acceptance cases passed with --runxfail. Noise-free fitted parameters for both candidates and the three trajectory cases passed at 1e-9 relative tolerance. This does not re-evaluate saved benchmark episodes.
-
-## Completed full benchmark (synthetic simulation)
-
-All 240 episodes finished. The final invocation took 3,550.68 s with 144 reused and 96 newly completed. Earlier launch notes below are historical. Rebuilt the report in 19.24 s with 240 validated checkpoints and no refits. All 64 rows balance and all rates and intervals match the original report. README.md gives budget-15 results. The saved baseline predates #11 and does not measure warm-start performance. Full verification passed format, lint, types, docs, hygiene and both guards. Pytest reported 303 passed and one failure in 167.98 s (artifacts/verify/20261213T002303Z). The protected smoke assertion remains outstanding.
-
-## Current evidence, 2026-12-12
-
-- M3 verification passed ./verify --full with GUARD_BASE=origin/main, 302 tests and both guards (artifacts/verify/20261212T220301Z).
-- M3 added a fixed-fit sensitivity check to the opt-in robust policy. Tested a Richards equilibrium plus one informative experiment and a supported logistic control. Reran the 12 robust episodes alone in artifacts/m3 with the demo_robust settings. Identification stayed 1/8, 4/8, 4/8 and Richards abstention stayed 4/4, 0/4, 0/4 at budgets 3, 6, 9. Final 95% Wilson intervals were 21.5-78.5% and 0-49.0%. No improvement. The full baseline excludes this selector. The local ZIP predates M3.
-- On work/release-readiness, the opt-in demo_robust comparison reuses demo_residual seeds, noise and budgets. Run python -m axiom.demo --config demo_robust --out artifacts/demo_robust --no-open. At budget 9, development identification was 4/8 and held-out Richards abstention was 0/4 versus 1/4 for each comparator. No improvement demonstrated. See README.md and docs/fit-screen.md. Structural robustness remains a research limitation.
-- Recovered the interrupted baseline at 131/240 (120 growth, 11 predator-prey). All 131 matched the exact full-run filename prefix. The local one-time artifacts/full/bootstrap.py checked settings, seeded candidate pools, simulated observations, cumulative spend, final decisions and belief structure before writing checksums. Legacy selector identity relies on original filenames and run order. Selector choices and posterior fits were not recomputed. No inference from incomplete predator-prey data.
-- Restart with OPENBLAS_NUM_THREADS, MKL_NUM_THREADS and OMP_NUM_THREADS set to 1 and run `python -m axiom.eval full --out artifacts/full --resume`. Fixed-cost baseline checkpoints require matching per-episode SHA-256 files bound to settings, case and streams. Missing or invalid pairs are recomputed. Keep both files. Runtime measures the current invocation. The complete report will be written to artifacts/full/report.json only after all 240 episodes finish.
-- Reproduced the growth table from the validated JSON files. At budget 15 group growth by selector, compare decision to the filename law for development and to null for Richards, then call wilson_interval(successes, total).
-- Launched the remaining 109 with the command above on 2026-12-12, restarted at 135/240 under launcher 12304, worker PID 36364. That worker reached 139/240 and exited without logged errors. Resumed there under launcher 24084, worker 16596, with the same single-thread limits. Logs are artifacts/full/resume.log and resume.err. Count episodes/*.json in that folder for progress.
-- Recovery verification passed ./verify --fast (301 tests in 172.89 s, artifacts/verify/20261212T214322Z). Rebuilt the local Windows ZIP and checked ZIP integrity and all three changed Python modules against the embedded wheel. SHA256 f5e51c7ca3107b9a0d1909d26269a89ff50ec5c94cde6d8127d3fb1074fa9ce5. Earlier installation and browser evidence below predates this rebuild.
-- All 120 growth baseline episodes finished at budget 15. The simulated counts below use the saved final decisions for seeds 0 through 9 and axiom.eval.statistics.wilson_interval (95%). Development pools logistic and Gompertz. Held-out counts abstentions on Richards. The opt-in policies are outside this baseline configuration.
-
-| Baseline | Development identified | Held-out abstained |
-|---|---|---|
-| Random | 14/20 (48.1-85.5%) | 1/10 (1.8-40.4%) |
-| Space filling | 12/20 (38.7-78.1%) | 0/10 (0-27.8%) |
-| Query by committee | 14/20 (48.1-85.5%) | 7/10 (39.7-89.2%) |
-| Expected information gain | 15/20 (53.1-88.8%) | 3/10 (10.8-60.3%) |
-
-- GUARD_BASE=origin/main bash ./verify --full passed all checks including 299 pytest tests in 106.41 seconds. Evidence in artifacts/verify/20261212T210856Z. No protected files changed.
-- node scripts/check-dashboard.mjs --browser passed 8/8 including 14 Chrome checks. python scripts/package_release.py rebuilt artifacts/release/axiom-0.0.0-py311-win-amd64.zip with three offline notebooks and reports. Fresh extraction, no-index wheel installation, robust import and isolated smoke dashboard passed. SHA256 f88226c005daadaf849882813b96127219f3c07c04df05b5f807395308b68f58.
-- No hosted checks, publication or manual screen-reader testing in this run.
-
-## Historical work
-## Works (verified this session)
-- Round 4 (2026-12-12): offline end-user package. `python scripts/package_release.py` builds `artifacts/release/axiom-0.0.0-py311-win-amd64.zip` (axiom, numpy 2.4.6 and scipy 1.17.1 wheels; `notebook/demo.html` and `notebook/residual-comparison.html` with their reports; LICENSE Apache-2.0; README; INSTALL.md from `docs/release-install.md`). Clean unpack verified in a fresh folder outside the repo: `pip install --no-index --find-links wheels axiom` succeeded offline, `axiom.demo --config smoke` wrote a dashboard, invalid `--config` exited 2. README gains the residual comparison table (negative result preserved, no tuning). Screenshots in `docs/images/` recaptured with headless Chrome at 1440x900 and 390x844@2x from the rebuilt demo notebook. Full benchmark not run: estimated over 40 min CPU (predator-prey alone measured 248 s per seed, 10 seeds, 4 selectors) on a shared laptop. Package wheels cover CPython 3.11 on Windows x64 only.
-- Round 3 (2026-12-12): opt-in `ResidualSelector` (`src/axiom/select/residual.py`, `docs/fit-screen.md`) with per-experiment residuals on `Belief`; tests cover misfit targeting, noise-level fallback to QBC, empty-history recovery, misaligned residuals, empty pools, unknown selector names (now raise instead of silently using EIG) and opt-in config pairing. `python -m axiom.demo --config demo_residual` (26.6 s measured, same seeds/streams as `demo`): residual matched QBC on every row; the rule fired in 1/12 episodes; held-out abstention 1/4 at budget 9 for residual, QBC and EIG (simulated). Notebook now lists only selectors present in the run. Negative result: no benefit at 0.3 log-noise. Next gap: pooled misfit across experiments or lower-noise configs; screenshots not recaptured.
-- Round 2 (2026-12-12): reran `python -m axiom.demo --no-open` after the fit screen (28.7 s measured). Budget 9, simulated: development identified unchanged (EIG/random 5/8, space-filling/QBC 4/8); held-out Richards abstentions rose from 0/4 to 1/4 for EIG, space-filling and QBC, random stays 0/4. No development episode was wrongly abstained relative to before. README metrics updated. `node scripts/check-dashboard.mjs --browser` 8/8 (13 headless Chrome checks). Clean packaging: wheel built, installed into a fresh venv outside the repo, `axiom.demo --config smoke` wrote a dashboard, invalid `--config` rejected by argparse; wheel contains `py.typed` and `dashboard/template.html`. Next gap: most Richards curves pass the screen at 0.3 log-noise, so held-out abstention needs a misfit-seeking selector or a larger budget; screenshots not recaptured.
-- Fit screen (2026-12-12, `docs/fit-screen.md`): `fit` marks a belief inadequate when the best candidate's RSS over noise variance exceeds the 99% chi-square quantile at the observation count; `decide`, budget-slice decisions and identification cost all require it. Steps record `adequate` in run JSON; the Web decision panel shows the screen at resolution. Tests in `tests/test_fit_screen.py` cover a confident wrong claim on an omitted Richards law (now abstains), a supported logistic control, defaults and serialized evidence. Upstream audit (PySR, SRBench, BoTorch) recorded with adopt/defer decisions; no code or dependencies imported. Next gate: rerun `python -m axiom.eval demo`, refresh README metrics and screenshots, then `verify --full`.
-- design/v5: `./verify --fast` passes and `node scripts/check-dashboard.mjs --browser` passes 8/8; screenshots in `docs/images/` recaptured at 1440x900 and 390x844 with Playwright, 0 horizontal overflow and 0 page errors.
-- `src/axiom/dashboard/template.html`: added the `Reset` replay control, staged playback choreography (decision stays `Pending` / `Awaiting final step` until the final step; posterior chart shows only recorded points through the active step; newest observation dots fade over 220 ms during playback while manual stepping and the final step settle immediately), automatic pause on `visibilitychange` and offscreen `IntersectionObserver`, and `prefers-reduced-motion: reduce` fallback (disables Play, surfaces step-control note, removes CSS transitions/animations).
-- `docs/design/motion.md`: documented the replay choreography sheet (Context, Transformation, Resolution beats, data provenance, interruption rules, reduced-motion fallback, and rejected animations).
-- `docs/video-notes.md`: recorded the one-command demo (`python -m axiom.demo`), 1440 px walkthrough click path, labeled metrics verified against `artifacts/demo/report.json` and `README.md`, and the core design highlight.
-- Reproduced `python -m axiom.eval demo` and confirmed exact match of `rows`, `identification_cost`, `settings`, and `episodes` against `artifacts/demo/report.json` and `README.md`.
-- Refreshed `docs/images/dashboard-dark.png`, `docs/images/dashboard-light.png`, and `docs/images/dashboard-mobile.png` from `artifacts/demo/dashboard.html`.
-- `node scripts/check-dashboard.mjs --browser`: 8/8 checks pass (including 13 headless Chrome browser checks in `tests/dashboard-checks.html`).
-- Playwright (Chrome) + axe-core (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) audit on `artifacts/demo/dashboard.html`: 0 axe violations, 0 console/page errors, and 0 horizontal overflow across 1440 px dark/light, 375 px dark/light, 320 px dark, 200% zoom, held-out replay, and reduced-motion views; verified Reset, manual stepping, playback observation highlight, and offscreen IntersectionObserver pause.
-- Full verification (`GUARD_BASE=origin/main bash ./verify --full`): format, lint, types, docs, hygiene, 284 pytest tests, guard diff, and guard commits.
-
-## 2026-12-12 - Targeted design fixes
-
-Kept Experiment notebook as the display heading. Run replay remains a linked second-level heading with smaller body typography. Refreshed desktop and mobile replay captures.
+- The owner-approved redesign: a Next.js site in `site/` with auth, a library, a domain AI copilot and scenery, plus a desktop app or mobile app where planned. Work happens on branch `redesign/site`.
