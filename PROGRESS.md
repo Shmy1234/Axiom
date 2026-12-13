@@ -1,5 +1,9 @@
 # Axiom local release readiness
 
+## Benchmark row accounting (#15)
+
+Held-out abstentions count only as correct. The rate and Wilson interval still use correct / episodes. All 13 benchmark tests passed. The protected smoke test took 4.95 s and failed at acceptance/test_m2_evaluation.py:165 because it requires the old overlapping counts (2 correct, 2 abstained). The owner needs to update that assertion and the held-out total to use the same identity as development. No full-run files were changed by this fix.
+
 ## Current evidence, 2026-12-12
 
 - M3 verification passed ./verify --full with GUARD_BASE=origin/main, 302 tests and both guards (artifacts/verify/20261212T220301Z).
