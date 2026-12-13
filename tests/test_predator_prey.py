@@ -165,8 +165,8 @@ def test_batched_log_trajectories_agree_with_one_at_a_time(
     for i, p in enumerate(params):
         for j, (prey0, predator0) in enumerate(initial):
             prey, predator = predator_prey_trajectory(kind(*p), prey0, predator0, times)
-            assert np.exp(batch[i, j, :, 0]) == pytest.approx(prey, rel=1e-7)
-            assert np.exp(batch[i, j, :, 1]) == pytest.approx(predator, rel=1e-7)
+            assert np.exp(batch[i, j, :, 0]) == pytest.approx(prey, rel=1e-9, abs=0.0)
+            assert np.exp(batch[i, j, :, 1]) == pytest.approx(predator, rel=1e-9, abs=0.0)
 
 
 def test_lotka_volterra_and_holling_ii_equilibria_remain_constant() -> None:

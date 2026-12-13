@@ -108,7 +108,10 @@ def test_summary_counts_correct_abstained_and_wrong_by_truth_kind() -> None:
     dev, held = rows["development"], rows["held_out"]
     assert (dev["episodes"], dev["correct"], dev["abstained"], dev["wrong"]) == (4, 2, 1, 1)
     assert dev["rate"] == 0.5
-    assert (held["episodes"], held["correct"], held["abstained"], held["wrong"]) == (2, 1, 1, 1)
+    assert (held["episodes"], held["correct"], held["abstained"], held["wrong"]) == (2, 1, 0, 1)
+    assert held["rate"] == 0.5
+    for row in rows.values():
+        assert row["correct"] + row["abstained"] + row["wrong"] == row["episodes"]
     assert 0.0 <= held["ci_low"] <= 0.5 <= held["ci_high"] <= 1.0
 
 

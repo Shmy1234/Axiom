@@ -1,11 +1,12 @@
 import math
 from collections.abc import Sequence
+from dataclasses import astuple
 
 import numpy as np
 import numpy.typing as npt
 from scipy.optimize import least_squares
 
-from axiom.envs import Law
+from axiom.envs import Law, PredatorPreyExperiment
 from axiom.hypotheses.data import DomainExperiment, DomainObservation, observed_log
 from axiom.hypotheses.library import Candidate
 
@@ -33,16 +34,36 @@ def _jacobian(candidate: Candidate, experiments: Sequence[DomainExperiment], u: 
 
 
 def fit_candidate(candidate: Candidate, data: Data, observed: Array) -> tuple[Law, float]:
+    if not isinstance(data[0][0], PredatorPreyExperiment):
+        return _solve(candidate, data, observed, None)
+    runs = tuple(data)
+    prior_runs, law = candidate.history.last
+    if len(prior_runs) >= len(runs) or runs[: len(prior_runs)] != prior_runs:
+        prior_runs, law = (), None
+    for size in range(len(prior_runs) + 1, len(runs)):
+        prefix = runs[:size]
+        law, _ = _solve(candidate, prefix, observed_vector(prefix), law)
+    law, rss = _solve(candidate, runs, observed, law)
+    candidate.history.last = runs, law
+    return law, rss
+
+
+def _solve(
+    candidate: Candidate, data: Data, observed: Array, previous: Law | None
+) -> tuple[Law, float]:
     experiments = [e for e, _ in data]
     low, high = (np.log([b[i] for b in candidate.bounds]) for i in (0, 1))
     starts = np.array(candidate.starts)
     screened = _squared_errors(candidate.predict(starts, experiments), observed)
     best_rss = math.inf
     best_params = starts[0]
-    for index in np.argsort(screened, kind="stable")[:_REFINED_STARTS]:
+    ranked = starts[np.argsort(screened, kind="stable")]
+    if previous is not None:
+        ranked = np.vstack([astuple(previous), ranked])
+    for start in ranked[:_REFINED_STARTS]:
         result = least_squares(
             lambda u: candidate.predict(np.exp(u)[None, :], experiments)[0] - observed,
-            np.log(starts[index]),
+            np.log(start),
             jac=lambda u: _jacobian(candidate, experiments, u),
             bounds=(low, high),
             xtol=_TOLERANCE,

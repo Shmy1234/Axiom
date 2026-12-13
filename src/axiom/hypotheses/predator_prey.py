@@ -12,7 +12,7 @@ from axiom.envs import (
 from axiom.hypotheses.data import DomainExperiment
 from axiom.hypotheses.library import Candidate, Library, Predictor, grid_starts
 
-_FITTING_RTOL = 1e-8
+_FITTING_RTOL = 1e-10
 _LV_BOUNDS = ((0.01, 10.0), (1e-4, 1.0), (1e-4, 1.0), (0.01, 10.0))
 _HOLLING_BOUNDS = (*_LV_BOUNDS, (0.1, 10.0))
 _LEVELS = (0.35, 0.65)

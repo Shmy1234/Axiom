@@ -44,7 +44,7 @@ def _row(key: tuple[str, str, str, float], outcomes: Sequence[Outcome]) -> dict[
     if truth_kind == "development":
         correct = sum(o.decision == o.truth for o in outcomes)
     else:
-        correct = abstained
+        correct, abstained = abstained, 0
     episodes = len(outcomes)
     low, high = wilson_interval(correct, episodes)
     return {
@@ -55,7 +55,7 @@ def _row(key: tuple[str, str, str, float], outcomes: Sequence[Outcome]) -> dict[
         "episodes": episodes,
         "correct": correct,
         "abstained": abstained,
-        "wrong": episodes - correct - (abstained if truth_kind == "development" else 0),
+        "wrong": episodes - correct - abstained,
         "rate": correct / episodes,
         "ci_low": low,
         "ci_high": high,

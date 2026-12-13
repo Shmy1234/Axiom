@@ -159,11 +159,9 @@ def test_smoke_benchmark_writes_labelled_report(tmp_path: Path) -> None:
     for row in rows:
         expected_episodes = 4 if row["truth_kind"] == "development" else 2
         assert row["episodes"] == expected_episodes
-        if row["truth_kind"] == "development":
-            assert row["correct"] + row["wrong"] + row["abstained"] == row["episodes"]
-        else:
-            assert row["correct"] == row["abstained"]
-            assert row["abstained"] + row["wrong"] == row["episodes"]
+        assert row["correct"] + row["wrong"] + row["abstained"] == row["episodes"]
+        if row["truth_kind"] == "held_out":
+            assert row["abstained"] == 0
         assert row["rate"] == pytest.approx(row["correct"] / row["episodes"])
         assert 0.0 <= row["ci_low"] <= row["rate"] <= row["ci_high"] <= 1.0
     assert len(list((tmp_path / "episodes").glob("*.json"))) == 4 * 6
