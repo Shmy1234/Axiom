@@ -25,8 +25,12 @@ py -3.11 -m venv .venv
       </pre>
       <p>
         The demo writes a self-contained notebook to{" "}
-        <code>artifacts/demo/dashboard.html</code>. The full benchmark runs
-        with <code>python -m axiom.eval full --out artifacts/full</code>.
+        <code>artifacts/demo/dashboard.html</code>. The full benchmark runs with{" "}
+        <code>python -m axiom.eval full --out artifacts/full</code>, or{" "}
+        <code>
+          .venv/Scripts/python -m axiom.eval full --out artifacts/full
+        </code>{" "}
+        in PowerShell.
       </p>
       <p>
         <a href="https://github.com/Shmy1234/Axiom/releases">

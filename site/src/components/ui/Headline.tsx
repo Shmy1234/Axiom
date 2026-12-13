@@ -7,8 +7,14 @@ const figures = [
     "7 / 10",
     "held-out Richards episodes correctly abstained by query by committee",
   ],
-  ["15 / 20", "growth laws identified by expected information gain"],
-  ["80 / 80", "predator-prey laws identified across all four selectors"],
+  [
+    "15 / 20",
+    "growth development episodes identified by expected information gain",
+  ],
+  [
+    "80 / 80",
+    "predator-prey development episodes identified across all four selectors",
+  ],
 ];
 export default function Headline() {
   return (

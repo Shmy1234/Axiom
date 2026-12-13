@@ -8,7 +8,7 @@
 
 ## Headline Performance & Verification Results
 
-Full simulated benchmark, 240 episodes: query by committee correctly abstained on **7/10** held-out Richards episodes, expected information gain identified **15/20** growth laws, and all four selectors identified **80/80** predator-prey laws. Details are in [Full benchmark](#full-benchmark-measured).
+Full simulated benchmark, 240 episodes: query by committee correctly abstained on **7/10** held-out Richards episodes, expected information gain identified **15/20** growth development episodes, and all four selectors identified **80/80** predator-prey development episodes. Details are in [Full benchmark](#full-benchmark-measured).
 
 The default growth results in this table are **simulated** from `artifacts/demo/report.json` (`python -m axiom.demo --no-open`, growth domain, seeds 0–3, budget 9 cost units, log-noise SD 0.3, posterior threshold 0.95; 8 development and 4 held-out episodes per selector). Runtime and test counts are **measured**.
 

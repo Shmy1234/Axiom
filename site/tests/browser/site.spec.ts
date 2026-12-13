@@ -4,6 +4,7 @@ import { examples } from "../../src/server/runs/model";
 import { execFileSync } from "node:child_process";
 async function check(page: Page) {
   await expect(page.locator("h1")).toBeVisible();
+  expect.soft(await page.locator("h4, h5, h6").count(), page.url()).toBe(0);
   expect
     .soft(
       await page.evaluate(
@@ -32,13 +33,21 @@ test("home, themes and public pages", async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.goto("/");
       await check(page);
+      await expect(page.getByText("7 / 10", { exact: true })).toBeVisible();
       await page.screenshot({
         path: "docs/screenshots/home-" + size + "-" + theme + ".png",
         fullPage: true,
       });
     }
   }
-  for (const path of ["sign-in", "sign-up", "terms", "privacy", "ai", "download"]) {
+  for (const path of [
+    "sign-in",
+    "sign-up",
+    "terms",
+    "privacy",
+    "ai",
+    "download",
+  ]) {
     await page.goto("/" + path);
     await check(page);
   }
@@ -94,7 +103,11 @@ test("deep link, replay, guest library and copilot cap", async ({ page }) => {
   await expect(
     page.locator("main").getByText(/Daily limit reached/),
   ).toBeVisible();
-  await page.locator("main").getByText(/Source ·/).first().click();
+  await page
+    .locator("main")
+    .getByText(/Source ·/)
+    .first()
+    .click();
   await expect(page).toHaveURL(/step=/);
   for (const [size, width, height] of [
     ["desktop", 1440, 960],
