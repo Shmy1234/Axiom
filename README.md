@@ -151,6 +151,33 @@ python -m axiom.dashboard artifacts/smoke --out artifacts/smoke/dashboard.html
 
 </details>
 
+## Website
+
+The `site/` folder holds a Next.js companion site: a public landing page, guest demo sign-in, a dashboard, a run library, run replay, benchmark and held-out results pages, and an AI copilot that explains replay steps. It reads the pre-computed runs in `site/data/runs/`.
+
+![Axiom website hero with the animated constellation over layered clouds and the full benchmark figures](docs/images/site-home.png)
+
+```sh
+cd site
+npm ci
+cp .env.example .env.local
+npm run migrate && npm run seed
+npm run dev
+```
+
+`DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required. The copilot, OAuth providers, email and Turnstile turn on only when their keys in `site/.env.example` are set. Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run e2e`.
+
+**Look and motion.** The night-sky field notebook comes alive. The hero constellation traces itself in star by star, background stars twinkle, a comet passes now and then, and the clouds drift. Headline figures count up from zero to their measured values. Plots wipe in, and each new observation pops into place as a replay steps forward. Cards lift with an accent glow, a light grain gives the paper texture, and pages and lists ease in on scroll. Everything holds still under `prefers-reduced-motion`.
+
+<details>
+<summary>Website dashboard and run replay (1440 px)</summary>
+
+![Website dashboard with the experiment card, saved run count and recent activity](docs/images/site-dashboard.png)
+
+![Website run replay with step controls, budget bar and the population plot](docs/images/site-replay.png)
+
+</details>
+
 ## Verification & Reproducibility
 
 ```sh
