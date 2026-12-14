@@ -1,3 +1,4 @@
+import Count from "../motion/Count";
 const figures = [
   [
     "240",
@@ -18,12 +19,14 @@ const figures = [
 ];
 export default function Headline() {
   return (
-    <section>
+    <section className="headline">
       <h2>Full benchmark</h2>
       <dl className="stats">
         {figures.map(([value, text]) => (
           <div key={text}>
-            <dt>{value}</dt>
+            <dt>
+              <Count value={value} />
+            </dt>
             <dd>{text}</dd>
           </div>
         ))}
