@@ -622,19 +622,8 @@ body::before {
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: multiply;
+  opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-:root[data-theme="dark"] body::before {
-  mix-blend-mode: screen;
-  opacity: 0.035;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body::before {
-    mix-blend-mode: screen;
-    opacity: 0.035;
-  }
 }
 .hero {
   background:
@@ -642,7 +631,7 @@ body::before {
     radial-gradient(40% 50% at 10% 90%, #4a3a44 0%, transparent 70%), #222c3c;
 }
 .hero .wrap > * {
-  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lift 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .hero .wrap > :nth-child(2) {
   animation-delay: 0.08s;
@@ -663,16 +652,14 @@ body::before {
 .node {
   transform-box: fill-box;
   transform-origin: center;
-  animation:
-    pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both,
-    pulse 4s 2.6s ease-in-out infinite;
+  animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .twinkle {
   animation: twinkle 3.6s ease-in-out infinite;
 }
 .comet {
   opacity: 0;
-  animation: comet 9s 3s ease-in infinite;
+  animation: comet 9s 6s ease-in infinite;
 }
 .sky:not(.moving) :is(.twinkle, .comet) {
   animation-play-state: paused;
@@ -686,11 +673,6 @@ body::before {
   from {
     transform: scale(0);
     opacity: 0;
-  }
-}
-@keyframes pulse {
-  50% {
-    transform: scale(1.18);
   }
 }
 @keyframes twinkle {

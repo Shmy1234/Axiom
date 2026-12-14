@@ -47,8 +47,8 @@ export default function Sky({ still = false }: { still?: boolean }) {
             r={i % 7 === 0 ? 1.6 : 0.8}
             fill="#fff1d4"
             opacity={0.35 + (i % 5) * 0.12}
-            className={i % 4 === 0 ? "twinkle" : undefined}
-            style={{ animationDelay: `${(i * 0.37) % 5}s` }}
+            className={i % 8 === 0 ? "twinkle" : undefined}
+            style={{ animationDelay: `${4 + ((i * 0.37) % 5)}s` }}
           />
         ))}
         <path
