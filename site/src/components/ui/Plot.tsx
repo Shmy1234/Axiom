@@ -50,6 +50,7 @@ export default function Plot({
             strokeDasharray={i ? "7 4" : ""}
             strokeWidth="3"
             fill="none"
+            className="curve"
           />
         ))}
         {truth && (
@@ -64,6 +65,7 @@ export default function Plot({
         {step.observation.values.map((v, i) => (
           <circle
             key={i}
+            className="dot"
             r="5"
             cx={x(step.experiment.times[i])}
             cy={y(v)}
