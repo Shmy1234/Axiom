@@ -799,3 +799,16 @@ figure svg {
     animation-range: entry 24% entry 84%;
   }
 }
+@media (max-width: 700px) {
+  body::before {
+    display: none;
+  }
+  .sky .node,
+  .sky .trace,
+  .sky .twinkle,
+  .sky .comet {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}
