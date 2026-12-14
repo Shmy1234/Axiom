@@ -47,6 +47,8 @@ export default function Sky({ still = false }: { still?: boolean }) {
             r={i % 7 === 0 ? 1.6 : 0.8}
             fill="#fff1d4"
             opacity={0.35 + (i % 5) * 0.12}
+            className={i % 4 === 0 ? "twinkle" : undefined}
+            style={{ animationDelay: `${(i * 0.37) % 5}s` }}
           />
         ))}
         <path
@@ -54,17 +56,37 @@ export default function Sky({ still = false }: { still?: boolean }) {
           fill="none"
           stroke="#edc598"
           strokeWidth="1.3"
+          pathLength={1}
+          className="trace"
         />
+        <path
+          className="comet"
+          d="M600 30 520 70"
+          stroke="url(#comet)"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <defs>
+          <linearGradient id="comet" x1="1" x2="0">
+            <stop offset="0" stopColor="#fff4ce" stopOpacity="0" />
+            <stop offset="1" stopColor="#fff4ce" />
+          </linearGradient>
+        </defs>
         {points.map(([x, y], i) => (
           <g
             key={x}
             transform={`translate(${x} ${y}) scale(${i % 3 === 0 ? 1.5 : 0.75})`}
           >
-            <circle r="10" fill="none" stroke="#f1d4aa" opacity=".4" />
-            <path
-              d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"
-              fill="#fff4ce"
-            />
+            <g
+              className="node"
+              style={{ animationDelay: `${0.25 + i * 0.16}s` }}
+            >
+              <circle r="10" fill="none" stroke="#f1d4aa" opacity=".4" />
+              <path
+                d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"
+                fill="#fff4ce"
+              />
+            </g>
           </g>
         ))}
         <path d="M175 40a44 44 0 1 0 53 61 41 41 0 0 1-53-61" fill="#ffe0a9" />
