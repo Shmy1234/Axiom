@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:08,000
+I built Axiom, a research simulation tool
+that chooses which measurements to take.
+
+2
+00:00:08,000 --> 00:00:16,000
+Each experiment costs part of a fixed
+budget. Choosing the next one matters.
+
+3
+00:00:16,000 --> 00:00:24,000
+I open a simulated growth experiment
+replay using expected information gain.
+
+4
+00:00:24,000 --> 00:00:32,000
+I gave the selector nine budget units.
+Each measurement in this run costs 1.5.
+
+5
+00:00:32,000 --> 00:00:40,000
+As each new measurement arrives, the selector
+updates the weight of each model.
+
+6
+00:00:40,000 --> 00:00:48,000
+The selector put almost all its weight
+on Logistic. The replay marks that choice wrong.
+
+7
+00:00:48,000 --> 00:00:56,000
+The observed points can fit several curves.
+Outside that range, the curves can diverge.
+
+8
+00:00:56,000 --> 00:01:04,000
+Where the curves nearly overlap, a new point
+would barely change which one fits best.
+
+9
+00:01:04,000 --> 00:01:12,000
+This function checks whether the best fit
+misses the data by more than expected noise.
+
+10
+00:01:12,000 --> 00:01:20,000
+A model can win every comparison and still
+be wrong. This fit check helps catch that.
+
+11
+00:01:20,000 --> 00:01:28,000
+Here I left the true Richards model out
+of the candidates, so Logistic won anyway.
+
+12
+00:01:28,000 --> 00:01:36,000
+Now the full benchmark table, with a different
+selector called query by committee.
+
+13
+00:01:36,000 --> 00:01:44,000
+I evaluated Axiom across 240 simulated runs,
+all on synthetic data with fixed candidates.
+
+14
+00:01:44,000 --> 00:01:52,000
+In a small missing-model test, the true model
+was deliberately left out of the options.
+
+15
+00:01:52,000 --> 00:02:00,000
+Query by committee correctly declined
+to choose an incorrect model in 7 of 10 cases.
+
+16
+00:02:00,000 --> 00:02:08,000
+Ten trials leave considerable uncertainty
+about how often the method would catch this.
