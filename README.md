@@ -6,6 +6,12 @@
 
 ![Axiom field notebook replaying a held-out Richards law episode, with the trajectory plot on the left and the experiment log and budget in the right margin](docs/images/dashboard-dark.png)
 
+## In short
+
+*Automated experiment selection.* I built Axiom, a research simulation tool that automatically chooses which measurements to take when experiments are limited. It compares competing scientific models and checks whether they adequately explain the data. I evaluated it across two hundred forty simulated runs. In a small missing-model test, one selection method correctly declined to choose an incorrect model in seven out of ten cases.
+
+**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+
 ## Headline Performance & Verification Results
 
 Full simulated benchmark, 240 episodes: query by committee correctly abstained on **7/10** held-out Richards episodes, expected information gain identified **15/20** growth development episodes, and all four selectors identified **80/80** predator-prey development episodes. Details are in [Full benchmark](#full-benchmark-measured).
