@@ -10,7 +10,7 @@
 
 *Automated experiment selection.* I built Axiom, a research simulation tool that automatically chooses which measurements to take when experiments are limited. It compares competing scientific models and checks whether they adequately explain the data. I evaluated it across two hundred forty simulated runs. In a small missing-model test, one selection method correctly declined to choose an incorrect model in seven out of ten cases.
 
-**Walkthrough video:** [watch the 2-minute captioned demo](docs/media/walkthrough.mp4). It has no voiceover; captions are burned in, and an [SRT copy](docs/media/walkthrough.srt) is alongside.
+**Walkthrough video:** [watch the two-minute demo](docs/media/walkthrough.mp4). It walks through the real app, the key code and the measured results, with music, sound effects and burned-in captions. An [SRT copy](docs/media/walkthrough.srt) and the [image credits](docs/media/walkthrough-credits.md) are alongside.
 
 ## Headline Performance & Verification Results
 
