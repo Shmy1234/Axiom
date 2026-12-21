@@ -1,8 +1,10 @@
 import json
 import math
 import sys
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from time import process_time
 
 import numpy as np
@@ -129,13 +131,23 @@ def read(path: Path, keys: list[Key]) -> list[Trial]:
     return rows
 
 
+def write_checkpoint(path: Path, rows: list[Trial]) -> None:
+    with ExitStack() as cleanup:
+        with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as pending:
+            temp = Path(pending.name)
+            cleanup.callback(temp.unlink, missing_ok=True)
+            for row in rows:
+                json.dump(asdict(row), pending, allow_nan=False)
+                pending.write("\n")
+        temp.replace(path)
+        cleanup.pop_all()
+
+
 def resume(path: Path, keys: list[Key]) -> list[Trial]:
     rows = read(path, keys) if path.exists() else []
     for key in keys[len(rows) :]:
         rows.append(run(key))
-        temp = path.with_suffix(".partial")
-        temp.write_text("".join(json.dumps(asdict(r), allow_nan=False) + "\n" for r in rows))
-        temp.replace(path)
+        write_checkpoint(path, rows)
     return rows
 
 

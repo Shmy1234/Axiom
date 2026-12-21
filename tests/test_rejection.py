@@ -1,5 +1,7 @@
+import json
 import math
 from pathlib import Path
+from typing import TextIO
 
 import pytest
 from hypothesis import given
@@ -87,3 +89,55 @@ def test_fit_failure_is_recorded(monkeypatch: pytest.MonkeyPatch, failure: type[
     assert trial.evidence is None
     assert trial.error == failure.__name__
     assert trial.choices == (None,) * 3
+
+
+@pytest.mark.parametrize("completed", [0, 1])
+def test_resume_preserves_unrelated_partial(tmp_path: Path, completed: int) -> None:
+    keys = manifest()[:2]
+    path = tmp_path / "study.jsonl"
+    resume(path, keys[:completed])
+    sibling = tmp_path / "study.partial"
+    sibling.write_bytes(b"unrelated")
+    rows = resume(path, keys[: completed + 1])
+    assert len(rows) == completed + 1
+    assert sibling.read_bytes() == b"unrelated"
+    assert set(tmp_path.iterdir()) == {path, sibling}
+
+
+@pytest.mark.parametrize("name", ["study.jsonl", "output.partial"])
+@pytest.mark.parametrize("failure", ["write", "replace"])
+def test_checkpoint_failure_allows_retry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, failure: str
+) -> None:
+    keys = manifest()[:2]
+    path = tmp_path / name
+    first = resume(path, keys[:1])
+    previous = path.read_bytes()
+    sibling = tmp_path / "study.partial"
+    sibling.write_bytes(b"unrelated")
+
+    def fail_write(obj: object, stream: TextIO, **kwargs: object) -> None:
+        stream.write("{")
+        raise OSError("write failed")
+
+    def fail_replace(source: Path, target: Path) -> None:
+        assert source.parent == target.parent == tmp_path
+        raise PermissionError("replace failed")
+
+    with monkeypatch.context() as patch:
+        if failure == "write":
+            patch.setattr(json, "dump", fail_write)
+        else:
+            patch.setattr(Path, "replace", fail_replace)
+        with pytest.raises(OSError, match=f"{failure} failed"):
+            resume(path, keys)
+
+    assert path.read_bytes() == previous
+    assert sibling.read_bytes() == b"unrelated"
+    assert set(tmp_path.iterdir()) == {path, sibling}
+    rows = resume(path, keys)
+    assert len(rows) == 2
+    assert rows[:1] == first
+    assert resume(path, keys) == rows
+    assert sibling.read_bytes() == b"unrelated"
+    assert set(tmp_path.iterdir()) == {path, sibling}
