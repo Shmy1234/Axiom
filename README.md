@@ -6,6 +6,12 @@
 
 ![Axiom field notebook replaying a held-out Richards law episode, with the trajectory plot on the left and the experiment log and budget in the right margin](docs/images/dashboard-dark.png)
 
+## Simulated rejection study
+
+Across **400 fresh simulated trials**, the replicate-mean screen still selected a wrong law on **55/100 Richards** and **56/100 monomolecular** trials. The existing screen made 58 and 67 such selections. Both paired 95% intervals for the change include zero. The default remains unchanged.
+
+[Protocol and seed manifest](docs/rejection-protocol.md) | [Results and reliability curves](docs/rejection-results.md) | [Interpretation and reproduction](docs/rejection.md)
+
 ## In short
 
 *Automated experiment selection.* I built Axiom, a research simulation tool that automatically chooses which measurements to take when experiments are limited. It compares competing scientific models and checks whether they adequately explain the data. I evaluated it across two hundred forty simulated runs. In a small missing-model test, one selection method correctly declined to choose an incorrect model in seven out of ten cases.
