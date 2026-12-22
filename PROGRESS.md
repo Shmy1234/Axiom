@@ -1,5 +1,11 @@
 # Axiom progress
 
+## Issue #51 - Homepage font invalidation - 22 December 2026
+
+Baseline Git Bash fast passed 407 tests at `9f35747` (`20261222T063329Z`). The no-script regression observed the body font on the text-free sky. Scoping system-ui to the homepage decoration removed 118 font-related layout invalidations by distinct node in each controlled pair. The display heading, hero pixels and replay plots matched.
+
+All eight cold mobile pairs passed the unchanged thresholds. Median TBT increased from 218 to 256 ms and only three pairs improved. See the [measurements](docs/homepage-layout.md#font-changes-after-layout-stabilization-51) for both hosted misses, trace controls and timing limits. No hosted cause established. Production lint, types, seven unit tests, build and six browser tests passed. See PR #47 for final project gates.
+
 ## Issue #50 - Offline trajectory time axis - 22 December 2026
 
 Baseline Git Bash fast passed 406 tests at `d40dbeb` (`20261222T060513Z`). A fixed tolerance could dwarf the entire axis and decimal rounding erased tiny times. The guarded regression stopped the old loop at 16 ticks on a range ending at 5e-12. A separate invalid logarithmic bound hit the same guard. Both pass with bounded indexing, scale-aware formatting and a positive finite log domain.
