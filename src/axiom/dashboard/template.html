@@ -347,7 +347,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
     const logY = !!opts.logY;
     const ty = (v) => logY ? Math.log10(v) : v;
     const sx = (v) => m.l + (x1 === x0 ? iw / 2 : (v - x0) / (x1 - x0) * iw);
-    const sy = (v) => m.t + ih - (ty(v) - ty(y0)) / (ty(y1) - ty(y0)) * ih;
+    const sy = (v) => y0 === y1 ? m.t + ih / 2 : m.t + ih - (ty(v) - ty(y0)) / (ty(y1) - ty(y0)) * ih;
     const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label });
     root.append(svg("title", { text: opts.label }));
     const g = svg("g", { class: "axis" });
@@ -389,6 +389,7 @@ footer p { max-width: 78ch; margin: 0 0 12px; }
   }
   function logTicks(a, b) {
     if (!(a > 0 && a <= b && Number.isFinite(b))) return [];
+    if (a === b) return [a];
     const out = [];
     for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(b)); e++) {
       for (const k of [1, 2, 5]) { const v = k * Math.pow(10, e); if (v >= a && v <= b) out.push(v); }

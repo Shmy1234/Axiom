@@ -1,9 +1,14 @@
 import json
+import math
+import sys
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 
+from axiom.dashboard import load_run
 from axiom.dashboard.__main__ import main
 
 _MISSING = object()
@@ -62,6 +67,10 @@ def write_run(run: Path, field: str = "", value: object = None) -> None:
     [
         ("trial.steps.0.observation.values.0", 1.7e308),
         ("trial.steps.0.experiment.times", [5e-324, 1e-323]),
+        *[
+            ("trial.steps.0.experiment.times", [math.ulp(0.0), k * math.ulp(0.0)])
+            for k in (31, 59, 91, 1710, 1711)
+        ],
         ("report.rows", [{}]),
         ("report.runtime_seconds.label", _MISSING),
         ("report.config", None),
@@ -150,6 +159,8 @@ def test_invalid_replay_preserves_output_until_corrected(
     message = capsys.readouterr().err
     assert f"{field.split('.')[0]}.json" in message
     assert field.removesuffix(".0").split(".")[-1] in message
+    if field == "trial.steps.0.experiment.times":
+        assert "trial.json.steps[0].experiment.times" in message
     assert "python -m axiom.demo" in message
     assert out.read_bytes() == original
     write_run(tmp_path)
@@ -181,3 +192,29 @@ def test_dashboard_does_not_mask_curve_errors(
     monkeypatch.setattr("axiom.dashboard.data.truth_curve", broken_curve)
     with pytest.raises(error, match="curve bug"):
         main([str(tmp_path), "--out", str(tmp_path / "replay.html")])
+
+
+@pytest.mark.parametrize(
+    "end",
+    [
+        *(k * math.ulp(0.0) for k in (60, 61, 1712)),
+        *(
+            math.nextafter(edge, direction)
+            for edge in (sys.float_info.min, 60 * sys.float_info.min)
+            for direction in (0.0, edge, math.inf)
+        ),
+        5e-21,
+        5e-12,
+        20.0,
+    ],
+)
+def test_truth_and_fit_preserve_resolvable_times(tmp_path: Path, end: float) -> None:
+    write_run(tmp_path, "trial.steps.0.experiment.times", [math.ulp(0.0), end])
+    step = load_run(tmp_path)["episodes"][0]["steps"][0]
+    times = step["truth"]["times"]
+    assert len(times) == 60
+    assert times[0] > 0
+    assert times[-1] == end
+    assert all(a < b for a, b in pairwise(times))
+    assert times == np.linspace(end / 60, end, 60).tolist()
+    assert step["fits"]["logistic"]["curve"]["times"] == times

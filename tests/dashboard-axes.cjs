@@ -5,7 +5,11 @@ const { runInNewContext } = require("node:vm");
 
 const template = readFileSync(join(__dirname, "../src/axiom/dashboard/template.html"), "utf8");
 const formatting = template.slice(template.indexOf("  const sig ="), template.indexOf("  const law ="));
-const ticks = template.slice(template.indexOf("  function linTicks"), template.indexOf("  function path("));
+const chart = template.slice(template.indexOf("  function frame("), template.indexOf("  function path("));
+
+function svg(tag, attrs) {
+  return { tag, attrs, children: [], append(child) { this.children.push(child); } };
+}
 
 function checkAxes() {
   const push = Array.prototype.push;
@@ -38,10 +42,21 @@ function checkAxes() {
   for (let i = 1; i <= 10000; i++) labels(i * Number.MIN_VALUE);
   assert.deepEqual(linTicks(1, 1 + Number.EPSILON, 6), [1, 1 + Number.EPSILON]);
   assert.deepEqual(linTicks(1, 1, 6), [1]);
+  for (const value of [Number.MIN_VALUE, 2 * Number.MIN_VALUE]) {
+    const plot = frame({ x: [0, 1], y: [value * .8, value * 1.25], logY: true });
+    const mid = plot.m.t + plot.ih / 2;
+    assert.equal(plot.sy(value), mid);
+    const axis = plot.root.children.find(node => node.tag === "g");
+    const labels = axis.children.filter(node => node.attrs["text-anchor"] === "end");
+    assert.equal(labels.length, 1);
+    assert.equal(labels[0].attrs.text, String(value));
+    assert.equal(labels[0].attrs.y, mid + 4);
+  }
+  for (const bad of [0, -1, Infinity, NaN]) assert.deepEqual(logTicks(bad, bad), []);
   assert.deepEqual(logTicks(1, 10), [1, 2, 5, 10]);
   assert.deepEqual(logTicks(1, Infinity), []);
   assert.deepEqual(logTicks(0, 10), []);
   assert.deepEqual(logTicks(-1, 10), []);
 }
 
-runInNewContext([formatting, ticks, checkAxes.toString(), "checkAxes()"].join("\n"), { assert }, { timeout: 2000 });
+runInNewContext([formatting, chart, svg.toString(), checkAxes.toString(), "checkAxes()"].join("\n"), { assert }, { timeout: 2000 });

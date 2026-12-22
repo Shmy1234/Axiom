@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 
 from axiom.dashboard.validation import (
     filename,
@@ -50,9 +51,24 @@ _LAWS: dict[str, type[Law]] = {
 _CURVE_POINTS = 60
 
 
-def truth_curve(law: Law, experiment: dict[str, Any]) -> dict[str, list[float]]:
+def truth_curve(
+    law: Law, experiment: dict[str, Any], path: str = "experiment"
+) -> dict[str, list[float]]:
     end = max(experiment["times"])
     times = np.linspace(end / _CURVE_POINTS, end, _CURVE_POINTS)
+    if not (
+        np.isfinite(times).all()
+        and times[0] > 0
+        and (times[1:] > times[:-1]).all()
+        and times[-1] == end
+    ):
+        raise ValueError(f"{path}.times cannot resolve the curve grid")
+    return _trajectory(law, experiment, times)
+
+
+def _trajectory(
+    law: Law, experiment: dict[str, Any], times: npt.NDArray[np.float64]
+) -> dict[str, list[float]]:
     if isinstance(law, Logistic | Gompertz | Richards):
         values = growth_trajectory(law, experiment["n0"], times)
         return {"times": times.tolist(), "values": values.tolist()}
@@ -73,16 +89,19 @@ def _measurement(step: dict[str, Any]) -> tuple[DomainExperiment, DomainObservat
     )
 
 
-def _fits(step: dict[str, Any], candidates: tuple[Candidate, ...], data: Data) -> dict[str, Any]:
+def _fits(
+    experiment: dict[str, Any], candidates: tuple[Candidate, ...], data: Data, times: list[float]
+) -> dict[str, Any]:
     if not candidates:
         return {}
+    grid = np.asarray(times)
     observed = observed_vector(data)
     curves = {}
     for candidate in candidates:
         try:
             law, residual = fit_candidate(candidate, data, observed)
             if math.isfinite(residual):
-                curve = truth_curve(law, step["experiment"])
+                curve = _trajectory(law, experiment, grid)
                 if all(np.all(np.isfinite(series)) for series in curve.values()):
                     curves[candidate.name] = {
                         "curve": curve,
@@ -95,8 +114,6 @@ def _fits(step: dict[str, Any], candidates: tuple[Candidate, ...], data: Data) -
 
 
 def _checked_truth(law: Law, experiment: dict[str, Any], path: str) -> dict[str, list[float]]:
-    if max(experiment["times"]) / _CURVE_POINTS == 0:
-        raise ValueError(f"{path}.experiment.times cannot resolve the curve grid")
     parameters = f"{path} with report.json truth_parameters"
     if isinstance(law, Richards):
         try:
@@ -109,7 +126,7 @@ def _checked_truth(law: Law, experiment: dict[str, Any], path: str) -> dict[str,
             raise ValueError(f"{parameters}.shape and capacity cannot represent the curve")
     try:
         with np.errstate(over="raise", invalid="raise", divide="raise"):
-            curve = truth_curve(law, experiment)
+            curve = truth_curve(law, experiment, f"{path}.experiment")
     except FloatingPointError as error:
         raise ValueError(f"{parameters} cannot represent the truth curve") from error
     if not all(plottable(value) for series in curve.values() for value in series):
@@ -126,13 +143,10 @@ def _steps(law: Law, domain: str, record: dict[str, Any], name: str) -> list[dic
     for index, step in enumerate(record["steps"]):
         if candidates:
             data.append(_measurement(step))
-        steps.append(
-            step
-            | {
-                "truth": _checked_truth(law, step["experiment"], f"{name}.steps[{index}]"),
-                "fits": _fits(step, candidates, data),
-            }
-        )
+        experiment = step["experiment"]
+        truth = _checked_truth(law, experiment, f"{name}.steps[{index}]")
+        fits = _fits(experiment, candidates, data, truth["times"])
+        steps.append(step | {"truth": truth, "fits": fits})
     return steps
 
 
