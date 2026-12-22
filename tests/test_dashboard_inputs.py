@@ -218,3 +218,86 @@ def test_truth_and_fit_preserve_resolvable_times(tmp_path: Path, end: float) -> 
     assert all(a < b for a, b in pairwise(times))
     assert times == np.linspace(end / 60, end, 60).tolist()
     assert step["fits"]["logistic"]["curve"]["times"] == times
+
+
+_SELECTORS = (
+    "random",
+    "space_filling",
+    "query_by_committee",
+    "expected_information_gain",
+    "residual",
+    "robust",
+)
+
+
+def comparison_rows(budgets: list[float], count: int = 1) -> list[dict[str, Any]]:
+    return [
+        dict(
+            domain="growth" if budget == budgets[0] else "predator_prey",
+            selector=selector,
+            truth_kind="held_out" if selector == "robust" else "development",
+            budget=budget,
+            episodes=1,
+            correct=1,
+            rate=1,
+            ci_low=0,
+            ci_high=1,
+        )
+        for selector in _SELECTORS[:count]
+        for budget in budgets
+    ]
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        comparison_rows([0, 1.79e308]),
+        comparison_rows([1.5e308, 0]),
+        comparison_rows([0, 1.44e308], 4),
+        comparison_rows([1.685e308, 1.785e308], 6)[::-1],
+    ],
+)
+def test_invalid_comparison_preserves_replay(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], rows: list[dict[str, Any]]
+) -> None:
+    out = tmp_path / "replay.html"
+    args = [str(tmp_path), "--out", str(out)]
+    valid = comparison_rows([1.44e308, 0])
+    write_run(tmp_path, "report.rows", valid)
+    assert main(args) == 0
+    original = out.read_bytes()
+    write_run(tmp_path, "report.rows", rows)
+    with pytest.raises(SystemExit) as failure:
+        main(args)
+    assert failure.value.code == 2
+    message = capsys.readouterr().err
+    assert "report.json rows[" in message
+    assert "].budget" in message
+    assert "python -m axiom.demo" in message
+    assert out.read_bytes() == original
+    write_run(tmp_path, "report.rows", valid)
+    assert main(args) == 0
+    assert out.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        comparison_rows([sys.float_info.max], 6),
+        comparison_rows([math.nextafter(sys.float_info.max, 0), sys.float_info.max], 6),
+        comparison_rows([0, math.ulp(0.0)], 6),
+        comparison_rows([1.685e308, 1.785e308], 5),
+        comparison_rows([1.685e308, 1.785e308], 6)[:-1],
+        comparison_rows([1.44e308, 0, 3, 0], 6),
+        comparison_rows([0, 1.44e308], 3) + [comparison_rows([0])[0] | {"selector": "custom"}],
+        [
+            row | {"truth_kind": "other"}
+            if row["selector"] in (_SELECTORS[0], _SELECTORS[3])
+            else row
+            for row in comparison_rows([0, 1.44e308], 4)
+        ],
+    ],
+)
+def test_supported_comparison_preserves_rows(tmp_path: Path, rows: list[dict[str, Any]]) -> None:
+    write_run(tmp_path, "report.rows", rows)
+    assert load_run(tmp_path)["rows"] == rows

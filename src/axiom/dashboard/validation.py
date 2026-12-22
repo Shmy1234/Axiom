@@ -1,5 +1,6 @@
 import math
 import sys
+from itertools import pairwise
 from pathlib import PureWindowsPath
 from typing import Any
 
@@ -15,6 +16,14 @@ from axiom.envs.contract import (
 
 _MAX_SAFE_INTEGER = (1 << sys.float_info.mant_dig) - 1
 _BUDGET_TOLERANCE = 1e-9
+_COMPARISON_SELECTORS = (
+    "random",
+    "space_filling",
+    "query_by_committee",
+    "expected_information_gain",
+    "residual",
+    "robust",
+)
 
 
 def filename(value: object, path: str) -> str:
@@ -100,6 +109,30 @@ def _rows(value: object, key: str) -> None:
                     number(row[field], f"{location}.{field}")
 
 
+def _comparison_scale(rows: list[dict[str, Any]]) -> None:
+    budgets = sorted({float(row["budget"]) for row in rows})
+    if not budgets:
+        return
+    padding = (budgets[-1] - budgets[0]) * 0.12 if len(budgets) > 1 else 1.0
+    low, high = budgets[0] - padding, budgets[-1] + padding
+    if not all(map(math.isfinite, (low, high, high - low))):
+        index = next(i for i, row in enumerate(rows) if row["budget"] == budgets[-1])
+        raise ValueError(f"report.json rows[{index}].budget overflows the comparison scale")
+
+    gap = min((b - a for a, b in pairwise(budgets)), default=1.0)
+    present = {row["selector"] for row in rows}
+    selectors = [name for name in _COMPARISON_SELECTORS if name in present]
+    offsets = {
+        name: (i - (len(selectors) - 1) / 2) * gap * 0.06 for i, name in enumerate(selectors)
+    }
+    for index, row in enumerate(rows):
+        if row["selector"] not in offsets or row["truth_kind"] not in ("development", "held_out"):
+            continue
+        shifted = row["budget"] + offsets[row["selector"]]
+        if not math.isfinite(shifted) or not math.isfinite(shifted - low):
+            raise ValueError(f"report.json rows[{index}].budget overflows the selector position")
+
+
 def validate_report(report: dict[str, Any]) -> float:
     _text(report, "report.json", "config", "label")
     settings = mapping(report.get("settings"), "report.json settings")
@@ -114,6 +147,7 @@ def validate_report(report: dict[str, Any]) -> float:
     _text(runtime, "report.json runtime_seconds", "label")
     _nonnegative(runtime.get("value"), "report.json runtime_seconds.value")
     _rows(report.get("rows"), "rows")
+    _comparison_scale(report["rows"])
     _rows(report.get("identification_cost", []), "identification_cost")
     return _nonnegative(settings.get("episode_budget"), "report.json settings.episode_budget")
 
