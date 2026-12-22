@@ -235,6 +235,9 @@ button:disabled {
   z-index: -1;
   overflow: hidden;
 }
+.hero .sky {
+  font-family: system-ui;
+}
 .stars {
   width: 51%;
   top: 3%;

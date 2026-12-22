@@ -1,5 +1,61 @@
 # Axiom progress
 
+## Issue #54 - Offline comparison budgets - 22 December 2026
+
+Baseline fast passed 424 tests at dab15c6 (20261222T074910Z). Two CLI regressions reproduced overwrites from an infinite padded endpoint or span. Two more exposed selector offset multiplication and addition overflow. All 127 focused dashboard tests passed after the fix. Fast passed 436 tests before 0e460e3 (20261222T075530Z).
+
+The installed wheel matched 39 reference cases in both row orders. The smoke control at 1.44e308 retained its previous HTML hash. At 1.5e308 and 1.79e308 the CLI returned 2 and preserved the existing bytes. A corrected retry reproduced the original file. Offline Chromium checked 11 supported examples in both orders at 375 and 1280 px. See the [comparison checks](docs/contributing.md#check-the-comparison-budget-scale) and PR #47 for package parity and final gates.
+
+## Issue #53 - Mobile audit diagnostics - 22 December 2026
+
+Baseline fast passed 424 tests at 397cd8c (20261222T072816Z). Six focused checks failed before implementation. All 11 now pass, including score decisions and exception cleanup. The [diagnostic fields](docs/homepage-layout.md#reading-the-mobile-audit-diagnostics-53) matched the reference on 28 saved report/trace pairs. The hosted cause remains unknown. No production change is warranted from these samples.
+
+Site lint, types, 18 unit tests, migration, seed, build and all six browser tests passed on loopback. The single mobile audit scored 0.96/1.00 with zero CLS and 226 ms TBT. Only the reporting import and call after the score decision changed in the audit script. See PR #47 for final verification.
+
+## Issue #52 - Standalone trajectory geometry - 22 December 2026
+
+Baseline Git Bash fast passed 407 tests at 9cd4fd1 (20261222T070518Z). Five new invalid time cases overwrote the prior replay. The axis test returned NaN for a constant population. Both regressions passed in f75d6ff with 424 tests (20261222T071112Z).
+
+The loader checks each generated grid before evaluation and reuses it for fits. In an installed sweep of endpoint multiples 31 through 10000 of the smallest positive binary64 value, 419 grids overshot and 30 repeated a sample. All 9521 valid grids retained their samples. Of the rejected grids, 420 had endpoints at or above 60 units. Restoring the Richards input reproduced identical HTML.
+
+Equal positive log bounds now give one labeled tick at the plot midpoint. At 375 px the 61-unit case also revealed 0.07 px of overlap between time label boxes. The renderer thins a crowded seven-tick axis while preserving its first and last ticks. See [reproduction steps](docs/contributing.md#check-trajectory-geometry-near-the-floating-point-limit) and PR #47 for final package and gate evidence. No scientific, frozen data, site or workflow changes in #52.
+
+## Issue #51 - Homepage font invalidation - 22 December 2026
+
+Baseline Git Bash fast passed 407 tests at `9f35747` (`20261222T063329Z`). The no-script regression observed the body font on the text-free sky. Scoping system-ui to the homepage decoration removed 118 font-related layout invalidations by distinct node in each controlled pair. The display heading, hero pixels and replay plots matched.
+
+All eight cold mobile pairs passed the unchanged thresholds. Median TBT increased from 218 to 256 ms and only three pairs improved. See the [measurements](docs/homepage-layout.md#font-changes-after-layout-stabilization-51) for both hosted misses, trace controls and timing limits. No hosted cause established. Production lint, types, seven unit tests, build and six browser tests passed. See PR #47 for final project gates.
+
+## Issue #50 - Offline trajectory time axis - 22 December 2026
+
+Baseline Git Bash fast passed 406 tests at `d40dbeb` (`20261222T060513Z`). A fixed tolerance could dwarf the entire axis and decimal rounding erased tiny times. The guarded regression stopped the old loop at 16 ticks on a range ending at 5e-12. A separate invalid logarithmic bound hit the same guard. Both pass with bounded indexing, scale-aware formatting and a positive finite log domain.
+
+The installed offline Richards replay at 375 and 1280 px showed 15 trajectory text elements for multiples of 1e-12 (previously 1,014) and 1e-21. The 1e-320 case retained at least 3.77 px of right clearance. A sweep of 41,169 ranges produced two to seven ticks, matching all 2,000 ordinary label comparisons. Five multiples of 5e-324 failed with exit 2 at `experiment.times` and left the prior HTML intact. Restoring the input reproduced identical bytes.
+
+The first full run passed 407 tests but the diff guard rejected an optional Node skip. The chart test now always runs with the project Node toolchain. See [reproduction steps](docs/contributing.md#check-the-standalone-time-axis) and PR #47 for package comparisons and final gates. The template changes HTML bytes. No scientific code, frozen evidence, site or gate changes in #50.
+
+## Issue #48 - Homepage layout during delivery - 22 December 2026
+
+Baseline Git Bash fast passed 406 tests at `615326a` (`20261222T054030Z`). The production order regression failed with the demo form last. Rendering the hero content before Sky removed the observed star and cloud shifts in four controlled splits. All six fresh ordinary mobile audits recorded zero CLS. Both hosted misses and the earlier .70 local result with 1429 ms blocking remain in the [measurements and limitations](docs/homepage-layout.md). Hosted causation and consistent timing gains remain unproven.
+
+Production lint, typecheck, seven unit tests, build and all five browser tests passed on loopback. Keyboard, themes, motion, screenshots, carousel and replay checks passed at both widths. See PR #47 for the final project gates.
+
+## Issue #49 ? Offline replay validation ? 22 December 2026
+
+On clean `be3a342`, Git Bash fast passed 364 tests (20261222T052012Z). Separate one-episode Richards smoke copies reproduced an exit 0 overwrite without report settings, a NumPy TypeError for an integer observation of 10**30 and a ZeroDivisionError for shape 2000. Restoring each input restored the original HTML.
+
+The dashboard now checks viewer metadata, numeric representation, experiment bounds, costs, spending, posterior weights and the truth curve before writing. The first test run had 32 failures. One proposed capacity case still rendered correctly, so the regression uses a smaller capacity that overflows the ratio. Seven further picker and metadata cases failed before their checks. All 78 focused tests pass, including valid large shape, empty lists, older steps and internal error propagation.
+
+See [recovery checks](docs/contributing.md) and PR #47 for package and gate evidence. Scientific calculations, frozen evidence, site and workflows are unchanged. Homepage performance remains separate in #48.
+
+## Issue #46 · Nested dashboard inputs · 21 December 2026
+
+On `c7c173d`, four separate one-episode copies of a smoke run failed with exit 1 and TypeError when the file, truth parameters, episode document or steps were null. Each preserved the previous HTML and rebuilt identical bytes after restoration. Baseline Git Bash `./verify --fast` passed 328 tests under `20261222T042124Z`.
+
+The dashboard now checks the indexed filename and law fields before loading a record and checks replay inputs before computing curves. Invalid inputs follow the existing exit 2 path with field context and regeneration guidance. Empty episode and step lists remain valid. Older records may omit the fit screen flag. No scientific calculations, site files or frozen evidence changed.
+
+The first 28 malformed cases failed against the original loader. Five more exposed invalid report settings and a reserved Windows filename. All 36 focused cases passed, including a deliberate internal TypeError that must propagate. See [installed replay and recovery checks](docs/contributing.md) and the PR for final verification.
+
 ## Issue #45 · Mobile homepage startup · 21 December 2026
 
 [Hosted job 157296432181](https://github.com/Shmy1234/Axiom/actions/runs/50952907381/job/157296432181) at `ef3d408` scored 0.88 with 482 ms total blocking time (TBT), accessibility 1.00, FCP and LCP 1043 ms, CLS 0. Site and workflow matched `4dc6006`. One hosted result cannot identify a cause. Earlier local diagnostics missed 2/9 on the original. Disabling shared Brand prefetch missed once per arm in four matched pairs and raised median TBT from 208.59 to 303.56 ms. Prefetch stays unchanged.

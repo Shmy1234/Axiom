@@ -1,5 +1,6 @@
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
+import { reportDiagnostics } from "./audit-diagnostics.mjs";
 const chrome = await launch({
   chromeFlags: ["--headless", "--disable-gpu", "--no-sandbox"],
 });
@@ -28,6 +29,7 @@ try {
   );
   if (Math.min(performance.score, accessibility.score) < 0.9)
     process.exitCode = 1;
+  reportDiagnostics(result);
 } finally {
   await chrome.kill();
 }
