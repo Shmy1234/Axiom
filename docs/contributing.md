@@ -61,7 +61,7 @@ The loader checks measurement times, initial populations and costs against the e
 
 ## Check the standalone time axis
 
-Run `node tests/dashboard-axes.cjs` or the focused `pytest tests/test_dashboard_axes.py` check (skipped when Node is unavailable). The test caps array growth and execution time before probing extreme scales.
+Run `node tests/dashboard-axes.cjs` or the focused `pytest tests/test_dashboard_axes.py` check with the development environment's Node runtime. The test caps array growth and execution time before probing extreme scales.
 
 Use a disposable one-episode Richards smoke run. In every step set the five times to multiples of 1e-12, then rebuild. Open the new HTML offline at 375 and 1280 px. Expect six time labels from 0 through 5e-12 with no clipping or overlap. Repeat with 1e-21 and 1e-320 only after the bounded test passes. Five multiples of 5e-324 cannot resolve the curve grid. Expect exit 2 naming `experiment.times` and unchanged output. Restore the last working input and compare the rebuilt bytes. Across template versions compare embedded `axiom-data` separately because the HTML includes the chart code.
 

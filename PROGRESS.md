@@ -6,7 +6,7 @@ Baseline Git Bash fast passed 406 tests at `d40dbeb` (`20261222T060513Z`). A fix
 
 The installed offline Richards replay at 375 and 1280 px showed 15 trajectory text elements for multiples of 1e-12 (previously 1,014) and 1e-21. The 1e-320 case retained at least 3.77 px of right clearance. A sweep of 41,169 ranges produced two to seven ticks, matching all 2,000 ordinary label comparisons. Five multiples of 5e-324 failed with exit 2 at `experiment.times` and left the prior HTML intact. Restoring the input reproduced identical bytes.
 
-See [reproduction steps](docs/contributing.md#check-the-standalone-time-axis) and PR #47 for package comparisons and final gates. The template changes HTML bytes. No scientific code, frozen evidence, site or gate changes in #50.
+The first full run passed 407 tests but the diff guard rejected an optional Node skip. The chart test now always runs with the project Node toolchain. See [reproduction steps](docs/contributing.md#check-the-standalone-time-axis) and PR #47 for package comparisons and final gates. The template changes HTML bytes. No scientific code, frozen evidence, site or gate changes in #50.
 
 ## Issue #48 - Homepage layout during delivery - 22 December 2026
 
