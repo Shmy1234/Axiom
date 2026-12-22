@@ -6,12 +6,17 @@ import pytest
 
 from axiom.dashboard.__main__ import main
 
+_MISSING = object()
+
 
 def write_run(run: Path, field: str = "", value: object = None) -> None:
     entry: dict[str, Any] = {
         "file": "trial.json",
-        "truth": "logistic",
-        "truth_parameters": {"rate": 1, "capacity": 100},
+        "truth": "richards",
+        "selector": "random",
+        "seed": 0,
+        "truth_kind": "held_out",
+        "truth_parameters": {"rate": 1, "capacity": 100, "shape": 1},
         "domain": "growth",
     }
     record: dict[str, Any] = {
@@ -29,7 +34,12 @@ def write_run(run: Path, field: str = "", value: object = None) -> None:
     documents: dict[str, Any] = {
         "report": {
             "episodes": [entry],
-            "settings": {"seeds": [0], "threshold": 0.95, "episode_budget": 3},
+            "config": "smoke",
+            "label": "simulation",
+            "runtime_seconds": {"value": 1, "label": "measured"},
+            "rows": [],
+            "identification_cost": [],
+            "settings": {"noise_std": 0.3, "seeds": [0], "threshold": 0.95, "episode_budget": 3},
         },
         "trial": record,
     }
@@ -38,7 +48,10 @@ def write_run(run: Path, field: str = "", value: object = None) -> None:
         target: Any = documents
         for part in parents:
             target = target[int(part)] if isinstance(target, list) else target[part]
-        target[int(key) if key.isdigit() else key] = value
+        if value is _MISSING:
+            del target[key]
+        else:
+            target[int(key) if key.isdigit() else key] = value
     (run / "episodes").mkdir(exist_ok=True)
     (run / "report.json").write_text(json.dumps(documents["report"]), encoding="utf-8")
     (run / "episodes/trial.json").write_text(json.dumps(documents["trial"]), encoding="utf-8")
@@ -47,6 +60,46 @@ def write_run(run: Path, field: str = "", value: object = None) -> None:
 @pytest.mark.parametrize(
     ("field", "value"),
     [
+        ("trial.steps.0.observation.values.0", 1.7e308),
+        ("trial.steps.0.experiment.times", [5e-324, 1e-323]),
+        ("report.rows", [{}]),
+        ("report.runtime_seconds.label", _MISSING),
+        ("report.config", None),
+        ("report.label", None),
+        ("report.identification_cost", [{}]),
+        ("report.episodes.0.selector", _MISSING),
+        ("report.episodes.0.seed", 10**30),
+        ("report.episodes.0.truth_kind", _MISSING),
+        ("report.settings", _MISSING),
+        ("report.settings.episode_budget", _MISSING),
+        ("report.settings.episode_budget", -1),
+        ("report.settings.episode_budget", 1),
+        ("report.settings.threshold", _MISSING),
+        ("report.settings.threshold", 1.1),
+        ("report.settings.noise_std", -1),
+        ("report.runtime_seconds", _MISSING),
+        ("report.runtime_seconds.value", -1),
+        ("report.rows", _MISSING),
+        ("report.rows", [None]),
+        ("report.identification_cost", {}),
+        ("report.episodes.0.truth_parameters.shape", 2000),
+        ("report.episodes.0.truth_parameters.shape", 1e-320),
+        ("report.episodes.0.truth_parameters.capacity", 1e-320),
+        ("report.episodes.0.truth_parameters.rate", 10**30),
+        ("trial.settings.threshold", -0.1),
+        ("trial.steps.0.observation.values.0", 10**30),
+        ("trial.steps.0.observation.cost", -1),
+        ("trial.steps.0.observation.cost", 1.3),
+        ("trial.steps.0.spent", -1),
+        ("trial.steps.0.spent", 1.3),
+        ("trial.steps.0.posterior.logistic", -0.1),
+        ("trial.steps.0.posterior.logistic", 1.1),
+        ("trial.steps.0.posterior", {"logistic": 0.5}),
+        ("trial.steps.0.posterior", {"logistic": 1, "other": 0}),
+        ("trial.steps.0.experiment.times", [2, 1]),
+        ("trial.steps.0.experiment.times", [2, 2]),
+        ("trial.steps.0.experiment.times", [1, 21]),
+        ("trial.steps.0.experiment.n0", 1001),
         ("report.settings", None),
         ("report.settings.seeds", "0"),
         ("report.settings.threshold", False),
@@ -110,13 +163,21 @@ def test_empty_replay_lists_are_valid(tmp_path: Path, field: str) -> None:
     assert main([str(tmp_path), "--out", str(tmp_path / "replay.html")]) == 0
 
 
+def test_large_shape_with_representable_initial_fraction(tmp_path: Path) -> None:
+    write_run(
+        tmp_path, "report.episodes.0.truth_parameters", {"rate": 1, "capacity": 5, "shape": 2000}
+    )
+    assert main([str(tmp_path), "--out", str(tmp_path / "replay.html")]) == 0
+
+
+@pytest.mark.parametrize("error", [TypeError, ZeroDivisionError])
 def test_dashboard_does_not_mask_curve_errors(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: type[Exception]
 ) -> None:
     def broken_curve(*_args: object) -> None:
-        raise TypeError("curve bug")
+        raise error("curve bug")
 
     write_run(tmp_path)
     monkeypatch.setattr("axiom.dashboard.data.truth_curve", broken_curve)
-    with pytest.raises(TypeError, match="curve bug"):
+    with pytest.raises(error, match="curve bug"):
         main([str(tmp_path), "--out", str(tmp_path / "replay.html")])

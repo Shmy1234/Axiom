@@ -10,8 +10,10 @@ from axiom.dashboard.validation import (
     filename,
     mapping,
     number,
+    plottable,
+    validate_picker,
     validate_record,
-    validate_report_settings,
+    validate_report,
 )
 from axiom.envs import (
     Gompertz,
@@ -92,19 +94,42 @@ def _fits(step: dict[str, Any], candidates: tuple[Candidate, ...], data: Data) -
     return curves
 
 
-def _steps(law: Law, domain: str, record: dict[str, Any]) -> list[dict[str, Any]]:
+def _checked_truth(law: Law, experiment: dict[str, Any], path: str) -> dict[str, list[float]]:
+    if max(experiment["times"]) / _CURVE_POINTS == 0:
+        raise ValueError(f"{path}.experiment.times cannot resolve the curve grid")
+    parameters = f"{path} with report.json truth_parameters"
+    if isinstance(law, Richards):
+        try:
+            fraction = (experiment["n0"] / law.capacity) ** law.shape
+        except OverflowError as error:
+            raise ValueError(
+                f"{parameters}.shape and capacity overflow the initial fraction"
+            ) from error
+        if not (fraction > 0 and all(map(math.isfinite, (fraction, 1 / fraction, 1 / law.shape)))):
+            raise ValueError(f"{parameters}.shape and capacity cannot represent the curve")
+    try:
+        with np.errstate(over="raise", invalid="raise", divide="raise"):
+            curve = truth_curve(law, experiment)
+    except FloatingPointError as error:
+        raise ValueError(f"{parameters} cannot represent the truth curve") from error
+    if not all(plottable(value) for series in curve.values() for value in series):
+        raise ValueError(f"{parameters} must produce positive, plottable values")
+    return curve
+
+
+def _steps(law: Law, domain: str, record: dict[str, Any], name: str) -> list[dict[str, Any]]:
     library = {"growth": growth_library, "predator_prey": predator_prey_library}.get(domain)
     names = record["settings"]["library"]
     candidates = tuple(c for c in library().candidates if c.name in names) if library else ()
     data: list[tuple[DomainExperiment, DomainObservation]] = []
     steps = []
-    for step in record["steps"]:
+    for index, step in enumerate(record["steps"]):
         if candidates:
             data.append(_measurement(step))
         steps.append(
             step
             | {
-                "truth": truth_curve(law, step["experiment"]),
+                "truth": _checked_truth(law, step["experiment"], f"{name}.steps[{index}]"),
                 "fits": _fits(step, candidates, data),
             }
         )
@@ -131,21 +156,22 @@ def _law(entry: dict[str, Any], path: str) -> Law:
     return law
 
 
-def _episode(run: Path, entry: dict[str, Any], index: int) -> dict[str, Any]:
+def _episode(run: Path, entry: dict[str, Any], index: int, budget: float) -> dict[str, Any]:
     path = f"report.json episodes[{index}]"
     name = filename(entry.get("file"), path)
     law = _law(entry, path)
+    validate_picker(entry, path)
     source = run / "episodes" / name
     try:
         record = mapping(json.loads(source.read_text(encoding="utf-8")), name)
     except json.JSONDecodeError as error:
         raise ValueError(f"{name}: {error}") from error
-    validate_record(record, name, entry["domain"])
+    validate_record(record, name, entry["domain"], budget)
     return entry | {
         "library": record["settings"]["library"],
         "threshold": record["settings"]["threshold"],
         "decision": record["decision"],
-        "steps": _steps(law, entry["domain"], record),
+        "steps": _steps(law, entry["domain"], record, name),
     }
 
 
@@ -153,9 +179,9 @@ def load_run(run: Path) -> dict[str, Any]:
     report: dict[str, Any] = json.loads((run / "report.json").read_text(encoding="utf-8"))
     if not isinstance(report, dict) or not isinstance(report.get("episodes"), list):
         raise ValueError("report.json must contain an episodes list")
-    validate_report_settings(report.get("settings", {}))
+    budget = validate_report(report)
     entries = report["episodes"]
     if not all(isinstance(entry, dict) for entry in entries):
         raise ValueError("report.json episode entries must be objects")
-    episodes = [_episode(run, entry, index) for index, entry in enumerate(entries)]
+    episodes = [_episode(run, entry, index, budget) for index, entry in enumerate(entries)]
     return report | {"episodes": episodes}

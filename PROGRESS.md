@@ -1,5 +1,13 @@
 # Axiom progress
 
+## Issue #49 ? Offline replay validation ? 22 December 2026
+
+On clean `be3a342`, Git Bash fast passed 364 tests (20261222T052012Z). Separate one-episode Richards smoke copies reproduced an exit 0 overwrite without report settings, a NumPy TypeError for an integer observation of 10**30 and a ZeroDivisionError for shape 2000. Restoring each input restored the original HTML.
+
+The dashboard now checks viewer metadata, numeric representation, experiment bounds, costs, spending, posterior weights and the truth curve before writing. The first test run had 32 failures. One proposed capacity case still rendered correctly, so the regression uses a smaller capacity that overflows the ratio. Seven further picker and metadata cases failed before their checks. All 78 focused tests pass, including valid large shape, empty lists, older steps and internal error propagation.
+
+See [recovery checks](docs/contributing.md) and PR #47 for package and gate evidence. Scientific calculations, frozen evidence, site and workflows are unchanged. Homepage performance remains separate in #48.
+
 ## Issue #46 · Nested dashboard inputs · 21 December 2026
 
 On `c7c173d`, four separate one-episode copies of a smoke run failed with exit 1 and TypeError when the file, truth parameters, episode document or steps were null. Each preserved the previous HTML and rebuilt identical bytes after restoration. Baseline Git Bash `./verify --fast` passed 328 tests under `20261222T042124Z`.

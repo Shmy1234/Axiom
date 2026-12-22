@@ -53,7 +53,11 @@ cmp out/dashboard.html standalone/replay.html
 
 If the original report is lost, rerun the demo into a fresh directory. To test a nested failure, back up the first file listed in `out/report.json` under `out/episodes/`. Set its `steps` to `null`, then repeat the dashboard and comparison commands. Expect exit 2 with the filename and `steps`. Restore the episode and repeat both commands for a successful rebuild. An empty list means no recorded experiments and remains valid.
 
-The loader checks JSON filenames, law parameters, replay settings and the step data used for curves and decisions. Error paths use zero-based indexes. These checks cannot establish that a record is authentic or that the scientific claims are correct.
+To reproduce issue #49, use a separate copy of the smoke run for each change. Delete `settings` from the report, set the first observed value in `growth-random-richards-0.json` to the integer `1000000000000000000000000000000`, or set the matching report entry's `truth_parameters.shape` to `2000`. For each case, check exit 2, the affected field, regeneration guidance and unchanged output. Restore the original file and check exit 0 and identical bytes.
+
+The viewer uses report labels, settings (including episode budget, threshold and noise), runtime, comparison rows and episode picker fields. Older runs can omit the selector list, identification costs and the step's fit screen flag. Keep the rest of the report intact when testing an empty episode list.
+
+The loader checks measurement times, initial populations and costs against the environment contract. It checks cumulative spending, probability ranges and normalized posteriors. Integer inputs used in calculations must be safe in the browser's binary64 representation. Curve inputs must support the time grid and log plot scale. The Richards check depends on the initial population, capacity and shape together. A shape of 2000 can work when the initial population equals capacity. Error paths use zero-based indexes. These checks cannot establish that a record is authentic or that the scientific claims are correct.
 
 ## Check the simulated values
 
