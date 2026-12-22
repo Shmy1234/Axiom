@@ -1,5 +1,11 @@
 # Axiom progress
 
+## Issue #53 - Mobile audit diagnostics - 22 December 2026
+
+Baseline fast passed 424 tests at 397cd8c (20261222T072816Z). Six focused checks failed before implementation. All 11 now pass, including score decisions and exception cleanup. The [diagnostic fields](docs/homepage-layout.md#reading-the-mobile-audit-diagnostics-53) matched the reference on 28 saved report/trace pairs. The hosted cause remains unknown. No production change is warranted from these samples.
+
+Site lint, types, 18 unit tests, migration, seed, build and all six browser tests passed on loopback. The single mobile audit scored 0.96/1.00 with zero CLS and 226 ms TBT. Only the reporting import and call after the score decision changed in the audit script. See PR #47 for final verification.
+
 ## Issue #52 - Standalone trajectory geometry - 22 December 2026
 
 Baseline Git Bash fast passed 407 tests at 9cd4fd1 (20261222T070518Z). Five new invalid time cases overwrote the prior replay. The axis test returned NaN for a constant population. Both regressions passed in f75d6ff with 424 tests (20261222T071112Z).

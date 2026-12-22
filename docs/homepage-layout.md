@@ -102,3 +102,14 @@ Lighthouse median main-thread estimates for parse/compile, script evaluation and
 This isolates a removable font dependency. The series gives no evidence of reliable blocking-time improvement and cannot explain either hosted miss.
 
 Both builds kept zero CLS at all four partial-delivery boundaries above. At 390 and 1440 px the keyboard, themes, navigation and motion checks passed. Reduced-motion pixels, 18 carousel SVGs and replay truth toggles matched. The candidate passed lint, typecheck, seven unit tests, production build and six browser tests via the unchanged `npm run e2e`. Its separate audit scored .99/1.00 with CLS 0, TBT 100 ms, FCP and LCP 906 ms and speed index 979 ms.
+
+## Reading the mobile audit diagnostics (#53)
+
+After scoring, the same Lighthouse 13.8.0 run can print up to nine numbers. Missing or invalid data can leave fields absent. The line never decides the outcome.
+
+- `observedTaskMs` sums top-level main-thread durations. `observedOver50` counts those strictly over 50 ms.
+- Under simulated throttling, `simCount` and `simMaxMs` use the long-task audit's full diagnostic list (at least 50 ms). The displayed table stops at 20. These tasks do not reproduce the TBT scoring window.
+- `layoutMs`, `evalMs` and `compileMs` divide style/layout, script evaluation and parse/compile totals by the configured CPU slowdown. These estimates describe elapsed work.
+- `maxRunWallMs` covers the longest complete RunTask on the identified renderer main thread from navigation start through trace end. When available, `sameRunThreadMs` gives thread CPU time for that task. A gap could include waiting or descheduling. It cannot establish host contention.
+
+Offline replay of 28 saved local reports and traces matched the reference summaries. In #51 A1 (performance 0.95), the longest task took 62.0 ms elapsed and 58.2 ms of thread time. In #48 M3 (0.70), it took 167.9 and 19.9 ms respectively, with 21 simulated long tasks. Neither sample explains the hosted misses.
