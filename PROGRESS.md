@@ -1,5 +1,11 @@
 # Axiom progress
 
+## Issue #54 - Offline comparison budgets - 22 December 2026
+
+Baseline fast passed 424 tests at dab15c6 (20261222T074910Z). Two CLI regressions reproduced overwrites from an infinite padded endpoint or span. Two more exposed selector offset multiplication and addition overflow. All 127 focused dashboard tests passed after the fix. Fast passed 436 tests before 0e460e3 (20261222T075530Z).
+
+The installed wheel matched 39 reference cases in both row orders. The smoke control at 1.44e308 retained its previous HTML hash. At 1.5e308 and 1.79e308 the CLI returned 2 and preserved the existing bytes. A corrected retry reproduced the original file. Offline Chromium checked 11 supported examples in both orders at 375 and 1280 px. See the [comparison checks](docs/contributing.md#check-the-comparison-budget-scale) and PR #47 for package parity and final gates.
+
 ## Issue #53 - Mobile audit diagnostics - 22 December 2026
 
 Baseline fast passed 424 tests at 397cd8c (20261222T072816Z). Six focused checks failed before implementation. All 11 now pass, including score decisions and exception cleanup. The [diagnostic fields](docs/homepage-layout.md#reading-the-mobile-audit-diagnostics-53) matched the reference on 28 saved report/trace pairs. The hosted cause remains unknown. No production change is warranted from these samples.

@@ -73,6 +73,14 @@ For k of 60, 61 and 1712, inspect the embedded truth and fitted curves. Each mus
 
 For the population axis use a one-step Logistic episode with rate 60000, capacity u, initial population 5, time 1 and an observation equal to capacity. Set cost and spent to 1.1, library to `["legacy"]` and posterior to `{"legacy": 1}`. Repeat with capacity and observation both 2u, then 3u. The first two cases should show one population tick labeled `5e-324` and `1e-323` respectively. Check that the truth path and observation share the plot midpoint and that no SVG attribute contains NaN or Infinity. The 3u control retains its ordinary log projection.
 
+## Check the comparison budget scale
+
+Use the disposable smoke copy above. Change only the last entry in `report.json` under `rows`, setting its `budget` to `1.79e308`. Run the dashboard command against the existing HTML. Expect exit 2 with the row index, `.budget` and recovery guidance. Check the original bytes with `cmp`. Repeat with `1.5e308`. The first value overflows the upper bound after 12% padding. The second gives finite bounds whose difference overflows. Restore the report and confirm the rebuilt HTML matches.
+
+Try `1.44e308` in the same position and reverse the row order. Open each successful build offline at 375 and 1280 px. Check the first and last budget ticks in each comparison SVG have distinct x coordinates and no geometry contains NaN or Infinity. Intermediate budgets may share a pixel. A single budget at the maximum finite float has equal padded bounds and uses the center of the frame.
+
+All domains share the sorted distinct budgets and the viewer's selector order. The minimum gap scales the selector offsets. With only 0 and `1.44e308` and four selectors, multiplying the gap by 1.5 overflows before the 0.06 factor applies. With `1.685e308` and `1.785e308` and all six selectors, adding the robust offset at the upper budget overflows. Removing just that point keeps the other points valid. Keep these checks in sync with `rateChart` and `frame` when changing the viewer.
+
 ## Check the simulated values
 
 Read each episode JSON in report order and compare its steps to the embedded `axiom-data` JSON. For each prefix, use the fitted rate r and capacity K from that step and each experiment's own initial population N. At each measurement time t set u = exp(-rt). Logistic predicts K / (1 + (K/N - 1)u) and Gompertz predicts K(N/K)^u.
