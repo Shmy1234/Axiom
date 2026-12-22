@@ -65,6 +65,14 @@ Run `node tests/dashboard-axes.cjs` or the focused `pytest tests/test_dashboard_
 
 Use a disposable one-episode Richards smoke run. In every step set the five times to multiples of 1e-12, then rebuild. Open the new HTML offline at 375 and 1280 px. Expect six time labels from 0 through 5e-12 with no clipping or overlap. Repeat with 1e-21 and 1e-320 only after the bounded test passes. Five multiples of 5e-324 cannot resolve the curve grid. Expect exit 2 naming `experiment.times` and unchanged output. Restore the last working input and compare the rebuilt bytes. Across template versions compare embedded `axiom-data` separately because the HTML includes the chart code.
 
+### Check trajectory geometry near the floating-point limit
+
+Use a disposable copy of the same Richards episode. Set `u = math.ulp(0.0)` in Python. Replace the times in every step with `[u, 2*u, 3*u, 4*u, k*u]`. For k of 31, 59, 91, 1710 and 1711, expect exit 2 naming the episode and `steps[0].experiment.times`, regeneration guidance and an intact previous replay. Restore the input and compare the rebuilt bytes.
+
+For k of 60, 61 and 1712, inspect the embedded truth and fitted curves. Each must retain the original 60 samples from `numpy.linspace(end / 60, end, 60)`. Check that the samples are finite, start above zero and increase strictly to the endpoint. At both widths show all steps and inspect each trajectory path. With the same endpoint in every step, the x coordinates should advance to the right plot boundary and stay inside it. In a mixed range, distinct times can share a screen pixel.
+
+For the population axis use a one-step Logistic episode with rate 60000, capacity u, initial population 5, time 1 and an observation equal to capacity. Set cost and spent to 1.1, library to `["legacy"]` and posterior to `{"legacy": 1}`. Repeat with capacity and observation both 2u, then 3u. The first two cases should show one population tick labeled `5e-324` and `1e-323` respectively. Check that the truth path and observation share the plot midpoint and that no SVG attribute contains NaN or Infinity. The 3u control retains its ordinary log projection.
+
 ## Check the simulated values
 
 Read each episode JSON in report order and compare its steps to the embedded `axiom-data` JSON. For each prefix, use the fitted rate r and capacity K from that step and each experiment's own initial population N. At each measurement time t set u = exp(-rt). Logistic predicts K / (1 + (K/N - 1)u) and Gompertz predicts K(N/K)^u.

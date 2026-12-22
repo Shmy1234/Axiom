@@ -1,5 +1,13 @@
 # Axiom progress
 
+## Issue #52 - Standalone trajectory geometry - 22 December 2026
+
+Baseline Git Bash fast passed 407 tests at 9cd4fd1 (20261222T070518Z). Five new invalid time cases overwrote the prior replay. The axis test returned NaN for a constant population. Both regressions passed in f75d6ff with 424 tests (20261222T071112Z).
+
+The loader checks each generated grid before evaluation and reuses it for fits. In an installed sweep of endpoint multiples 31 through 10000 of the smallest positive binary64 value, 419 grids overshot and 30 repeated a sample. All 9521 valid grids retained their samples. Of the rejected grids, 420 had endpoints at or above 60 units. Restoring the Richards input reproduced identical HTML.
+
+Equal positive log bounds now give one labeled tick at the plot midpoint. At 375 px the 61-unit case also revealed 0.07 px of overlap between time label boxes. The renderer thins a crowded seven-tick axis while preserving its first and last ticks. See [reproduction steps](docs/contributing.md#check-trajectory-geometry-near-the-floating-point-limit) and PR #47 for final package and gate evidence. No scientific, frozen data, site or workflow changes in #52.
+
 ## Issue #51 - Homepage font invalidation - 22 December 2026
 
 Baseline Git Bash fast passed 407 tests at `9f35747` (`20261222T063329Z`). The no-script regression observed the body font on the text-free sky. Scoping system-ui to the homepage decoration removed 118 font-related layout invalidations by distinct node in each controlled pair. The display heading, hero pixels and replay plots matched.

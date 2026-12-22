@@ -42,6 +42,13 @@ function checkAxes() {
   for (let i = 1; i <= 10000; i++) labels(i * Number.MIN_VALUE);
   assert.deepEqual(linTicks(1, 1 + Number.EPSILON, 6), [1, 1 + Number.EPSILON]);
   assert.deepEqual(linTicks(1, 1, 6), [1]);
+  const narrow = frame({ width: 488, x: [0, 61 * Number.MIN_VALUE], y: [1, 2], logY: true });
+  const axis = narrow.root.children.find(node => node.tag === "g");
+  const times = axis.children.filter(node =>
+    node.tag === "text" && !node.attrs.class && node.attrs["text-anchor"] === "middle"
+  );
+  assert.deepEqual(times.map(node => node.attrs.text), ["0", "1e-322", "2e-322", "2.96e-322"]);
+
   for (const value of [Number.MIN_VALUE, 2 * Number.MIN_VALUE]) {
     const plot = frame({ x: [0, 1], y: [value * .8, value * 1.25], logY: true });
     const mid = plot.m.t + plot.ih / 2;
