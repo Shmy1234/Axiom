@@ -1,5 +1,13 @@
 # Axiom progress
 
+## Issue #50 - Offline trajectory time axis - 22 December 2026
+
+Baseline Git Bash fast passed 406 tests at `d40dbeb` (`20261222T060513Z`). A fixed tolerance could dwarf the entire axis and decimal rounding erased tiny times. The guarded regression stopped the old loop at 16 ticks on a range ending at 5e-12. A separate invalid logarithmic bound hit the same guard. Both pass with bounded indexing, scale-aware formatting and a positive finite log domain.
+
+The installed offline Richards replay at 375 and 1280 px showed 15 trajectory text elements for multiples of 1e-12 (previously 1,014) and 1e-21. The 1e-320 case retained at least 3.77 px of right clearance. A sweep of 41,169 ranges produced two to seven ticks, matching all 2,000 ordinary label comparisons. Five multiples of 5e-324 failed with exit 2 at `experiment.times` and left the prior HTML intact. Restoring the input reproduced identical bytes.
+
+See [reproduction steps](docs/contributing.md#check-the-standalone-time-axis) and PR #47 for package comparisons and final gates. The template changes HTML bytes. No scientific code, frozen evidence, site or gate changes in #50.
+
 ## Issue #48 - Homepage layout during delivery - 22 December 2026
 
 Baseline Git Bash fast passed 406 tests at `615326a` (`20261222T054030Z`). The production order regression failed with the demo form last. Rendering the hero content before Sky removed the observed star and cloud shifts in four controlled splits. All six fresh ordinary mobile audits recorded zero CLS. Both hosted misses and the earlier .70 local result with 1429 ms blocking remain in the [measurements and limitations](docs/homepage-layout.md). Hosted causation and consistent timing gains remain unproven.

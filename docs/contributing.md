@@ -59,6 +59,12 @@ The viewer uses report labels, settings (including episode budget, threshold and
 
 The loader checks measurement times, initial populations and costs against the environment contract. It checks cumulative spending, probability ranges and normalized posteriors. Integer inputs used in calculations must be safe in the browser's binary64 representation. Curve inputs must support the time grid and log plot scale. The Richards check depends on the initial population, capacity and shape together. A shape of 2000 can work when the initial population equals capacity. Error paths use zero-based indexes. These checks cannot establish that a record is authentic or that the scientific claims are correct.
 
+## Check the standalone time axis
+
+Run `node tests/dashboard-axes.cjs` or the focused `pytest tests/test_dashboard_axes.py` check (skipped when Node is unavailable). The test caps array growth and execution time before probing extreme scales.
+
+Use a disposable one-episode Richards smoke run. In every step set the five times to multiples of 1e-12, then rebuild. Open the new HTML offline at 375 and 1280 px. Expect six time labels from 0 through 5e-12 with no clipping or overlap. Repeat with 1e-21 and 1e-320 only after the bounded test passes. Five multiples of 5e-324 cannot resolve the curve grid. Expect exit 2 naming `experiment.times` and unchanged output. Restore the last working input and compare the rebuilt bytes. Across template versions compare embedded `axiom-data` separately because the HTML includes the chart code.
+
 ## Check the simulated values
 
 Read each episode JSON in report order and compare its steps to the embedded `axiom-data` JSON. For each prefix, use the fitted rate r and capacity K from that step and each experiment's own initial population N. At each measurement time t set u = exp(-rt). Logistic predicts K / (1 + (K/N - 1)u) and Gompertz predicts K(N/K)^u.
