@@ -1,10 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import { Run, pct, label } from "@/server/runs/model";
+import type { NotebookCase } from "./notebook";
+import { pct, label } from "@/server/runs/model";
 import Plot from "../ui/Plot";
 import Demo from "../ui/Demo";
-export default function Carousel({ runs }: { runs: Run[] }) {
+export default function Carousel({ runs }: { runs: NotebookCase[] }) {
   const [index, select] = useState(0);
   const run = runs[index];
   const [step, set] = useState(run.steps.length - 1);
@@ -47,7 +48,7 @@ export default function Carousel({ runs }: { runs: Run[] }) {
               {playing ? <Pause /> : <Play />}
             </button>
           </div>
-          <Plot step={run.steps[step]} />
+          <Plot data={run.steps[step]} />
         </div>
         <div aria-live="polite">
           <p>
@@ -66,7 +67,7 @@ export default function Carousel({ runs }: { runs: Run[] }) {
             {
               [
                 "Gompertz was correctly identified with " +
-                  pct(run.steps.at(-1)!.posterior.gompertz) +
+                  pct(run.support) +
                   " support.",
                 "The model chose Logistic after " +
                   run.steps.length +

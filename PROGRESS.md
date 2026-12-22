@@ -1,5 +1,46 @@
 # Axiom progress
 
+## Issue #45 · Mobile homepage startup · 21 December 2026
+
+[Hosted job 157296432181](https://github.com/Shmy1234/Axiom/actions/runs/50952907381/job/157296432181) at `ef3d408` scored 0.88 with 482 ms total blocking time (TBT), accessibility 1.00, FCP and LCP 1043 ms, CLS 0. Site and workflow matched `4dc6006`. One hosted result cannot identify a cause. Earlier local diagnostics missed 2/9 on the original. Disabling shared Brand prefetch missed once per arm in four matched pairs and raised median TBT from 208.59 to 303.56 ms. Prefetch stays unchanged.
+
+### Work removed
+
+The sky accounted for 210 of 349 elements. Ten round-capped SVG paths now draw 100 stationary stars by size and opacity. All 15 twinkling stars retain their own timing. The carousel sent unused model parameters, hidden curves and other trial fields for all 18 steps. It now sends plot coordinates, axis limits and case details. The server computes the scale with the same rounded truth values. Replay still uses the full curves.
+
+Regression tests first failed at 210 sky elements and 44,543 serialized case bytes. The final counts are 120 and 26,711. Tests also compare the two fits, observations and scale with the three source runs at every step.
+
+### Measured locally
+
+Windows, Node 26.13.1, PostgreSQL 18.7 on loopback, Chrome 159, Lighthouse 13.8.0. Separate site copies from `git archive ef3d408 site` with each change applied before building. Ran `npm ci --prefer-offline --no-audit --no-fund`, `npm run migrate` and `npm run seed` (one disposable database, 48 episodes), then `npm run build` per copy. Each observation starts a production server on port 3171, primes / once over HTTP, then uses a fresh Chrome process and profile. Used the same flags, URL, categories and mobile defaults as `node scripts/audit.mjs` with local report and trace capture. No score retries.
+
+Each series had a fixed length and alternated baseline-first and candidate-first pairs starting baseline-first. A separate initial baseline scored 0.99 with 118 ms TBT. All paired observations follow in pair order, with performance and TBT in ms. Accessibility was 1.00 throughout.
+
+| Build | Performance / TBT by pair | Below 0.90 |
+| --- | --- | --- |
+| Original | .92/359, .93/316, .96/245, .96/245, .86/550, .93/315, .93/315, .98/173 | 1/8 |
+| Sky alone | .80/844.28, .89/452, .95/270, .83/682, .95/249, .97/199, .93/331.95, .98/163 | 3/8 |
+| Fresh original | .93/306, .96/240, .84/655, .93/315.08, .88/480, .92/351 | 2/6 |
+| Sky and carousel | .91/387.65, .96/210, .65/2985, .93/324, .97/200, .98/176 | 1/6 |
+
+| Median | Original | Sky alone | Fresh original | Sky and carousel |
+| --- | ---: | ---: | ---: | ---: |
+| TBT (ms) | 315 | 300.97 | 333.04 | 267 |
+| Main thread (ms) | 2026.81 | 2012.58 | 1952.11 | 1748.36 |
+| Style and layout (ms) | 542.19 | 561.14 | 541.55 | 515.36 |
+| Script evaluation (ms) | 617.92 | 585.59 | 488.75 | 518.00 |
+| Script transfer (bytes) | 154350 | 154532 | 154350 | 154458 |
+| HTML transfer (bytes) | 20107 | 18789 | 20107 | 14917 |
+| Total transfer (bytes) | 318053 | 316910 | 318052 | 309185.5 |
+
+The sky alone lost five TBT pairs. The combined change won three of six, with a median paired difference of -10.54 ms. It removed 90 elements and reduced HTML transfer by 5190 bytes in every pair. Script transfer rose by 108 bytes and median evaluation increased. Median FCP and LCP went from 930 to 943 ms. The slowest combined observation had LCP 2874 ms and CLS 0.0167. Its longest renderer task spanned 273 ms with 61 ms of thread time. Baseline misses also showed long layout and script tasks. These small, variable samples establish less markup and data to process. They cannot establish reliable timing gains or predict the next hosted score.
+
+### Checks
+
+Production Chrome at 390 and 1440 px passed theme, keyboard navigation, case changes, playback, pause, Brand return, overflow and motion checks with both motion preferences. All 115 star centers matched in isolation. Reduced-motion hero screenshots differed in under 0.1% of color channels at each width. All 18 case plot SVGs and replay with truth on and off matched the original.
+
+`npm run lint`, `npm run typecheck`, `npm test` (7), `npm run build` and unchanged `npm run e2e` (4) passed locally. The separate suite audit scored 0.92, accessibility 1.00, TBT 345 ms, FCP and LCP 1072 ms, CLS 0. Project Git Bash `./verify --fast` passed at baseline (328 tests, `20261222T031146Z`). See PR #44 for final gate output. The 0.90 gate, workflow, frozen study and CLI are unchanged by #45.
+
 ## Issue #43 · 21 December 2026
 
 Base `4dc6006` on synchronized main. The installed dashboard assumed every decoded report was an object with a list of episode objects. An `episodes` value of null raised TypeError (exit 1). An empty object silently replaced the replay. Five failing CLI examples now pass with explicit index validation in `81f57e0`. This is a structural check of the index only.
