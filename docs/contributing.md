@@ -1,0 +1,85 @@
+# Contributing to Axiom
+
+## Development setup
+
+Use Python 3.11 in a fresh environment at the repository root. Run `python -m venv .venv`, then activate with `. .venv/bin/activate` on Unix or `source .venv/Scripts/activate` in Git Bash on Windows.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pip install --no-deps -e .
+python -m pytest tests/test_dashboard.py -q
+./verify --fast
+./verify --full
+node scripts/check-dashboard.mjs --browser
+```
+
+Fast checks formatting, lint, strict types, documentation, hygiene and tests. Run it before each commit. Run full from a clean branch before pushing. It also checks changes and commits against main and records the environment and JUnit output under `artifacts/verify/`. The separate Node and Chrome suite exercises a fixture. Check the actual installed HTML as well.
+
+Read [project rules](../AGENTS.md), [engineering standards](engineering/index.md), [environment](environment.md), [specification](spec.md) and [architecture](architecture.md) before changing behavior.
+
+## Check a packaged build
+
+Use a new directory outside this checkout for each run. From the root in Bash, with Python 3.11 available, build and install a non-editable copy.
+
+```sh
+repo="$PWD"
+work=$(mktemp -d)
+python -m venv "$work/venv"
+cd "$work"
+py=venv/bin/python
+if [ -f venv/Scripts/python.exe ]; then py=venv/Scripts/python.exe; fi
+"$py" -m pip install -c "$repo/requirements-dev.txt" "$repo"
+"$py" -I -c "import axiom; print(axiom.__file__)"
+"$py" -I -m axiom.demo --config smoke --out out --no-open
+mkdir standalone
+cp out/dashboard.html standalone/replay.html
+```
+
+Confirm the printed path is under the temporary environment. Disconnect networking and open `standalone/replay.html` directly. Select Richards, Random and seed 0. Reset should show 1.5 spent. Next step should show 3.0. Toggle hidden truth and check the curve changes. All steps should show 4.5 spent. Reload the URL and check Richards remains selected. At 375 px width, reset and play through the final abstention. Only the HTML file should load.
+
+## Fail and recover
+
+In the disposable directory above, replace the report temporarily with valid JSON of the wrong shape. Run each command separately. The dashboard command should exit 2, suggest regeneration and leave the HTML byte-for-byte intact.
+
+```sh
+cp out/report.json original.json
+printf '%s\n' '{"episodes":null}' > out/report.json
+"$py" -I -m axiom.dashboard out --out standalone/replay.html
+cmp out/dashboard.html standalone/replay.html
+cp original.json out/report.json
+"$py" -I -m axiom.dashboard out --out standalone/replay.html
+cmp out/dashboard.html standalone/replay.html
+```
+
+If the original report is lost, rerun the demo into a fresh directory. The dashboard validates the episode index shape. It does not authenticate records or validate every nested field.
+
+## Check the simulated values
+
+Read each episode JSON in report order and compare its steps to the embedded `axiom-data` JSON. For each prefix, use the fitted rate r and capacity K from that step and each experiment's own initial population N. At each measurement time t set u = exp(-rt). Logistic predicts K / (1 + (K/N - 1)u) and Gompertz predicts K(N/K)^u.
+
+Sum squared log ratios of observation to prediction for each candidate. Both laws have two parameters so their BIC penalties cancel. Logistic weight is the sigmoid of (Gompertz RSS - logistic RSS) / 0.18. Require a winning weight of at least 0.95 and chi-square upper-tail probability at least 0.01 for the smaller RSS divided by 0.09, using the observation count as degrees of freedom.
+
+At budgets 3 and 4.5, score the last affordable whole experiment. Count abstention as correct only on Richards. Compare counts and rates by selector and truth category, then check intervals using SciPy's `binomtest(...).proportion_ci(method="wilson")`. This checks scoring conditional on the fitted parameters. It cannot certify optimizer convergence.
+
+For the independent fixed-design study, follow the [rejection audit and reproduction instructions](rejection.md). Keep the [frozen protocol](rejection-protocol.md) and recorded trials intact.
+
+## Other entry points
+
+Run these from the checkout with the development environment active.
+
+```sh
+python -m axiom.demo --no-open
+python -m axiom.demo --config demo_predator_prey --out artifacts/predator-prey
+python -m axiom.eval smoke --out artifacts/smoke
+python -m axiom.dashboard artifacts/smoke --out artifacts/smoke/dashboard.html
+```
+
+The optional [Next.js companion site](../site/) reads precomputed runs from `site/data/runs/`. Its database, accounts and optional services are separate from the standalone HTML. See the [home](images/site-home.png), [dashboard](images/site-dashboard.png) and [replay](images/site-replay.png) captures.
+
+```sh
+cd site
+npm ci
+cp .env.example .env.local
+```
+
+Set `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` for a local development database and server. The copilot, OAuth, email and Turnstile use optional keys listed in the example. Run `npm run migrate && npm run seed` on that development database, then `npm run dev`. Site checks are `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run e2e`.

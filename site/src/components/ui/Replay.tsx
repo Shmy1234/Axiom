@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Run, pct, explain } from "@/server/runs/model";
 import Plot from "./Plot";
+import { plotData } from "./plot-data";
 export default function Replay({ run, start }: { run: Run; start: number }) {
   const [i, set] = useState(start);
   const [truth, show] = useState(false);
@@ -56,7 +57,7 @@ export default function Replay({ run, start }: { run: Run; start: number }) {
       </label>
       <div className="sheet">
         <h2>Population over time</h2>
-        <Plot step={step} truth={truth} />
+        <Plot data={plotData(step)} truth={truth ? step.truth : undefined} />
         <label>
           <input
             type="checkbox"

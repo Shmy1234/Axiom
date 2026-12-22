@@ -17,6 +17,52 @@ const clouds = [
   "M-60 384Q57 342 149 406Q232 397 319 466Q441 413 543 464Q646 396 776 420Q867 349 915 375Q932 319 1066 331Q1163 262 1243 310Q1349 215 1520 248",
   "M-60 459Q73 406 172 479Q251 433 356 502Q458 471 566 507Q657 462 810 477Q959 411 1028 433Q1119 373 1214 399Q1354 306 1520 342",
 ];
+function starField() {
+  const fixed = Array.from({ length: 10 }, (_, i) => ({
+    radius: i < 5 ? 0.8 : 1.6,
+    opacity: 0.35 + (i % 5) * 0.12,
+    path: "",
+  }));
+  const twinkling = [];
+  for (let i = 0; i < 115; i++) {
+    const x = (i * 453.1) % 640;
+    const y = ((i + 11) ** 3 * 7.3) % 380;
+    const group = fixed[(i % 5) + (i % 7 === 0 ? 5 : 0)];
+    if (i % 8 !== 0) {
+      group.path += `M${x.toFixed(1)} ${y.toFixed(1)}h0`;
+      continue;
+    }
+    twinkling.push(
+      <circle
+        key={i}
+        cx={x}
+        cy={y}
+        r={group.radius}
+        fill="#fff1d4"
+        opacity={group.opacity}
+        className="twinkle"
+        style={{ animationDelay: `${4 + ((i * 0.37) % 5)}s` }}
+      />,
+    );
+  }
+  return { fixed, twinkling };
+}
+const { fixed, twinkling } = starField();
+const field = (
+  <>
+    {fixed.map(({ path, radius, opacity }, i) => (
+      <path
+        key={i}
+        d={path}
+        stroke="#fff1d4"
+        strokeLinecap="round"
+        strokeWidth={radius * 2}
+        opacity={opacity}
+      />
+    ))}
+    {twinkling}
+  </>
+);
 export default function Sky({ still = false }: { still?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -39,18 +85,7 @@ export default function Sky({ still = false }: { still?: boolean }) {
   return (
     <div className="sky" ref={ref} aria-hidden="true">
       <svg className="stars" viewBox="0 0 640 380">
-        {Array.from({ length: 115 }, (_, i) => (
-          <circle
-            key={i}
-            cx={(i * 453.1) % 640}
-            cy={((i + 11) ** 3 * 7.3) % 380}
-            r={i % 7 === 0 ? 1.6 : 0.8}
-            fill="#fff1d4"
-            opacity={0.35 + (i % 5) * 0.12}
-            className={i % 8 === 0 ? "twinkle" : undefined}
-            style={{ animationDelay: `${4 + ((i * 0.37) % 5)}s` }}
-          />
-        ))}
+        {field}
         <path
           d="M75 258 166 183 244 207 314 117 417 149 498 61 560 113 468 243 372 219 306 300 244 207M417 149 372 219 314 117"
           fill="none"

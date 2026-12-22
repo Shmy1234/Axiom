@@ -1,21 +1,13 @@
-import { Curve, Step } from "@/server/runs/model";
+import type { Curve } from "@/server/runs/model";
+import type { PlotData } from "./plot-data";
 export default function Plot({
-  step,
-  truth = false,
+  data: { times, values, curves, top },
+  truth,
 }: {
-  step: Step;
-  truth?: boolean;
+  data: PlotData;
+  truth?: Curve;
 }) {
-  const curves = Object.values(step.fits).map((f) => f.curve);
-  const end = Math.max(...step.experiment.times);
-  const top =
-    Math.ceil(
-      Math.max(
-        ...step.observation.values,
-        ...curves.flatMap((c) => c.values),
-        ...step.truth.values,
-      ) / 100,
-    ) * 100;
+  const end = Math.max(...times);
   const x = (t: number) => 46 + (438 * t) / end;
   const y = (v: number) => 215 - (190 * v) / top;
   const path = (c: Curve) =>
@@ -37,7 +29,7 @@ export default function Plot({
             </text>
           </g>
         ))}
-        {step.experiment.times.map((t) => (
+        {times.map((t) => (
           <text key={t} textAnchor="middle" x={x(t)} y="238">
             {t}
           </text>
@@ -45,7 +37,7 @@ export default function Plot({
         {["logistic", "gompertz"].map((law, i) => (
           <path
             key={law}
-            d={step.fits[law] ? path(step.fits[law].curve) : ""}
+            d={curves[law] ? path(curves[law]) : ""}
             stroke={i ? "var(--teal)" : "var(--accent)"}
             strokeDasharray={i ? "7 4" : ""}
             strokeWidth="3"
@@ -55,19 +47,19 @@ export default function Plot({
         ))}
         {truth && (
           <path
-            d={path(step.truth)}
+            d={path(truth)}
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
             strokeDasharray="2 4"
           />
         )}
-        {step.observation.values.map((v, i) => (
+        {values.map((v, i) => (
           <circle
             key={i}
             className="dot"
             r="5"
-            cx={x(step.experiment.times[i])}
+            cx={x(times[i])}
             cy={y(v)}
             fill="currentColor"
           />

@@ -194,3 +194,24 @@ def test_demo_cli_generates_smoke_dashboard_and_handles_invalid_arguments(
         demo_main(["--config", "smoke", "--out", str(blocker), "--no-open"])
     assert bad_out.value.code == 2
     assert "cannot generate demo" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "report",
+    ["null", "[]", '{"episodes":null}', '{"episodes":{}}', '{"episodes":[null]}'],
+)
+def test_dashboard_rejects_malformed_episode_indexes_without_replacing_replay(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], report: str
+) -> None:
+    (tmp_path / "report.json").write_text(report, encoding="utf-8")
+    replay = tmp_path / "dashboard.html"
+    replay.write_bytes(b"previous replay")
+
+    with pytest.raises(SystemExit) as failure:
+        dashboard_main([str(tmp_path), "--out", str(replay)])
+
+    assert failure.value.code == 2
+    message = capsys.readouterr().err
+    assert "report.json" in message
+    assert "python -m axiom.demo" in message
+    assert replay.read_bytes() == b"previous replay"
