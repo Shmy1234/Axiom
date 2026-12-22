@@ -10,7 +10,6 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <Sky />
         <div className="wrap">
           <p className="tag">A field notebook for simulated experiments</p>
           <h1>
@@ -23,6 +22,7 @@ export default function Home() {
           </p>
           <Demo />
         </div>
+        <Sky />
       </section>
       <div className="wrap">
         <Headline />

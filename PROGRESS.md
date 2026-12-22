@@ -1,5 +1,11 @@
 # Axiom progress
 
+## Issue #48 - Homepage layout during delivery - 22 December 2026
+
+Baseline Git Bash fast passed 406 tests at `615326a` (`20261222T054030Z`). The production order regression failed with the demo form last. Rendering the hero content before Sky removed the observed star and cloud shifts in four controlled splits. All six fresh ordinary mobile audits recorded zero CLS. Both hosted misses and the earlier .70 local result with 1429 ms blocking remain in the [measurements and limitations](docs/homepage-layout.md). Hosted causation and consistent timing gains remain unproven.
+
+Production lint, typecheck, seven unit tests, build and all five browser tests passed on loopback. Keyboard, themes, motion, screenshots, carousel and replay checks passed at both widths. See PR #47 for the final project gates.
+
 ## Issue #49 ? Offline replay validation ? 22 December 2026
 
 On clean `be3a342`, Git Bash fast passed 364 tests (20261222T052012Z). Separate one-episode Richards smoke copies reproduced an exit 0 overwrite without report settings, a NumPy TypeError for an integer observation of 10**30 and a ZeroDivisionError for shape 2000. Restoring each input restored the original HTML.
