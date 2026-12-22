@@ -1,11 +1,18 @@
 import json
 import math
-from dataclasses import asdict
+from dataclasses import asdict, fields
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from axiom.dashboard.validation import (
+    filename,
+    mapping,
+    number,
+    validate_record,
+    validate_report_settings,
+)
 from axiom.envs import (
     Gompertz,
     GrowthExperiment,
@@ -104,9 +111,36 @@ def _steps(law: Law, domain: str, record: dict[str, Any]) -> list[dict[str, Any]
     return steps
 
 
-def _episode(run: Path, entry: dict[str, Any]) -> dict[str, Any]:
-    record = json.loads((run / "episodes" / entry["file"]).read_text(encoding="utf-8"))
-    law = _LAWS[entry["truth"]](**entry["truth_parameters"])
+def _law(entry: dict[str, Any], path: str) -> Law:
+    truth = entry.get("truth")
+    if not isinstance(truth, str) or truth not in _LAWS:
+        raise ValueError(f"{path}.truth must name a supported law")
+    constructor = _LAWS[truth]
+    parameters = mapping(entry.get("truth_parameters"), f"{path}.truth_parameters")
+    expected = {field.name for field in fields(constructor)}
+    if parameters.keys() != expected:
+        names = ", ".join(sorted(expected))
+        raise ValueError(f"{path}.truth_parameters for {truth} must contain exactly {names}")
+    for name, value in parameters.items():
+        if number(value, f"{path}.truth_parameters.{name}") <= 0:
+            raise ValueError(f"{path}.truth_parameters.{name} must be positive")
+    law = constructor(**parameters)
+    domain = "growth" if isinstance(law, Logistic | Gompertz | Richards) else "predator_prey"
+    if entry.get("domain") != domain:
+        raise ValueError(f"{path}.domain for {truth} must be {domain}")
+    return law
+
+
+def _episode(run: Path, entry: dict[str, Any], index: int) -> dict[str, Any]:
+    path = f"report.json episodes[{index}]"
+    name = filename(entry.get("file"), path)
+    law = _law(entry, path)
+    source = run / "episodes" / name
+    try:
+        record = mapping(json.loads(source.read_text(encoding="utf-8")), name)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{name}: {error}") from error
+    validate_record(record, name, entry["domain"])
     return entry | {
         "library": record["settings"]["library"],
         "threshold": record["settings"]["threshold"],
@@ -119,8 +153,9 @@ def load_run(run: Path) -> dict[str, Any]:
     report: dict[str, Any] = json.loads((run / "report.json").read_text(encoding="utf-8"))
     if not isinstance(report, dict) or not isinstance(report.get("episodes"), list):
         raise ValueError("report.json must contain an episodes list")
+    validate_report_settings(report.get("settings", {}))
     entries = report["episodes"]
     if not all(isinstance(entry, dict) for entry in entries):
         raise ValueError("report.json episode entries must be objects")
-    episodes = [_episode(run, entry) for entry in entries]
+    episodes = [_episode(run, entry, index) for index, entry in enumerate(entries)]
     return report | {"episodes": episodes}

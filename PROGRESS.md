@@ -1,5 +1,13 @@
 # Axiom progress
 
+## Issue #46 · Nested dashboard inputs · 21 December 2026
+
+On `c7c173d`, four separate one-episode copies of a smoke run failed with exit 1 and TypeError when the file, truth parameters, episode document or steps were null. Each preserved the previous HTML and rebuilt identical bytes after restoration. Baseline Git Bash `./verify --fast` passed 328 tests under `20261222T042124Z`.
+
+The dashboard now checks the indexed filename and law fields before loading a record and checks replay inputs before computing curves. Invalid inputs follow the existing exit 2 path with field context and regeneration guidance. Empty episode and step lists remain valid. Older records may omit the fit screen flag. No scientific calculations, site files or frozen evidence changed.
+
+The first 28 malformed cases failed against the original loader. Five more exposed invalid report settings and a reserved Windows filename. All 36 focused cases passed, including a deliberate internal TypeError that must propagate. See [installed replay and recovery checks](docs/contributing.md) and the PR for final verification.
+
 ## Issue #45 · Mobile homepage startup · 21 December 2026
 
 [Hosted job 157296432181](https://github.com/Shmy1234/Axiom/actions/runs/50952907381/job/157296432181) at `ef3d408` scored 0.88 with 482 ms total blocking time (TBT), accessibility 1.00, FCP and LCP 1043 ms, CLS 0. Site and workflow matched `4dc6006`. One hosted result cannot identify a cause. Earlier local diagnostics missed 2/9 on the original. Disabling shared Brand prefetch missed once per arm in four matched pairs and raised median TBT from 208.59 to 303.56 ms. Prefetch stays unchanged.

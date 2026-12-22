@@ -7,7 +7,7 @@ Use Python 3.11 in a fresh environment at the repository root. Run `python -m ve
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m pip install --no-deps -e .
-python -m pytest tests/test_dashboard.py -q
+python -m pytest tests/test_dashboard.py tests/test_dashboard_inputs.py -q
 ./verify --fast
 ./verify --full
 node scripts/check-dashboard.mjs --browser
@@ -51,7 +51,9 @@ cp original.json out/report.json
 cmp out/dashboard.html standalone/replay.html
 ```
 
-If the original report is lost, rerun the demo into a fresh directory. The dashboard validates the episode index shape. It does not authenticate records or validate every nested field.
+If the original report is lost, rerun the demo into a fresh directory. To test a nested failure, back up the first file listed in `out/report.json` under `out/episodes/`. Set its `steps` to `null`, then repeat the dashboard and comparison commands. Expect exit 2 with the filename and `steps`. Restore the episode and repeat both commands for a successful rebuild. An empty list means no recorded experiments and remains valid.
+
+The loader checks JSON filenames, law parameters, replay settings and the step data used for curves and decisions. Error paths use zero-based indexes. These checks cannot establish that a record is authentic or that the scientific claims are correct.
 
 ## Check the simulated values
 
