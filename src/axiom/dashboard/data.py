@@ -117,5 +117,10 @@ def _episode(run: Path, entry: dict[str, Any]) -> dict[str, Any]:
 
 def load_run(run: Path) -> dict[str, Any]:
     report: dict[str, Any] = json.loads((run / "report.json").read_text(encoding="utf-8"))
-    episodes = [_episode(run, entry) for entry in report.pop("episodes")]
+    if not isinstance(report, dict) or not isinstance(report.get("episodes"), list):
+        raise ValueError("report.json must contain an episodes list")
+    entries = report["episodes"]
+    if not all(isinstance(entry, dict) for entry in entries):
+        raise ValueError("report.json episode entries must be objects")
+    episodes = [_episode(run, entry) for entry in entries]
     return report | {"episodes": episodes}
