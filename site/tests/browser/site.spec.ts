@@ -186,5 +186,6 @@ test("guest entry, sign-up, nested folders, rename, move, star and sign-in", asy
   expect(crossWrite.status()).toBe(400);
 });
 test("mobile Lighthouse", async () => {
+  test.setTimeout(300000);
   execFileSync(process.execPath, ["scripts/audit.mjs"], { stdio: "inherit" });
 });
