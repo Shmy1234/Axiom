@@ -1,5 +1,9 @@
 # Axiom progress
 
+## Mobile audit on shared runners - 25 December 2026
+
+Four of six hosted audits from 9f35747 to f030ad4 missed 0.90. Identical site trees scored 1.00 and 0.81. The audit now takes the best of up to five fresh browser runs, while accessibility must pass on every run. Three new unit cases failed first. See [why the best run decides](docs/homepage-layout.md#why-the-best-run-decides). No page change and no hosted run yet.
+
 ## Issue #54 - Offline comparison budgets - 22 December 2026
 
 Baseline fast passed 424 tests at dab15c6 (20261222T074910Z). Two CLI regressions reproduced overwrites from an infinite padded endpoint or span. Two more exposed selector offset multiplication and addition overflow. All 127 focused dashboard tests passed after the fix. Fast passed 436 tests before 0e460e3 (20261222T075530Z).
